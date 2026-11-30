@@ -44,8 +44,10 @@ let user: any = null;
 let rateResult = { allowed: true, retryAfter: 9 };
 let rateFailure = false;
 let dataReads = 0;
+let recordDeletes = 0;
 let patientResult: any = null;
 let loggedOutUserId: number | null = null;
+const deleteRecord = async () => { recordDeletes++; };
 const persistence = {
   patient: { findFirst: async () => { dataReads++; return patientResult; } },
   activityLog: { findFirst: async () => null, create: async () => ({}) },
@@ -57,7 +59,9 @@ const persistence = {
     getApiRateLimitOptions: (id: number) => ({ key: `user:${id}` }),
     consumeRateLimit: async () => { if (rateFailure) throw new Error("store unavailable"); return rateResult; },
   };
-  if (request === "@/services/infertilityService") return { getInfertilityPatientById: async () => { dataReads++; return patientResult; } };
+  if (request === "@/services/admissionService") return { deleteAdmission: deleteRecord };
+  if (request === "@/services/infertilityService") return { getInfertilityPatientById: async () => { dataReads++; return patientResult; }, deleteInfertilityPatient: deleteRecord };
+  if (request === "@/services/medicinePackageService") return { deleteMedicinePackage: deleteRecord };
   if (request === "@/services/medicineInventoryService") return { getMedicineInventoryStats: async () => ({ stats: {}, lowStockItems: [] }) };
   if (request === "@/services/staffShiftClosureService") return { closeActiveStaffCashShifts: async () => ({ generalShiftId: 1, infertilityShiftId: null, closedCount: 1 }) };
   if (request === "@/lib/auth-validation") return { getAuthenticatedUserForAPI: async () => user };
@@ -70,7 +74,11 @@ async function main() {
   const shiftRoute = await import("../src/app/api/shifts/end/route");
   const pharmacyRoute = await import("../src/app/api/medicine-inventory/route");
   const hospitalRoute = await import("../src/app/api/hospitals/route");
+  const hospitalDetailsRoute = await import("../src/app/api/hospitals/[id]/route");
+  const admissionRoute = await import("../src/app/api/admissions/[id]/route");
   const infertilityRoute = await import("../src/app/api/infertility-patients/[id]/route");
+  const medicinePackageRoute = await import("../src/app/api/medicine-inventory/sale-packages/route");
+  const staffRoute = await import("../src/app/api/admin/user-management/staff/[id]/route");
   const { NextRequest } = await import("next/server");
   const invoke = (id: string) => GET(new NextRequest(`http://localhost/api/patient-records/${id}`), { params: Promise.resolve({ id }) });
   check((await invoke("123" )).status, 401, "unauthenticated actual handler");
@@ -96,6 +104,40 @@ async function main() {
     check((await invoke("123")).status, 200, `normal general patient lookup succeeds: ${role}`);
   }
   const csrf = "valid-test-csrf";
+  const deleteRoutes = [
+    { path: "/api/admissions/123", portal: "general", handler: admissionRoute.DELETE, id: "123", adminStatus: 200, systemAdminStatus: 200 },
+    { path: "/api/infertility-patients/123", portal: "infertility", handler: infertilityRoute.DELETE, id: "123", adminStatus: 200, systemAdminStatus: 200 },
+    { path: "/api/hospitals/123", portal: "general", handler: hospitalDetailsRoute.DELETE, id: "123", adminStatus: 404, systemAdminStatus: 404 },
+    { path: "/api/medicine-inventory/sale-packages?code=TEST", portal: "general", handler: medicinePackageRoute.DELETE, id: "123", adminStatus: 200, systemAdminStatus: 200 },
+    { path: "/api/admin/user-management/staff/invalid", portal: "general", handler: staffRoute.DELETE, id: "invalid", adminStatus: 403, systemAdminStatus: 400 },
+  ] as const;
+  for (const { path, portal, handler, id, adminStatus, systemAdminStatus } of deleteRoutes) {
+    const invokeDelete = (withCsrf = true) => handler(
+      new NextRequest(`http://localhost${path}`, {
+        method: "DELETE",
+        headers: withCsrf ? { cookie: `csrf-token=${csrf}`, "x-csrf-token": csrf } : undefined,
+      }),
+      { params: Promise.resolve({ id }) },
+    );
+    user = null;
+    check((await invokeDelete()).status, 401, `anonymous delete denied: ${path}`);
+    const deletesBefore = recordDeletes;
+    for (const role of ["receptionist", "receptionist-infertility", "medicine-pharmacist", "staff"]) {
+      user = { id: 7, role, portal, sessionDeviceInfo: {} };
+      check((await invokeDelete()).status, 403, `non-admin delete denied: ${role} ${path}`);
+    }
+    user = { id: 7, role: "admin", portal, sessionDeviceInfo: {} };
+    check((await invokeDelete(false)).status, 403, `admin still needs a CSRF token: ${path}`);
+    check(recordDeletes, deletesBefore, `denied requests did not reach delete services: ${path}`);
+    check((await invokeDelete()).status, adminStatus, `admin delete policy: ${path}`);
+    user = { id: 7, role: "system-admin", portal, sessionDeviceInfo: {} };
+    check((await invokeDelete()).status, systemAdminStatus, `system admin delete policy: ${path}`);
+    check(recordDeletes, deletesBefore + (adminStatus === 200 ? 2 : 0), `only authorised requests reached delete services: ${path}`);
+  }
+  for (const role of ["admin", "system-admin"]) {
+    check(allow(role, "general", "/api/infertility-patients/123", "DELETE"), false, `${role}: delete cannot cross into infertility portal`);
+    check(allow(role, "infertility", "/api/admissions/123", "DELETE"), false, `${role}: delete cannot cross into general portal`);
+  }
   for (const [role, portal] of [["receptionist", "general"], ["receptionist-infertility", "infertility"], ["medicine-pharmacist", "general"]]) {
     user = { id: 7, staffId: 9, role, portal, sessionDeviceInfo: {} };
     const response = await shiftRoute.POST(new NextRequest("http://localhost/api/shifts/end", { method: "POST", headers: { cookie: `csrf-token=${csrf}`, "x-csrf-token": csrf } }));

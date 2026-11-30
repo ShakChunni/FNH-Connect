@@ -318,6 +318,9 @@ export function canAccessApplicationPath(
   if (!canAccessPortal(normalized, portal)) return false;
   const path = pathname.replace(/\/+$/, "") || "/";
   const matches = (prefix: string) => path === prefix || path.startsWith(prefix + "/");
+  if (matches("/api") && method.toUpperCase() === "DELETE" && !isAdminRole(normalized)) {
+    return false;
+  }
   if (matches("/api/auth") || path === "/api/shifts/end" || path === "/login" || path === "/") return true;
 
   const infertility = ["/infertility", "/api/infertility", "/api/infertility-patients", "/admin/infertility-cash-tracking", "/api/admin/infertility-cash-tracking"];
