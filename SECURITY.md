@@ -29,7 +29,7 @@ No schema migration is required for these mitigations. Deploy all code together,
 
 Run `npm ci`, `npm run db:generate`, `npm test`, `npm run typecheck`, `npm run lint`, `npm audit`, and `npm run build`. Validation scripts include real route-handler code with synthetic persistence, role/portal matrices, suffix bypasses, session expiry and concurrency, login recovery, billing, pagination, headers, and secret protections. Tests never require production database access.
 
-The GitHub workflow repeats validation, advisory checks and a redacted Gitleaks history scan. Dependabot tracks npm and Actions updates. Repository settings such as secret scanning/push protection, private vulnerability reporting and branch protection must also be enabled in GitHub by an authorized maintainer; repository files alone cannot activate those settings. Recheck open Dependabot alerts after GitHub processes the updated lockfile.
+Run a redacted Gitleaks history scan locally when reviewing repository exposure. Dependabot tracks npm updates. GitHub settings for secret scanning, push protection, private vulnerability reporting and branch protection are managed in the repository settings.
 
 ## Historical exposure response
 
