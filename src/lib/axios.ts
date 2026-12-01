@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getBrowserPortal, PORTAL_CONTEXT_HEADER } from "./portalContext";
 
 /**
  * Get a cookie value by name
@@ -31,6 +32,9 @@ export const api = axios.create({
 // Request interceptor to add CSRF token and auth token
 api.interceptors.request.use(
   (config) => {
+    const portal = getBrowserPortal();
+    if (portal) config.headers.set(PORTAL_CONTEXT_HEADER, portal);
+
     // Add CSRF token for state-changing requests
     if (
       config.method &&
@@ -47,9 +51,8 @@ api.interceptors.request.use(
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  undefined,
+  { synchronous: true },
 );
 
 // Response interceptor for error handling

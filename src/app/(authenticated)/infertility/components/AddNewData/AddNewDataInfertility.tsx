@@ -64,7 +64,7 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
 
   const testInfo = useInfertilityTestInfo();
   const { resetForm: resetTestForm } = useInfertilityTestFormStore();
-  const { addTest } = useAddInfertilityTest();
+  const { addTestAsync } = useAddInfertilityTest();
   const subjectCards = useMemo(
     () =>
       buildInvestigationSubjectCards({
@@ -104,35 +104,45 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
 
   // Mutation Hook
   const { addPatient, isLoading: isSubmitting } = useAddInfertilityData({
-    onSuccess: (res: AddInfertilityPatientResponse) => {
+    onSuccess: async (res: AddInfertilityPatientResponse) => {
       // If tests are selected, submit them using the new patient's ID
-      if (testInfo.selectedTests && testInfo.selectedTests.length > 0 && res?.data?.infertilityRecord?.id) {
+      const savedCase = res.data?.infertilityRecord;
+      if (testInfo.selectedTests.length > 0 && savedCase) {
         if (testInfo.subjectType === "UNKNOWN") {
           showNotification(
             "Choose Patient or Spouse before adding investigations",
             "error",
           );
+          onClose();
           return;
         }
 
-        addTest({
-          infertilityPatientId: res.data.infertilityRecord.id,
-          subjectType: testInfo.subjectType,
-          subjectNameSnapshot:
-            testInfo.subjectType === "SPOUSE"
-              ? subjectCards.spouse.displayName
-              : null,
-          selectedTests: testInfo.selectedTests,
-          testCharge: testInfo.testCharge,
-          discountType: testInfo.discountType,
-          discountValue: testInfo.discountValue,
-          discountAmount: testInfo.discountAmount || 0,
-          grandTotal: testInfo.grandTotal,
-          paidAmount: testInfo.paidAmount,
-          dueAmount: testInfo.dueAmount,
-          orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
-          remarks: testInfo.remarks,
-        });
+        try {
+          await addTestAsync({
+            infertilityPatientId: savedCase.id,
+            subjectType: testInfo.subjectType,
+            subjectNameSnapshot:
+              testInfo.subjectType === "SPOUSE"
+                ? subjectCards.spouse.displayName
+                : null,
+            selectedTests: testInfo.selectedTests,
+            testCharge: testInfo.testCharge,
+            discountType: testInfo.discountType,
+            discountValue: testInfo.discountValue,
+            discountAmount: testInfo.discountAmount || 0,
+            grandTotal: testInfo.grandTotal,
+            paidAmount: testInfo.paidAmount,
+            dueAmount: testInfo.dueAmount,
+            orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
+            remarks: testInfo.remarks,
+          });
+        } catch {
+          // The case has committed. Never ask staff to create it or charge again blindly.
+          showNotification(
+            `Case ${savedCase.caseNumber} was saved. Check its investigations before entering the order again.`,
+            "error",
+          );
+        }
       }
       onClose();
     },
@@ -202,7 +212,6 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
     addPatient,
     testInfo.selectedTests.length,
     testInfo.subjectType,
-    subjectCards.spouse.displayName,
     subjectCards.spouse.isAvailable,
     showNotification,
   ]);

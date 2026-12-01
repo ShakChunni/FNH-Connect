@@ -70,7 +70,7 @@ export async function PATCH(
     const changedAt = new Date();
     const updatedTest = await prisma.$transaction(async (tx) => {
       const existingTest = await tx.pathologyTest.findUnique({
-        where: { id: testId },
+        where: { id: testId, migratedToInfertility: false },
         select: { id: true },
       });
 
@@ -82,7 +82,7 @@ export async function PATCH(
       // audit actor aligned so the overview cannot attribute the change to
       // the original creator.
       const updated = await tx.pathologyTest.update({
-        where: { id: testId },
+        where: { id: testId, migratedToInfertility: false },
         data: {
           isCompleted,
           reportDate: isCompleted ? changedAt : null,
@@ -120,7 +120,7 @@ export async function PATCH(
       return updated;
     });
 
-    return addCSRFTokenToResponse(NextResponse.json({
+    return addCSRFTokenToResponse(request, NextResponse.json({
       success: true,
       data: updatedTest,
       message: isCompleted

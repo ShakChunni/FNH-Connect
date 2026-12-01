@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- CJS loads allow persistence stubs without live services. */
 import { strict as assert } from "node:assert";
+import { AsyncLocalStorage } from "node:async_hooks";
 import Module from "node:module";
 import jwt from "jsonwebtoken";
 import { NextRequest } from "next/server";
+import { getPagePortal, PORTAL_CONTEXT_HEADER } from "../src/lib/portalContext";
 import {
   createSessionToken, verifySessionToken, isSessionExpired, sessionAbsoluteExpiry,
   sessionCookieOptions, digestSessionToken,
@@ -18,6 +20,9 @@ let databaseFailure = false;
 let refreshCount = 0;
 let limiterFailure = false;
 let limiterAllowed = true;
+let investigationSaves = 0;
+let beforeSwitchLock: (() => void) | undefined;
+const requestHeaders = new AsyncLocalStorage<Headers>();
 const passwordComparisons: { password: string; hash: string }[] = [];
 const readStoredToken = (): string | undefined => row?.token;
 const db: any = {
@@ -33,7 +38,7 @@ const db: any = {
       if (data.expiresAt) refreshCount++;
       return { count: 1 };
     },
-    findUniqueOrThrow: async () => { if (!row) throw new Error("missing"); return row; },
+    findUniqueOrThrow: async () => { if (!row) throw new Error("missing"); return { ...row }; },
     delete: async ({ where }: { where: { id: string; token?: string } }) => {
       assert.equal(where.id, row?.id);
       if (where.token) assert.equal(where.token, row?.token);
@@ -45,6 +50,7 @@ const db: any = {
   },
   activityLog: { updateMany: async () => ({ count: 0 }), create: async () => ({}) },
   user: { findUnique: async () => { if (databaseFailure) throw new Error("private login database URL"); return loginUser; } },
+  $executeRaw: async () => { beforeSwitchLock?.(); },
   $transaction: async (fn: any) => fn(db),
 };
 (Module as any)._load = function (request: string, ...args: any[]) {
@@ -56,7 +62,20 @@ const db: any = {
     if (limiterFailure) throw new Error("private limiter database URL");
     return { allowed: limiterAllowed, retryAfter: 60 };
   } };
-  if (request === "next/headers") return { cookies: async () => ({ get: (key: string) => ({ value: key === "session" ? token : "infertility" }) }) };
+  if (request === "./rateLimit") return {
+    consumeRateLimit: async () => ({ allowed: true, retryAfter: 0 }),
+    getApiRateLimitOptions: (id: number) => ({ key: id }),
+  };
+  if (request === "@/services/infertilityService") return {
+    createInfertilityTest: async () => { investigationSaves++; return { infertilityTest: { id: 12 } }; },
+    getInfertilityTestById: async () => ({ id: 12 }),
+    updateInfertilityPatientStatus: async () => ({ id: 9 }),
+  };
+  if (request === "@/services/pathologyService") return { getPathologyPatients: async () => ({ data: [], pagination: {} }) };
+  if (request === "next/headers") return {
+    cookies: async () => ({ get: (key: string) => ({ value: key === "session" ? token : "infertility" }) }),
+    headers: async () => requestHeaders.getStore() ?? new Headers(),
+  };
   if (request === "@/lib/prisma") return { prisma: db };
   if (request.includes("staffShiftClosureService")) return { closeActiveStaffCashShiftsIfNoUnexpiredSession: async () => null };
   if (request === "@/services/shiftService") return { shiftService: { ensureActiveShift: async () => {} } };
@@ -77,7 +96,7 @@ async function main() {
   const { GET: verify } = require("../src/app/api/auth/verify-session/route");
   const { POST: switchPortal } = require("../src/app/api/auth/switch-portal/route");
   const { POST: logout } = require("../src/app/api/auth/logout/route");
-  const { getAuthenticatedUserForAPI } = require("../src/lib/auth-validation");
+  const { getAuthenticatedUserForAPI } = require("../src/lib/auth-validation") as typeof import("../src/lib/auth-validation");
   assert.throws(() => verifySessionToken("unsigned"));
   process.env.SECRET_KEY = "synthetic-test-secret-never-used-in-production";
   const secret = process.env.SECRET_KEY;
@@ -104,7 +123,7 @@ async function main() {
   assert.equal(refreshed.cookies.get("session"), undefined, "refresh cannot overwrite concurrent portal switch cookies");
   assert.ok(row.expiresAt.getTime() <= sessionAbsoluteExpiry(row, payload));
   assert.equal((await verify(request())).status, 200);
-  assert.equal((await getAuthenticatedUserForAPI()).portal, "general");
+  assert.equal((await getAuthenticatedUserForAPI())?.portal, "general");
   assert.equal(refreshCount, 1, "fresh sessions are not repeatedly rewritten");
   const legacyToken = jwt.sign({ userId: 1, portal: "general" }, secret, { expiresIn: 3600 });
   token = legacyToken;
@@ -159,23 +178,77 @@ async function main() {
   const refreshesBeforeDigest = refreshCount;
   assert.equal((await verify(request())).status, 200);
   assert.equal(refreshCount, refreshesBeforeDigest + 1, "digest sessions still refresh");
-  assert.equal((await getAuthenticatedUserForAPI()).portal, "general");
-  const switchRequestForRace = () => new NextRequest("http://localhost/api/auth/switch-portal", {
+  assert.equal((await getAuthenticatedUserForAPI())?.portal, "general");
+  const switchRequestForRace = (portal = "infertility") => new NextRequest("http://localhost/api/auth/switch-portal", {
     method: "POST", headers: { cookie: "csrf-token=test", "x-csrf-token": "test", "Content-Type": "application/json" },
-    body: JSON.stringify({ portal: "infertility" }),
+    body: JSON.stringify({ portal }),
   });
-  const switches = await Promise.all([switchPortal(switchRequestForRace()), switchPortal(switchRequestForRace())]);
-  assert.deepEqual(switches.map((r: Response) => r.status).sort(), [200, 409]);
-  const switched = switches.find((r: Response) => r.status === 200)!;
-  const conflict = switches.find((r: Response) => r.status === 409)!;
-  assert.equal(conflict.cookies.get("session"), undefined, "losing switch never overwrites cookie");
-  assert.equal(switched.status, 200);
-  const switchedToken = switched.cookies.get("session")!.value;
-  assert.notEqual(switchedToken, token);
-  assert.equal(verifySessionToken(switchedToken).exp, verifySessionToken(token!).exp);
-  assert.equal(verifySessionToken(switchedToken).portal, "infertility");
-  assert.equal(row.token, digestSessionToken(switchedToken));
-  assert.equal((await verify(request())).status, 401, "old cookie is revoked when the portal changes");
+  const switches = await Promise.all([switchPortal(switchRequestForRace()), switchPortal(switchRequestForRace("general"))]);
+  assert.deepEqual(switches.map((r: Response) => r.status), [200, 200]);
+  for (const response of switches) {
+    assert.equal(response.headers.has("set-cookie"), false, "a switch in any tab leaves the shared cookies alone");
+  }
+  const hsiSwitch = await switchPortal(switchRequestForRace());
+  assert.equal((await hsiSwitch.json()).user.portal, "infertility");
+  assert.equal(row.token, digestSessionToken(freshToken));
+  assert.equal((await verify(request())).status, 200, "same cookie is valid after switching");
+  const tab = (portal: string) => requestHeaders.run(new Headers({ [PORTAL_CONTEXT_HEADER]: portal }), getAuthenticatedUserForAPI);
+  const [general, hsi] = await Promise.all([tab("general"), tab("infertility")]);
+  assert.ok(general && hsi);
+  assert.equal(general.portal, "general");
+  assert.equal(hsi.portal, "infertility");
+  assert.equal(general.sessionId, hsi.sessionId);
+  assert.equal((await tab("invalid"))?.portal, "infertility", "invalid hints do not replace the default");
+  const { middleware } = require("../src/middleware") as typeof import("../src/middleware");
+  const hsiTestRoute = require("../src/app/api/infertility-patients/tests/route") as typeof import("../src/app/api/infertility-patients/tests/route");
+  const hsiReceiptRoute = require("../src/app/api/infertility-patients/tests/[id]/route") as typeof import("../src/app/api/infertility-patients/tests/[id]/route");
+  const hsiStatusRoute = require("../src/app/api/infertility-patients/[id]/status/route") as typeof import("../src/app/api/infertility-patients/[id]/status/route");
+  const generalRoute = require("../src/app/api/pathology-patients/route") as typeof import("../src/app/api/pathology-patients/route");
+  const requestInTab = (path: string, method: string, portal: string, json?: unknown, csrf = "test") => new NextRequest(`http://localhost${path}`, {
+    method,
+    body: json ? JSON.stringify(json) : undefined,
+    headers: { [PORTAL_CONTEXT_HEADER]: portal, cookie: `session=${token}; csrf-token=test`, "x-csrf-token": csrf, "Content-Type": "application/json" },
+  });
+  const inTab = <T>(request: NextRequest, handler: (request: NextRequest) => T) => requestHeaders.run(request.headers, () => handler(request));
+  assert.equal(getPagePortal("/infertility/patient-records"), "infertility");
+  assert.equal(getPagePortal("/admin/infertility-cash-tracking"), "infertility");
+  assert.equal(getPagePortal("/pathology", new URLSearchParams("portal=infertility")), "general", "clinical URL overrides conflicting query");
+  assert.equal(getPagePortal("/profile", new URLSearchParams("portal=infertility")), "infertility");
+  const navigation = await middleware(requestInTab("/infertility", "GET", "general"));
+  assert.equal(navigation.headers.get(`x-middleware-request-${PORTAL_CONTEXT_HEADER}`), "infertility");
+  assert.equal((await middleware(requestInTab("/pathology", "GET", "infertility"))).headers.get(`x-middleware-request-${PORTAL_CONTEXT_HEADER}`), "general");
+  const testPath = "/api/infertility-patients/tests";
+  const investigation = { infertilityPatientId: 9, subjectType: "PATIENT", selectedTests: ["Synthetic Panel"], testCharge: 100, grandTotal: 100, paidAmount: 75, dueAmount: 25, orderedById: 1 };
+  const createInvestigation = (portal: string, csrf = "test") => requestInTab(testPath, "POST", portal, investigation, csrf);
+  row.user = { ...user, role: "receptionist" };
+  const [createdInvestigation, generalList] = await Promise.all([
+    inTab(createInvestigation("infertility"), hsiTestRoute.POST),
+    inTab(requestInTab("/api/pathology-patients", "GET", "general"), generalRoute.GET),
+  ]);
+  assert.equal(createdInvestigation.status, 201);
+  assert.equal(createdInvestigation.cookies.get("csrf-token")?.value, "test", "saving cannot rotate another tab's CSRF token");
+  assert.equal(generalList.status, 200);
+  const statusRequest = requestInTab("/api/infertility-patients/9/status", "PATCH", "infertility", { status: "Investigation Ordered" });
+  assert.equal((await inTab(statusRequest, (req) => hsiStatusRoute.PATCH(req, { params: Promise.resolve({ id: "9" }) }))).status, 200);
+  const receipt = requestInTab(`${testPath}/12`, "GET", "infertility");
+  assert.equal((await inTab(receipt, (req) => hsiReceiptRoute.GET(req, { params: Promise.resolve({ id: "12" }) }))).status, 200);
+  assert.equal((await inTab(createInvestigation("general"), hsiTestRoute.POST)).status, 403);
+  assert.equal((await middleware(createInvestigation("infertility", "invalid"))).status, 403);
+  assert.equal((await inTab(createInvestigation("infertility", "invalid"), hsiTestRoute.POST)).status, 403);
+  assert.equal(investigationSaves, 1, "denied requests do not reach billing");
+  row.user = { ...user, role: "receptionist-infertility" };
+  assert.equal((await tab("general"))?.portal, "infertility", "HSI-only user cannot select General context");
+  assert.equal((await switchPortal(switchRequestForRace("general"))).status, 403);
+  row.user = { ...user, role: "medicine-pharmacist" };
+  row.portal = "general";
+  assert.equal((await tab("infertility"))?.portal, "general", "database role changes still apply to an open tab");
+  row.user = user;
+  const saved = row;
+  beforeSwitchLock = () => { row = null; };
+  const errorLog = console.error;
+  console.error = () => {};
+  try { assert.equal((await switchPortal(switchRequestForRace())).status, 409, "a revoked session cannot switch under the cash lock"); }
+  finally { console.error = errorLog; beforeSwitchLock = undefined; row = saved; }
   const logoutRequest = new NextRequest("http://localhost/api/auth/logout", {
     method: "POST", headers: { cookie: "csrf-token=test", "x-csrf-token": "test" },
   });
@@ -183,7 +256,7 @@ async function main() {
   assert.equal((await verify(request())).status, 401, "a stored digest is not a valid cookie");
   await logout(logoutRequest);
   assert.equal(row.token, token, "a stored digest cannot revoke a session either");
-  token = switchedToken;
+  token = freshToken;
   assert.equal((await logout(logoutRequest)).status, 200);
   assert.equal(row, null, "logout revokes a digest-backed session");
   assert.equal((await verify(request())).status, 401);
@@ -197,9 +270,8 @@ async function main() {
   assert.equal((await verify(request())).status, 200, "digest mode still reads an existing legacy session");
   const upgradedSwitch = await switchPortal(switchRequestForRace());
   assert.equal(upgradedSwitch.status, 200);
-  const upgradedToken: string = upgradedSwitch.cookies.get("session")!.value;
-  token = upgradedToken;
-  assert.equal(readStoredToken(), digestSessionToken(upgradedToken), "portal switch upgrades a legacy session without extending it");
+  assert.equal(upgradedSwitch.headers.has("set-cookie"), false);
+  assert.equal(readStoredToken(), token, "active legacy sessions continue working until the next login");
   limiterAllowed = false;
   assert.equal((await login(loginRequest())).status, 429);
   limiterAllowed = true;

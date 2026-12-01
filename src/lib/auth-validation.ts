@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken, isSessionExpired, sessionTokenLookup } from "@/lib/sessionSecurity";
@@ -11,6 +11,7 @@ import {
 import {
   normalizePortal,
 } from "@/lib/sessionPortal";
+import { PORTAL_CONTEXT_HEADER, resolvePortalContext } from "@/lib/portalContext";
 import {
   closeActiveStaffCashShiftsIfNoUnexpiredSession,
 } from "@/services/staffShiftClosureService";
@@ -85,7 +86,9 @@ export async function validateServerSession() {
     }
 
     // Map to SessionUser type
-    const portal = normalizePortal(session.portal);
+    const portal = resolvePortalContext(
+      session.user.role, normalizePortal(session.portal), (await headers()).get(PORTAL_CONTEXT_HEADER),
+    );
     const user: SessionUser = {
       id: session.user.id,
       username: session.user.username,
@@ -214,7 +217,9 @@ export async function getAuthenticatedUserForAPI(): Promise<AuthenticatedUser | 
     }
 
     // Map to SessionUser type
-    const portal = normalizePortal(session.portal);
+    const portal = resolvePortalContext(
+      session.user.role, normalizePortal(session.portal), (await headers()).get(PORTAL_CONTEXT_HEADER),
+    );
     const user: SessionUser = {
       id: session.user.id,
       username: session.user.username,

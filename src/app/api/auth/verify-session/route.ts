@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
     );
 
     // Refresh only the idle deadline; the signed absolute expiry never changes.
-    // No Set-Cookie here: a delayed refresh response must not overwrite a portal switch.
+    // A delayed refresh must not overwrite a newer login or logout in another tab.
     // The browser cookie already expires at the signed absolute deadline.
     const newExpiresAt = new Date(Math.min(
       now.getTime() + sessionIdleMilliseconds(), sessionAbsoluteExpiry(session, payload),

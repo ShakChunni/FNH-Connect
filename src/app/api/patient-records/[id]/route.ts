@@ -215,7 +215,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       message: "Patient updated successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("[Patient Update API] Error:", error);
     return NextResponse.json(

@@ -161,7 +161,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       message: `Staff member ${statusText} successfully`,
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error(
       "PATCH /api/admin/user-management/staff/[id]/archive error:",

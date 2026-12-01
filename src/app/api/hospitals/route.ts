@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("POST /api/hospitals error:", error);
 

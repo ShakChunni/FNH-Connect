@@ -139,7 +139,7 @@ export function getNavigationItems(
         },
         {
           label: "Activity Logs",
-          href: "/admin/activity-logs",
+          href: "/admin/activity-logs?portal=infertility",
           icon: FileText,
         },
       ];
@@ -147,7 +147,7 @@ export function getNavigationItems(
       if (userRole && isSystemAdminRole(userRole)) {
         items.push({
           label: "User Management",
-          href: "/admin/user-management",
+          href: "/admin/user-management?portal=infertility",
           icon: Users,
         });
       }
@@ -211,7 +211,9 @@ export function getNavigationItems(
         item.href !== "/infertility" &&
         item.href !== "/admin/infertility-cash-tracking" &&
         !(item.systemAdminOnly && !isSystemAdminRole(userRole))
-    );
+    ).map((item) => item.href === "/admin/activity-logs" || item.href === "/admin/user-management"
+      ? { ...item, href: `${item.href}?portal=general` }
+      : item);
   }
 
   // Pharmacist: strictly medicine inventory

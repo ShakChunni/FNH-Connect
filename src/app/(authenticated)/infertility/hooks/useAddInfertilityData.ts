@@ -46,7 +46,7 @@ export function useAddInfertilityData(
 
       return response.data;
     },
-    onSuccess: (response, variables, context) => {
+    onSuccess: (response, variables, context, mutationContext) => {
       // Invalidate and refetch HSI Center patients queries
       queryClient.invalidateQueries({ queryKey: ["infertilityPatients"] });
 
@@ -70,7 +70,7 @@ export function useAddInfertilityData(
       );
 
       // Call the provided onSuccess if any
-      (options?.onSuccess as any)?.(response, variables, undefined, context);
+      return options?.onSuccess?.(response, variables, context, mutationContext);
     },
     onError: (error: Error, variables, context) => {
       let errorMessage = "Failed to add HSI Center patient";

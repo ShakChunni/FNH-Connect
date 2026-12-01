@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     );
 
     const response = NextResponse.json({ success: true, data: result }, { status: 201 });
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     if (error instanceof InfertilityBillingError) {
       return NextResponse.json({ success: false, error: publicErrorMessage(error) }, { status: 400 });

@@ -17,6 +17,7 @@ import {
 } from "@/lib/registrationNumber";
 import { SessionDeviceInfo } from "@/types/auth";
 import { infertilityShiftService } from "@/services/infertilityShiftService";
+import { lockRegistrationSeries } from "@/services/registrationNumberLock";
 import {
   aggregateInfertilityPatientFinancials,
   EMPTY_INFERTILITY_FINANCIAL_SUMMARY,
@@ -105,13 +106,13 @@ async function findPotentialSpouseCase(
   );
 }
 
-async function getNextInfertilityCaseNumber(
+export async function getNextInfertilityCaseNumber(
   tx: Prisma.TransactionClient,
 ): Promise<string> {
   const currentYear = getTwoDigitYear();
   const sequenceRows = await tx.$queryRaw<{ lastSequence: number }[]>`
-    INSERT INTO "InfertilityCaseNumberSequence" ("year", "lastSequence")
-    VALUES (${Number(currentYear)}, 1)
+    INSERT INTO "InfertilityCaseNumberSequence" ("year", "lastSequence", "updatedAt")
+    VALUES (${Number(currentYear)}, 1, CURRENT_TIMESTAMP)
     ON CONFLICT ("year") DO UPDATE
       SET "lastSequence" =
         "InfertilityCaseNumberSequence"."lastSequence" + 1,
@@ -992,11 +993,12 @@ interface SerializedTestResults {
   tests: string[];
 }
 
-async function getNextInfertilityTestNumber(
+export async function getNextInfertilityTestNumber(
   tx: Prisma.TransactionClient,
 ): Promise<string> {
   const currentYear = getTwoDigitYear();
   const prefix = `INFT-${currentYear}-`;
+  await lockRegistrationSeries(tx, "INFT");
 
   const latestTest = await tx.infertilityTest.findFirst({
     where: {

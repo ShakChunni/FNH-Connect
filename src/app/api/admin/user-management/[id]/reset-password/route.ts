@@ -155,7 +155,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       message: "Password reset successfully. User will need to login again.",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error(
       "PATCH /api/admin/user-management/[id]/reset-password error:",

@@ -86,12 +86,11 @@ export function validateCSRFToken(request: NextRequest): boolean {
 /**
  * Middleware helper to add CSRF token to response
  */
-export function addCSRFTokenToResponse(response: NextResponse): NextResponse {
-  const existingToken = response.cookies.get(CSRF_COOKIE_NAME);
-
-  if (!existingToken) {
-    const newToken = generateCSRFToken();
-    setCSRFCookie(response, newToken);
+export function addCSRFTokenToResponse(request: NextRequest, response: NextResponse): NextResponse {
+  if (!response.cookies.has(CSRF_COOKIE_NAME)) {
+    // A successful save must not invalidate requests sent from another tab.
+    const existingToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+    setCSRFCookie(response, existingToken || generateCSRFToken());
   }
 
   return response;

@@ -209,7 +209,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       message: "Admission updated successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/admissions/[id] error:", error);
     if (error instanceof AdmissionMedicineValidationError) {
@@ -311,7 +311,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       message: "Admission deleted successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("DELETE /api/admissions/[id] error:", error);
     if (

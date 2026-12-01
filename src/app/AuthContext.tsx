@@ -14,6 +14,7 @@ import { SessionManager } from "@/lib/sessionManager";
 import LoadingState from "./LoadingState";
 import { fetchWithCSRF } from "@/lib/fetchWithCSRF";
 import { getAvailablePortals, getDefaultRouteForRole } from "@/lib/roles";
+import { getPagePortal, resolvePortalContext } from "@/lib/portalContext";
 import type { PortalType, SessionUser } from "@/types/auth";
 
 interface AuthContextType {
@@ -38,10 +39,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [switchingPortal, setSwitchingPortal] = useState(false);
   const [switchingPortalTarget, setSwitchingPortalTarget] =
     useState<PortalType | null>(null);
-  const [portal, setPortal] = useState<import("@/types/auth").PortalType | null>(null);
 
   const router = useRouter();
   const pathname = usePathname();
+  const pagePortal = getPagePortal(pathname, typeof window === "undefined" ? undefined : new URLSearchParams(window.location.search));
+  const portal = user ? resolvePortalContext(user.role, user.portal, pagePortal) : null;
   const isLoginPath = pathname === "/login";
   const [checkedLoginPath, setCheckedLoginPath] = useState<string | null>(null);
   const [loginPathVerified, setLoginPathVerified] = useState(false);
@@ -89,12 +91,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           };
 
           setUser(validatedUser);
-          setPortal(data.user.portal);
         } else {
           // Session invalid - clear everything and redirect
           console.log("[AuthContext] Session invalid, clearing state");
           setUser(null);
-          setPortal(null);
           Cookies.remove("session");
           Cookies.remove("portal");
           sessionManager.current.reset();
@@ -160,7 +160,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async (userData: SessionUser) => {
       try {
         setUser(userData);
-        setPortal(userData.portal);
         sessionManager.current.reset(); // Reset session manager state
 
         // Set portal cookie for client-side middleware fallback
@@ -189,7 +188,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       setUser(null);
-      setPortal(null);
       Cookies.remove("session");
       Cookies.remove("portal");
       sessionManager.current.reset();
@@ -198,7 +196,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Logout error:", error);
       // Force logout even if API call fails
       setUser(null);
-      setPortal(null);
       Cookies.remove("session");
       Cookies.remove("portal");
       sessionManager.current.reset();
@@ -235,7 +232,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           throw new Error(data.error || "Failed to switch portal");
         }
 
-        Cookies.set("portal", targetPortal, { path: "/" });
         sessionManager.current.reset();
         window.location.replace(
           getDefaultRouteForRole(data.user.role, data.user.portal),

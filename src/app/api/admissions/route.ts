@@ -219,7 +219,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("POST /api/admissions error:", error);
     if (error instanceof AdmissionMedicineValidationError) {

@@ -353,7 +353,7 @@ export default function DesktopSidebar({
             >
               <ul className="space-y-3">
                 {getNavigationItems(user?.role, portal).map((item) => {
-                  const isActive = pathname === item.href;
+                  const isActive = pathname === item.href.split("?")[0];
                   const Icon = item.icon;
 
                   return (

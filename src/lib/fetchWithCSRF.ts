@@ -1,3 +1,5 @@
+import { getBrowserPortal, PORTAL_CONTEXT_HEADER } from "./portalContext";
+
 /**
  * CSRF-Protected Fetch Wrapper
  * Automatically includes CSRF token from cookie in request headers
@@ -44,6 +46,10 @@ export async function fetchWithCSRF(
 ): Promise<Response> {
   const method = options.method?.toUpperCase() || "GET";
   const headers = new Headers(options.headers);
+  if (url.startsWith("/api/")) {
+    const portal = getBrowserPortal();
+    if (portal) headers.set(PORTAL_CONTEXT_HEADER, portal);
+  }
 
   // Set Content-Type if not already set and we have a body
   if (

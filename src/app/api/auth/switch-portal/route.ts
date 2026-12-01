@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
-import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, requireSessionSecret, sessionCookieOptions, sessionTokenLookup, storedSessionToken } from "@/lib/sessionSecurity";
-import { randomUUID } from "crypto";
+import { Prisma } from "@prisma/client";
+import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { validateCSRFToken } from "@/lib/csrfProtection";
@@ -160,34 +159,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (currentSession.portal === body.portal) {
-      return NextResponse.json<LoginResponse>({
-        success: true,
-        message: "Portal already active",
-        user: buildSessionUser(currentSession.user, body.portal),
-      });
-    }
-
-    const newSessionToken = jwt.sign(
-      {
-        userId: currentSession.user.id,
-        username: currentSession.user.username,
-        staffId: currentSession.user.staff.id,
-        fullName: currentSession.user.staff.fullName,
-        role: currentSession.user.role,
-        portal: body.portal,
-        exp: Math.floor(sessionAbsoluteExpiry(currentSession, payload) / 1000),
-      },
-      requireSessionSecret(),
-      { algorithm: "HS256", jwtid: randomUUID() },
-    );
-
     const updatedSession = await prisma.$transaction(async (tx) => {
-      // Only one switch may replace this token. A delayed competing response
-      // must never install an already-revoked token in the browser.
+      // Match logout's lock order so a concurrent switch cannot reopen a closed shift.
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(${currentSession.user.staff.id})`);
+      const now = new Date();
+      if (now.getTime() >= sessionAbsoluteExpiry(currentSession, payload)) throw new PortalSwitchConflict();
+      // Keep the shared authentication cookie. Only the default portal changes;
+      // already-open tabs choose their own context for each clinical request.
       const changed = await tx.session.updateMany({
-        where: { id: currentSession.id, token: currentSession.token, expiresAt: { gt: new Date() } },
-        data: { token: storedSessionToken(newSessionToken), portal: body.portal },
+        where: {
+          id: currentSession.id,
+          token: currentSession.token,
+          expiresAt: { gt: now },
+          user: { isActive: true, role: currentSession.user.role, staff: { isActive: true } },
+        },
+        data: { portal: body.portal },
       });
       if (changed.count !== 1) throw new PortalSwitchConflict();
       const updated = await tx.session.findUniqueOrThrow({
@@ -232,7 +218,7 @@ export async function POST(request: NextRequest) {
     });
 
     const user = buildSessionUser(updatedSession.user, body.portal);
-    const response = NextResponse.json<LoginResponse>(
+    return NextResponse.json<LoginResponse>(
       {
         success: true,
         message: "Portal switched successfully",
@@ -241,24 +227,6 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
 
-    response.cookies.set({
-      name: "session",
-      value: newSessionToken,
-      ...sessionCookieOptions(),
-      expires: new Date(verifySessionToken(newSessionToken).exp! * 1000),
-    });
-
-    response.cookies.set({
-      name: "portal",
-      value: body.portal,
-      httpOnly: false,
-      secure: sessionCookieOptions().secure,
-      expires: new Date(verifySessionToken(newSessionToken).exp! * 1000),
-      sameSite: sessionCookieOptions().sameSite,
-      path: "/",
-    });
-
-    return response;
   } catch (error) {
     console.error("Switch portal error:", error);
 

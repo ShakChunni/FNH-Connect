@@ -74,7 +74,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       { status: 200 },
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/medicine-inventory/companies/[id] error:", error);
 

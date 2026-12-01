@@ -106,6 +106,7 @@ export async function PUT(
     );
 
     return addCSRFTokenToResponse(
+      request,
       NextResponse.json({
         success: true,
         data: updatedTest,

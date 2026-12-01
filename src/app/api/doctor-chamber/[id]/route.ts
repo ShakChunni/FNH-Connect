@@ -116,7 +116,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       message: "Doctor chamber visit updated successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/doctor-chamber/[id] error:", error);
     const message =

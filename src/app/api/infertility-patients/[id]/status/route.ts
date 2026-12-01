@@ -84,7 +84,7 @@ export async function PATCH(
       message: `Patient status updated to ${validation.data.status}`,
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/infertility-patients/[id]/status error:", error);
 

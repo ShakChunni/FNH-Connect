@@ -14,6 +14,7 @@ import {
 import { SessionDeviceInfo } from "@/types/auth";
 import { shiftService } from "@/services/shiftService";
 import { normalizeFinancialTotals } from "@/lib/financialTotals";
+import { lockRegistrationSeries } from "@/services/registrationNumberLock";
 
 // ═══════════════════════════════════════════════════════════════
 // TYPES
@@ -93,6 +94,7 @@ async function getNextPathologyTestNumber(
 ): Promise<string> {
   const currentYear = getTwoDigitYear();
   const prefix = `PATH-${currentYear}-`;
+  await lockRegistrationSeries(tx, "PATH");
 
   const latestTest = await tx.pathologyTest.findFirst({
     where: {
@@ -302,7 +304,7 @@ export async function getPathologyPatients(filters: PathologyFilters) {
 
 export async function getPathologyPatientById(id: number) {
   return await prisma.pathologyTest.findUnique({
-    where: { id },
+    where: { id, migratedToInfertility: false },
     include: {
       patient: {
         include: {
@@ -584,7 +586,7 @@ export async function updatePathologyPatient(
   return await prisma.$transaction(async (tx) => {
     // Check if record exists
     const existingRecord = await tx.pathologyTest.findUnique({
-      where: { id },
+      where: { id, migratedToInfertility: false },
       include: { patient: true },
     });
 
@@ -629,7 +631,7 @@ export async function updatePathologyPatient(
 
     // 4. Update pathology test record
     const updatedRecord = await tx.pathologyTest.update({
-      where: { id },
+      where: { id, migratedToInfertility: false },
       data: {
         testResults: {
           tests: pathologyData.selectedTests,
@@ -828,7 +830,7 @@ export async function deletePathologyPatient(
 ) {
   return await prisma.$transaction(async (tx) => {
     const existingRecord = await tx.pathologyTest.findUnique({
-      where: { id },
+      where: { id, migratedToInfertility: false },
       include: { patient: true },
     });
 
@@ -918,7 +920,7 @@ export async function deletePathologyPatient(
 
     // 10. Delete the pathology test record
     await tx.pathologyTest.delete({
-      where: { id },
+      where: { id, migratedToInfertility: false },
     });
 
     await tx.activityLog.create({

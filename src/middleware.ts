@@ -7,6 +7,7 @@ import {
 import { jwtVerify } from "jose";
 import { getClientIP } from "./lib/clientIp";
 import { getDefaultRouteForRole, canAccessApplicationPath, normalizeRole, SystemRole } from "./lib/roles";
+import { getPagePortal, PORTAL_CONTEXT_HEADER, resolvePortalContext } from "./lib/portalContext";
 
 // === CONFIGURATION ===
 const SECRET_ENV = process.env.SECRET_KEY;
@@ -372,7 +373,9 @@ export async function middleware(request: NextRequest) {
 
   // APIs authorize using current DB role and portal inside every handler. JWT
   // claims can be stale after a portal switch or administrative role change.
-  if (!isAPIRoute && hasValidSession && !canAccessApplicationPath(userRole || "", portalAccess, normalizedPath, method)) {
+  const pagePortal = !isAPIRoute ? getPagePortal(normalizedPath, request.nextUrl.searchParams) : undefined;
+  const navigationPortal = resolvePortalContext(userRole || "", portalAccess, pagePortal);
+  if (!isAPIRoute && hasValidSession && !canAccessApplicationPath(userRole || "", navigationPortal, normalizedPath, method)) {
     return NextResponse.redirect(new URL(authenticatedHomeRoute, request.url));
   }
 
@@ -391,7 +394,15 @@ export async function middleware(request: NextRequest) {
   }
 
   // === 6. PREPARE RESPONSE ===
-  const response = NextResponse.next();
+  // Navigation gets its scope from the URL, not an incoming client header.
+  // API handlers resolve the browser's hint against the current database role.
+  let response = NextResponse.next();
+  if (!isAPIRoute) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete(PORTAL_CONTEXT_HEADER);
+    if (pagePortal) requestHeaders.set(PORTAL_CONTEXT_HEADER, pagePortal);
+    response = NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   // Set CSRF token
   const existingToken = request.cookies.get("csrf-token");

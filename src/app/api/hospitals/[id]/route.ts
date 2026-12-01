@@ -209,7 +209,7 @@ export async function PATCH(
       { status: 200 }
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/hospitals/[id] error:", error);
 
@@ -300,7 +300,7 @@ export async function DELETE(
       { status: 200 }
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("DELETE /api/hospitals/[id] error:", error);
 

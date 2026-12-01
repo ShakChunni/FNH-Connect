@@ -219,6 +219,7 @@ export async function POST(request: NextRequest) {
       user.id,
     );
     return addCSRFTokenToResponse(
+      request,
       NextResponse.json({ success: true, data: packageDefinition }, { status: 201 }),
     );
   } catch (error) {
@@ -268,6 +269,7 @@ export async function PATCH(request: NextRequest) {
       user.id,
     );
     return addCSRFTokenToResponse(
+      request,
       NextResponse.json({ success: true, data: packageDefinition }),
     );
   } catch (error) {
@@ -310,6 +312,7 @@ export async function DELETE(request: NextRequest) {
     }
     await deleteMedicinePackage(code, user.id);
     return addCSRFTokenToResponse(
+      request,
       NextResponse.json({ success: true, message: "Medicine package deleted" }),
     );
   } catch (error) {

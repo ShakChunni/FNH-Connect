@@ -145,7 +145,7 @@ export async function PATCH(
       message: "HSI Center patient record updated successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/infertility-patients/[id] error:", error);
 
@@ -218,7 +218,7 @@ export async function DELETE(
       message: "HSI Center patient record deleted successfully",
     });
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("DELETE /api/infertility-patients/[id] error:", error);
 

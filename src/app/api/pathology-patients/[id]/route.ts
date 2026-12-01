@@ -120,7 +120,7 @@ export async function PATCH(
       { status: 200 }
     );
 
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/pathology-patients/[id] error:", error);
 

@@ -607,7 +607,7 @@ export async function POST(request: NextRequest) {
     });
 
     // ✅ Ensure CSRF token is present in response
-    return addCSRFTokenToResponse(response);
+    return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("Login error:", {
       message: error instanceof Error ? error.message : "Unknown error",

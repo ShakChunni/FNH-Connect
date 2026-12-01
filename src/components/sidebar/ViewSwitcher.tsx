@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Baby, Building2, Check, LogOut, UserCircle } from "lucide-react";
 import type { PortalType } from "@/types/auth";
+import { sharedPortalHref } from "@/lib/portalContext";
 
 const CONTAINER_BG = "var(--sidebar)"; // Dark navy
 
@@ -209,7 +210,7 @@ export default function ViewSwitcher({
               </div>
             )}
             <Link
-              href="/profile"
+              href={sharedPortalHref("/profile", portal)}
               onClick={handleClose}
               className="mb-1 w-full flex items-center gap-3 px-2 py-2 sm:p-3 min-h-10 rounded-xl transition-colors duration-200 hover:cursor-pointer hover:bg-white/15 text-white/80 hover:text-white"
             >
