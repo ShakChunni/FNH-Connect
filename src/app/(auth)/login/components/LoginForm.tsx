@@ -4,8 +4,6 @@ import React, { useState, useCallback } from "react";
 import { PasswordInput } from "./PasswordInput";
 import { LoginError } from "./LoginError";
 import { LoginLoading } from "./LoginLoading";
-import { motion } from "framer-motion";
-import { tween } from "@/lib/motion";
 import {
   LOGIN_VALIDATION,
   type LoginFormData,
@@ -167,15 +165,7 @@ export function LoginForm({
       />
 
       {/* Username Field */}
-      <motion.div
-        className="space-y-1 relative"
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1,
-          x: touched.username && errors.username ? [0, -4, 3, -1, 0] : 0,
-        }}
-        transition={{ ...tween(), x: { duration: 0.28 } }}
-      >
+      <div className="space-y-1 relative">
         <label
           htmlFor={`${idPrefix}username`}
           className="block text-sm font-bold text-white/80 ml-1 uppercase tracking-wider"
@@ -197,17 +187,10 @@ export function LoginForm({
             !!(touched.username && errors.username),
           )}
         />
-      </motion.div>
+      </div>
 
       {/* Password Field */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1,
-          x: touched.password && errors.password ? [0, -4, 3, -1, 0] : 0,
-        }}
-        transition={{ ...tween(), x: { duration: 0.28 } }}
-      >
+      <div>
         <PasswordInput
           value={formData.password}
           onChange={(value) => handleFieldChange("password", value)}
@@ -219,14 +202,10 @@ export function LoginForm({
           portal={portal}
           idPrefix={idPrefix}
         />
-      </motion.div>
+      </div>
 
       {/* Submit Button */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={tween()}
-      >
+      <div>
         <button
           type="submit"
           disabled={isLoading}
@@ -238,17 +217,12 @@ export function LoginForm({
         >
           {isLoading ? <LoginLoading message="Signing in..." /> : "Sign In"}
         </button>
-      </motion.div>
+      </div>
 
       {/* Footer Info */}
-      <motion.p
-        className="text-center text-xs text-white/60 pt-2"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={tween()}
-      >
+      <p className="text-center text-xs text-white/60 pt-2">
         For security purposes, sessions expire after 24 hours of inactivity.
-      </motion.p>
+      </p>
     </form>
   );
 }

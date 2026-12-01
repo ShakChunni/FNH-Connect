@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Building2,
   Microscope,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
 import { fetchWithCSRF } from "@/lib/fetchWithCSRF";
-import { tween } from "@/lib/motion";
+import styles from "../login-motion.module.css";
 import { LoginForm } from "./LoginForm";
 import { cn } from "@/lib/utils";
 import type { LoginFormData, LoginResponse } from "../types";
@@ -21,12 +20,6 @@ import type { PortalType } from "@/types/auth";
 import { version } from "@/../package.json";
 
 const APP_VERSION = `v${version}`;
-const portalMotion = {
-  initial: { opacity: 0, y: 5 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -3, transition: tween(0.12) },
-  transition: tween(0.24),
-} as const;
 
 const PORTAL_META: Record<
   PortalType,
@@ -163,8 +156,22 @@ export function MobileLogin() {
           <div
             role="tablist"
             aria-label="Select portal"
-            className="grid grid-cols-2 gap-1.5 p-1.5 bg-white/5 border border-white/10 rounded-2xl"
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              const nextPortal = event.key === "Home" ? "general"
+                : event.key === "End" ? "infertility"
+                : selectedPortal === "general" ? "infertility" : "general";
+              handlePortalChange(nextPortal);
+              event.currentTarget.querySelector<HTMLButtonElement>(`#mobile-tab-${nextPortal}`)?.focus();
+            }}
+            className="relative grid grid-cols-2 gap-1.5 p-1.5 bg-white/5 border border-white/10 rounded-2xl"
           >
+            <span
+              aria-hidden="true"
+              data-portal={selectedPortal}
+              className={cn(styles.tabIndicator, selectedPortal === "infertility" ? "bg-emerald-700" : "bg-blue-600")}
+            />
             {(Object.keys(PORTAL_META) as PortalType[]).map((portal) => {
               const isActive = selectedPortal === portal;
               const portalMeta = PORTAL_META[portal];
@@ -172,9 +179,12 @@ export function MobileLogin() {
               return (
                 <button
                   key={portal}
+                  id={`mobile-tab-${portal}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={isActive ? "mobile-portal-content" : undefined}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => handlePortalChange(portal)}
                   className={cn(
                     "relative h-12 px-3 rounded-xl text-xs font-black uppercase tracking-wider",
@@ -185,8 +195,8 @@ export function MobileLogin() {
                       ? cn(
                           "text-white",
                           portal === "infertility"
-                            ? "bg-emerald-700 focus:ring-emerald-500"
-                            : "bg-blue-600 focus:ring-blue-500",
+                            ? "focus:ring-emerald-500"
+                            : "focus:ring-blue-500",
                         )
                       : "text-white/60 hover:text-white hover:bg-white/5 focus:ring-white/20",
                   )}
@@ -202,13 +212,14 @@ export function MobileLogin() {
           </div>
         </div>
 
-        {/* Portal Title + Description */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedPortal}
-            {...portalMotion}
-            className="mb-5"
-          >
+        <div
+          key={selectedPortal}
+          id="mobile-portal-content"
+          role="tabpanel"
+          aria-labelledby={`mobile-tab-${selectedPortal}`}
+          className={styles.mobileContent}
+        >
+          <div className="mb-5">
             <div className="flex items-start gap-3">
               <div
                 className={cn(
@@ -244,14 +255,9 @@ export function MobileLogin() {
                 </div>
               ))}
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
 
-        {/* Login Form Card */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedPortal}
-            {...portalMotion}
+          <div
             className={cn(
               "relative overflow-hidden rounded-2xl border bg-slate-900",
               meta.accentBorder,
@@ -266,8 +272,8 @@ export function MobileLogin() {
                 idPrefix="mobile-"
               />
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
 
         <p className="mt-5 text-center text-2xs font-bold uppercase tracking-[0.28em] text-white/30">
           {APP_VERSION}

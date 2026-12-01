@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/app/AuthContext";
 import { LoginForm } from "./components";
 import { MobileLogin } from "./components/MobileLogin";
 import { fetchWithCSRF } from "@/lib/fetchWithCSRF";
-import { tween, DURATION } from "@/lib/motion";
+import styles from "./login-motion.module.css";
 import type { LoginFormData, LoginResponse } from "./types";
 import type { PortalType } from "@/types/auth";
 import {
@@ -16,7 +15,6 @@ import {
   ShieldCheck,
   Users,
   ArrowLeft,
-  ArrowRight,
   Stethoscope,
   TestTubes,
 } from "lucide-react";
@@ -25,27 +23,6 @@ import { cn } from "@/lib/utils";
 import { version } from "@/../package.json";
 
 const APP_VERSION = `v${version}`;
-const PANEL_TRANSITION = tween(0.32);
-const PORTAL_TRANSITION = tween(0.26);
-const PORTAL_EXIT_TRANSITION = tween(0.12);
-const portalContentMotion = {
-  initial: { opacity: 0, y: 5 },
-  animate: { opacity: 1, y: 0 },
-  exit: {
-    opacity: 0,
-    y: -3,
-    transition: PORTAL_EXIT_TRANSITION,
-  },
-} as const;
-const headerTextMotion = {
-  initial: { opacity: 0, y: 3 },
-  animate: { opacity: 1, y: 0 },
-  exit: {
-    opacity: 0,
-    y: -3,
-    transition: PORTAL_EXIT_TRANSITION,
-  },
-} as const;
 const PORTAL_LOGOS: Record<
   PortalType,
   {
@@ -131,13 +108,13 @@ function PortalTopBar({
   onBack,
 }: {
   portal: PortalType;
-  onBack: () => void;
+  onBack: (focusPortalChoice: boolean) => void;
 }) {
   return (
     <div className="mb-10 flex items-center justify-between gap-4">
       <button
         type="button"
-        onClick={onBack}
+        onClick={(event) => onBack(event.detail === 0)}
         className="flex items-center gap-2 rounded-full border border-white/5 bg-white/5 px-4 py-2 text-2xs font-bold uppercase tracking-[0.3em] text-white/50 transition-colors hover:border-white/20 hover:text-white"
       >
         <ArrowLeft className="h-3 w-3" />{" "}
@@ -158,16 +135,8 @@ function CompactPortalRail({
   description: string;
 }) {
   return (
-    <motion.div
-      key={`${portal}-rail`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{
-        opacity: 0,
-        transition: PORTAL_EXIT_TRANSITION,
-      }}
-      transition={tween(DURATION.base)}
-      className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center"
+    <div
+      className={cn(styles.rail, "absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center")}
     >
       <PortalLogo portal={portal} size="rail" />
       <div className="space-y-1">
@@ -178,7 +147,7 @@ function CompactPortalRail({
           {description}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -186,14 +155,10 @@ function PortalGhostLogo({ portal }: { portal: PortalType }) {
   const logo = PORTAL_LOGOS[portal];
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 0.08 }}
-      exit={{ opacity: 0, transition: PORTAL_EXIT_TRANSITION }}
-      transition={tween(DURATION.base)}
       className={cn(
-        "pointer-events-none absolute top-1/2 -translate-y-1/2",
+        "pointer-events-none absolute top-1/2 -translate-y-1/2 opacity-[0.08]",
         portal === "general" ? "-right-12" : "-left-12",
       )}
     >
@@ -204,7 +169,7 @@ function PortalGhostLogo({ portal }: { portal: PortalType }) {
         height={logo.height}
         className="h-72 w-72 object-contain opacity-70"
       />
-    </motion.div>
+    </div>
   );
 }
 
@@ -257,6 +222,13 @@ function LoginPageDesktop() {
   const [selectedPortal, setSelectedPortal] = useState<PortalType | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const nextFocusId = useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!nextFocusId.current) return;
+    document.getElementById(nextFocusId.current)?.focus({ preventScroll: true });
+    nextFocusId.current = null;
+  }, [selectedPortal]);
 
   // Sync body background and layout wrapper with selected portal
   React.useEffect(() => {
@@ -320,43 +292,38 @@ function LoginPageDesktop() {
     [login],
   );
 
-  const handlePortalClick = (portal: PortalType) => {
+  const handlePortalClick = (portal: PortalType, fromKeyboard: boolean) => {
     if (selectedPortal !== portal) {
+      nextFocusId.current = fromKeyboard ? `desktop-${portal}-username` : null;
       setSelectedPortal(portal);
       setError(null);
     }
   };
 
-  const panelColumns =
-    selectedPortal === "general"
-      ? "calc(100% - 11rem) 11rem"
-      : selectedPortal === "infertility"
-        ? "11rem calc(100% - 11rem)"
-        : "50% 50%";
+  const handleBack = (fromKeyboard: boolean) => {
+    nextFocusId.current = fromKeyboard && selectedPortal ? `desktop-choose-${selectedPortal}` : null;
+    setSelectedPortal(null);
+  };
 
   return (
       <div className="w-full flex items-center justify-center p-0 sm:p-4 lg:p-6 min-h-screen lg:min-h-0">
         <div
-          style={{ gridTemplateColumns: panelColumns }}
-          className="relative grid w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-[2.5rem] border border-white/5 bg-slate-950 shadow-sm transition-[grid-template-columns] duration-[320ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+          data-login-stage
+          data-portal={selectedPortal ?? "choose"}
+          className={cn(styles.stage, "relative grid w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-[2.5rem] border border-white/5 shadow-sm")}
         >
+          <div aria-hidden="true" data-login-surface className={styles.surface} />
           {/* ═══════════════ LEFT PANEL: GENERAL HOSPITAL ═══════════════ */}
-          <motion.div
-            initial={false}
-            onClick={() => handlePortalClick("general")}
-            animate={{
-              opacity: selectedPortal === "infertility" ? 0.62 : 1,
-            }}
-            transition={PANEL_TRANSITION}
-            className={cn(
-              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden",
-              selectedPortal === "general"
-                ? "z-20 cursor-default"
-                : "z-10",
+          <div className="relative z-10 min-w-0 h-full overflow-hidden">
+            {selectedPortal !== "general" && (
+              <button
+                id="desktop-choose-general"
+                type="button"
+                aria-label="Open General portal"
+                onClick={(event) => handlePortalClick("general", event.detail === 0)}
+                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue-300"
+              />
             )}
-          >
-            {/* Navy panel background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#1e293b] via-[#0f172a] to-[#020617] z-0" />
 
             {selectedPortal === "infertility" ? (
               <CompactPortalRail
@@ -367,38 +334,28 @@ function LoginPageDesktop() {
             ) : (
             <div className="relative z-10 flex h-full flex-col p-6 lg:p-14">
               {/* Header */}
-              <motion.div
-                className="flex items-center justify-start gap-4"
-              >
+              <div className="flex items-center justify-start gap-4">
                 <PortalLogo portal="general" />
-                <motion.div
-                  key="general-title"
-                  {...headerTextMotion}
-                  transition={PORTAL_TRANSITION}
-                >
+                <div>
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
                     FNH <span className="text-blue-500">Connect</span>
                   </h1>
                   <p className="text-2xs font-bold text-blue-400/60 uppercase tracking-[0.3em]">
                     Hospital Management
                   </p>
-                </motion.div>
-              </motion.div>
+                </div>
+              </div>
 
               <div className="relative flex-1 overflow-hidden">
-                <AnimatePresence initial={selectedPortal !== null} mode="popLayout">
                   {selectedPortal === "general" ? (
-                    <motion.div
+                    <div
                       key="general-active"
-                      {...portalContentMotion}
-                      transition={PORTAL_TRANSITION}
-                      className="absolute inset-0 flex flex-col overflow-y-auto"
-                      onClick={(e) => e.stopPropagation()}
+                      className={cn(styles.desktopForm, "absolute inset-0 flex flex-col overflow-y-auto")}
                     >
                       <div className="mx-auto my-auto w-full max-w-md">
                         <PortalTopBar
                           portal="general"
-                          onBack={() => setSelectedPortal(null)}
+                          onBack={handleBack}
                         />
                         <div className="mb-10">
                           <h2 className="text-4xl lg:text-5xl font-black text-white mb-4 tracking-tighter leading-none">
@@ -419,13 +376,11 @@ function LoginPageDesktop() {
                           />
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ) : (
-                    <motion.div
+                    <div
                       key="general-intro"
-                      {...portalContentMotion}
-                      transition={PORTAL_TRANSITION}
-                      className="absolute inset-0 flex flex-col justify-center overflow-visible"
+                      className={cn(styles.intro, "absolute inset-0 flex flex-col justify-center overflow-visible")}
                     >
                       <PortalGhostLogo portal="general" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
@@ -447,35 +402,25 @@ function LoginPageDesktop() {
                           portal="general"
                         />
 
-                        <div className="lg:hidden flex items-center gap-2 text-blue-500 font-bold text-sm uppercase tracking-widest">
-                          Tap to Enter <ArrowRight className="w-4 h-4" />
-                        </div>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
               </div>
             </div>
             )}
-          </motion.div>
+          </div>
 
           {/* ═══════════════ RIGHT PANEL: INFERTILITY ═══════════════ */}
-          <motion.div
-            initial={false}
-            onClick={() => handlePortalClick("infertility")}
-            animate={{
-              opacity: selectedPortal === "general" ? 0.62 : 1,
-            }}
-            transition={PANEL_TRANSITION}
-            className={cn(
-              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden",
-              selectedPortal === "infertility"
-                ? "z-20 cursor-default"
-                : "z-10",
+          <div className="relative z-10 min-w-0 h-full overflow-hidden">
+            {selectedPortal !== "infertility" && (
+              <button
+                id="desktop-choose-infertility"
+                type="button"
+                aria-label="Open HSI Center portal"
+                onClick={(event) => handlePortalClick("infertility", event.detail === 0)}
+                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-emerald-300"
+              />
             )}
-          >
-            {/* Navy panel background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#111827] via-[#064e3b] to-[#022c22] z-0" />
 
             {selectedPortal === "general" ? (
               <CompactPortalRail
@@ -486,39 +431,28 @@ function LoginPageDesktop() {
             ) : (
             <div className="relative z-10 flex h-full flex-col p-6 lg:p-14">
               {/* Header */}
-              <motion.div
-                className="flex items-center gap-4 justify-start lg:justify-end lg:flex-row-reverse"
-              >
+              <div className="flex items-center gap-4 justify-start lg:justify-end lg:flex-row-reverse">
                 <PortalLogo portal="infertility" />
-                <motion.div
-                  key="infertility-title"
-                  {...headerTextMotion}
-                  transition={PORTAL_TRANSITION}
-                  className="text-right"
-                >
+                <div className="text-right">
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
                      HSI <span className="text-emerald-500">Center</span>
                   </h1>
                   <p className="text-2xs font-bold text-emerald-400/60 uppercase tracking-[0.3em]">
                      Infertility Portal
                   </p>
-                </motion.div>
-              </motion.div>
+                </div>
+              </div>
 
               <div className="relative flex-1 overflow-hidden">
-                <AnimatePresence initial={selectedPortal !== null} mode="popLayout">
                   {selectedPortal === "infertility" ? (
-                    <motion.div
+                    <div
                       key="infertility-active"
-                      {...portalContentMotion}
-                      transition={PORTAL_TRANSITION}
-                      className="absolute inset-0 flex flex-col overflow-y-auto"
-                      onClick={(e) => e.stopPropagation()}
+                      className={cn(styles.desktopForm, "absolute inset-0 flex flex-col overflow-y-auto")}
                     >
                       <div className="mx-auto my-auto w-full max-w-md">
                         <PortalTopBar
                           portal="infertility"
-                          onBack={() => setSelectedPortal(null)}
+                          onBack={handleBack}
                         />
                         <div className="mb-10 lg:text-left text-right">
                            <h2 className="text-4xl lg:text-5xl font-black text-white mb-4 tracking-tighter leading-none">
@@ -539,13 +473,11 @@ function LoginPageDesktop() {
                           />
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ) : (
-                    <motion.div
+                    <div
                       key="infertility-intro"
-                      {...portalContentMotion}
-                      transition={PORTAL_TRANSITION}
-                      className="absolute inset-0 flex flex-col items-end justify-center overflow-visible text-right lg:items-start lg:text-left"
+                      className={cn(styles.intro, "absolute inset-0 flex flex-col items-end justify-center overflow-visible text-right lg:items-start lg:text-left")}
                     >
                       <PortalGhostLogo portal="infertility" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
@@ -567,17 +499,13 @@ function LoginPageDesktop() {
                           portal="infertility"
                         />
 
-                        <div className="lg:hidden flex items-center gap-2 text-emerald-500 font-bold text-sm uppercase tracking-widest">
-                          <ArrowLeft className="w-4 h-4" /> Tap to Enter
-                        </div>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
               </div>
             </div>
             )}
-          </motion.div>
+          </div>
 
           {!selectedPortal ? (
             <div className="pointer-events-none absolute bottom-6 left-0 right-0 z-30 flex justify-center">
