@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
 import { fetchWithCSRF } from "@/lib/fetchWithCSRF";
-import { tween, DURATION } from "@/lib/motion";
+import { tween } from "@/lib/motion";
 import { LoginForm } from "./LoginForm";
 import { cn } from "@/lib/utils";
 import type { LoginFormData, LoginResponse } from "../types";
@@ -21,6 +21,12 @@ import type { PortalType } from "@/types/auth";
 import { version } from "@/../package.json";
 
 const APP_VERSION = `v${version}`;
+const portalMotion = {
+  initial: { opacity: 0, y: 5 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -3, transition: tween(0.12) },
+  transition: tween(0.24),
+} as const;
 
 const PORTAL_META: Record<
   PortalType,
@@ -200,10 +206,7 @@ export function MobileLogin() {
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedPortal}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={tween(DURATION.base)}
+            {...portalMotion}
             className="mb-5"
           >
             <div className="flex items-start gap-3">
@@ -248,10 +251,7 @@ export function MobileLogin() {
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedPortal}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={tween(DURATION.base)}
+            {...portalMotion}
             className={cn(
               "relative overflow-hidden rounded-2xl border bg-slate-900",
               meta.accentBorder,

@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { NextRequest } from "next/server";
 import {
   createSessionToken, verifySessionToken, isSessionExpired, sessionAbsoluteExpiry,
-  sessionCookieOptions,
+  sessionCookieOptions, digestSessionToken,
 } from "../src/lib/sessionSecurity";
 
 // Exercise real handlers with a synthetic database; no external services are used.
@@ -19,18 +19,26 @@ let refreshCount = 0;
 let limiterFailure = false;
 let limiterAllowed = true;
 const passwordComparisons: { password: string; hash: string }[] = [];
+const readStoredToken = (): string | undefined => row?.token;
 const db: any = {
   session: {
-    findUnique: async () => { if (databaseFailure) throw new Error("private database URL"); return row ? { ...row } : null; },
+    findFirst: async ({ where }: { where: { token?: { in: string[] } } }) => {
+      if (databaseFailure) throw new Error("private database URL");
+      return row && where.token?.in.includes(row.token) ? { ...row } : null;
+    },
     updateMany: async ({ data, where }: any) => {
-      if (!row || (where.token && row.token !== where.token)) return { count: 0 };
+      if (!row || (where.token && row.token !== where.token)
+          || (where.expiresAt?.gt && row.expiresAt <= where.expiresAt.gt)) return { count: 0 };
       Object.assign(row, data);
       if (data.expiresAt) refreshCount++;
       return { count: 1 };
     },
     findUniqueOrThrow: async () => { if (!row) throw new Error("missing"); return row; },
-    delete: async () => { row = null; },
-    findFirst: async () => null,
+    delete: async ({ where }: { where: { id: string; token?: string } }) => {
+      assert.equal(where.id, row?.id);
+      if (where.token) assert.equal(where.token, row?.token);
+      row = null;
+    },
     findMany: async () => [],
     create: async ({ data }: any) => { row = { ...data, id: "new-session", user: loginUser, createdAt: new Date() }; return row; },
     update: async ({ data }: any) => { Object.assign(row, data); return row; },
@@ -63,14 +71,17 @@ const db: any = {
 
 async function main() {
   delete process.env.SECRET_KEY;
+  delete process.env.SESSION_TOKEN_STORAGE;
   // Route imports must remain safe during builds without runtime secrets.
   const { POST: login } = require("../src/app/api/auth/login/route");
   const { GET: verify } = require("../src/app/api/auth/verify-session/route");
   const { POST: switchPortal } = require("../src/app/api/auth/switch-portal/route");
+  const { POST: logout } = require("../src/app/api/auth/logout/route");
   const { getAuthenticatedUserForAPI } = require("../src/lib/auth-validation");
   assert.throws(() => verifySessionToken("unsigned"));
   process.env.SECRET_KEY = "synthetic-test-secret-never-used-in-production";
   const secret = process.env.SECRET_KEY;
+  process.env.SESSION_TOKEN_STORAGE = "digest";
   process.env.SESSION_EXPIRATION_HOURS = "24";
   process.env.SESSION_ABSOLUTE_LIFETIME_HOURS = "168";
   token = createSessionToken({ userId: 1, portal: "general" }, now);
@@ -141,8 +152,14 @@ async function main() {
   const successfulLogin = await login(loginRequest());
   assert.equal(successfulLogin.status, 200);
   assert.deepEqual(passwordComparisons.at(-1), { password: "correct", hash: user.password });
-  token = successfulLogin.cookies.get("session")!.value;
+  const freshToken: string = successfulLogin.cookies.get("session")!.value;
+  token = freshToken;
+  assert.equal(row.token, digestSessionToken(freshToken), "login writes a digest and issues the original cookie");
+  row.expiresAt = new Date(now + 30 * 60_000);
+  const refreshesBeforeDigest = refreshCount;
   assert.equal((await verify(request())).status, 200);
+  assert.equal(refreshCount, refreshesBeforeDigest + 1, "digest sessions still refresh");
+  assert.equal((await getAuthenticatedUserForAPI()).portal, "general");
   const switchRequestForRace = () => new NextRequest("http://localhost/api/auth/switch-portal", {
     method: "POST", headers: { cookie: "csrf-token=test", "x-csrf-token": "test", "Content-Type": "application/json" },
     body: JSON.stringify({ portal: "infertility" }),
@@ -157,6 +174,32 @@ async function main() {
   assert.notEqual(switchedToken, token);
   assert.equal(verifySessionToken(switchedToken).exp, verifySessionToken(token!).exp);
   assert.equal(verifySessionToken(switchedToken).portal, "infertility");
+  assert.equal(row.token, digestSessionToken(switchedToken));
+  assert.equal((await verify(request())).status, 401, "old cookie is revoked when the portal changes");
+  const logoutRequest = new NextRequest("http://localhost/api/auth/logout", {
+    method: "POST", headers: { cookie: "csrf-token=test", "x-csrf-token": "test" },
+  });
+  token = row.token;
+  assert.equal((await verify(request())).status, 401, "a stored digest is not a valid cookie");
+  await logout(logoutRequest);
+  assert.equal(row.token, token, "a stored digest cannot revoke a session either");
+  token = switchedToken;
+  assert.equal((await logout(logoutRequest)).status, 200);
+  assert.equal(row, null, "logout revokes a digest-backed session");
+  assert.equal((await verify(request())).status, 401);
+
+  delete process.env.SESSION_TOKEN_STORAGE;
+  const legacyLogin = await login(loginRequest());
+  assert.equal(legacyLogin.status, 200);
+  token = legacyLogin.cookies.get("session")!.value;
+  assert.equal(readStoredToken(), token, "rolling-deploy compatibility mode writes a legacy token");
+  process.env.SESSION_TOKEN_STORAGE = "digest";
+  assert.equal((await verify(request())).status, 200, "digest mode still reads an existing legacy session");
+  const upgradedSwitch = await switchPortal(switchRequestForRace());
+  assert.equal(upgradedSwitch.status, 200);
+  const upgradedToken: string = upgradedSwitch.cookies.get("session")!.value;
+  token = upgradedToken;
+  assert.equal(readStoredToken(), digestSessionToken(upgradedToken), "portal switch upgrades a legacy session without extending it");
   limiterAllowed = false;
   assert.equal((await login(loginRequest())).status, 429);
   limiterAllowed = true;

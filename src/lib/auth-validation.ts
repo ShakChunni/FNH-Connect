@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { verifySessionToken, isSessionExpired } from "@/lib/sessionSecurity";
+import { verifySessionToken, isSessionExpired, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { SessionUser, AuthenticatedUser } from "@/types/auth";
 import {
   getDefaultRouteForRole,
@@ -37,8 +37,8 @@ export async function validateServerSession() {
     const payload = verifySessionToken(sessionToken);
 
     // Check session exists and is valid in database
-    const session = await prisma.session.findUnique({
-      where: { token: sessionToken },
+    const session = await prisma.session.findFirst({
+      where: sessionTokenLookup(sessionToken),
       include: {
         user: {
           include: {
@@ -164,8 +164,8 @@ export async function getAuthenticatedUserForAPI(): Promise<AuthenticatedUser | 
     const payload = verifySessionToken(sessionToken);
 
     // Check session exists and is valid in database
-    const session = await prisma.session.findUnique({
-      where: { token: sessionToken },
+    const session = await prisma.session.findFirst({
+      where: sessionTokenLookup(sessionToken),
       include: {
         user: {
           include: {

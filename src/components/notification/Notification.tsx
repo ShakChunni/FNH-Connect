@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, XCircle, Info, Loader2, X } from "lucide-react";
-import { DURATION, SPRING, tween } from "@/lib/motion";
+import { DURATION, tween } from "@/lib/motion";
 
 interface NotificationProps {
   message: string;
@@ -19,12 +19,11 @@ const DEFAULT_DURATION: Record<NotificationProps["type"], number> = {
   loading: 0,
 };
 
-// Navy surface (brand), coloured accent per type.
 const TYPE_STYLES = {
-  success: { icon: CheckCircle, accent: "bg-emerald-400", iconClass: "text-emerald-400" },
-  error: { icon: XCircle, accent: "bg-red-400", iconClass: "text-red-400" },
-  info: { icon: Info, accent: "bg-blue-400", iconClass: "text-blue-400" },
-  loading: { icon: Loader2, accent: "bg-fnh-yellow", iconClass: "text-fnh-yellow animate-spin" },
+  success: { icon: CheckCircle, badge: "bg-emerald-400/15 text-emerald-300 ring-emerald-300/20" },
+  error: { icon: XCircle, badge: "bg-red-400/15 text-red-300 ring-red-300/20" },
+  info: { icon: Info, badge: "bg-blue-400/15 text-blue-300 ring-blue-300/20" },
+  loading: { icon: Loader2, badge: "bg-fnh-yellow/15 text-fnh-yellow ring-fnh-yellow/20" },
 } as const;
 
 const Notification: React.FC<NotificationProps> = ({
@@ -48,30 +47,29 @@ const Notification: React.FC<NotificationProps> = ({
     <AnimatePresence onExitComplete={onClose}>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0, transition: SPRING }}
-          exit={{ opacity: 0, y: 4, transition: tween(DURATION.fast) }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0, transition: tween(DURATION.slow) }}
+          exit={{ opacity: 0, y: 3, transition: tween(DURATION.fast) }}
           role={type === "error" ? "alert" : "status"}
-          className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-fnh-navy-dark py-3 pl-4 pr-2 shadow-xl ring-1 ring-white/10 w-full sm:w-auto sm:min-w-[280px] sm:max-w-md"
+          className="flex w-full items-center gap-3 rounded-[1.375rem] border border-white/15 bg-fnh-navy-dark bg-gradient-to-br from-white/[0.07] to-transparent py-3 pl-3.5 pr-2.5 shadow-[0_12px_32px_-10px_rgba(2,6,23,0.65)] sm:w-auto sm:min-w-[280px] sm:max-w-md"
         >
           <span
             aria-hidden="true"
-            className={`absolute inset-y-0 left-0 w-1 ${styles.accent}`}
-          />
-          <IconComponent className={`w-5 h-5 shrink-0 ${styles.iconClass}`} />
-          <span className="flex-1 text-sm font-medium leading-snug text-white">
+            className={`flex size-9 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ${styles.badge}`}
+          >
+            <IconComponent className={`size-[1.125rem] ${type === "loading" ? "animate-spin" : ""}`} />
+          </span>
+          <span className="min-w-0 flex-1 wrap-break-word text-sm font-medium leading-snug text-white">
             {message}
           </span>
-          {(
-            <button
-              type="button"
-              onClick={() => setVisible(false)}
-              className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-150"
-              aria-label="Close notification"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setVisible(false)}
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-white/70 transition-colors duration-150 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80"
+            aria-label="Close notification"
+          >
+            <X className="size-4" />
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

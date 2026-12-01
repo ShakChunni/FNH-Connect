@@ -8,6 +8,7 @@ Patient records, spouse information, operational mappings, credentials, and data
 - Existing patients are scoped by portal; pharmacy lookup returns the fields required for sale entry rather than full clinical records.
 - JWTs require HS256 and a configured signing secret. Database idle expiry defaults to 24 hours and the signed absolute lifetime to seven days (`SESSION_ABSOLUTE_LIFETIME_HOURS`). Legacy tokens keep their original signed expiry. Portal switching rotates tokens without extending the absolute deadline. Refreshing an idle deadline does not replace the cookie, avoiding concurrent-request races.
 - Production session cookies are always Secure and HttpOnly. Revoked sessions can reach login; transient network or server errors preserve established client state. Entering login requires fresh verification before redirecting a cached user.
+- With digest writes enabled, new logins and portal switches store a SHA-256 digest in the session table. Existing JWT cookies can still resolve their original rows until expiry. The browser continues to use the original signed cookie.
 - Unexpected failures return generic errors; deliberately raised domain failures retain actionable messages. Account credential failures use the same public message.
 - New infertility charges are calculated from the catalogue. Metadata edits preserve historical prices and balances; changes to tests or discounts are validated server-side. Existing authorized discount workflows remain available.
 - Response headers apply CSP, framing protection, `nosniff`, referrer and permissions policies. Production uses HSTS. CSP permits Next.js inline hydration and generated blob PDFs used by reporting, but excludes production `unsafe-eval`. Authenticated API responses use `private, no-store`.
@@ -17,6 +18,8 @@ Patient records, spouse information, operational mappings, credentials, and data
 ## Deployment configuration
 
 Use `.env.example` for names only; put actual values in private environment configuration. Generate independent random values for `SECRET_KEY` and `CRON_SECRET`. Changing the signing key invalidates existing sessions, so coordinate any necessary rotation.
+
+Session digest storage uses the existing token column. The first rollout reads both token formats and writes legacy tokens by default so older instances can still serve requests. After all serving instances run the digest-aware release, set `SESSION_TOKEN_STORAGE=digest` in the app environment. Keep a digest-aware release as the rollback target once digest writes are enabled.
 
 Forwarded IP headers are ignored by default. Set `TRUST_PROXY_HOPS` only after confirming that ingress removes user-supplied forwarding headers and appends a trusted proxy chain. The value selects the client address from the right of `X-Forwarded-For`; it must match the actual deployment. Unidentified clients never share a blocking bucket. Shared username/user limits still apply without forwarded IP trust.
 

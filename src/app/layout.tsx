@@ -54,7 +54,12 @@ export default function RootLayout({
                 <AuthProvider>
                   <NotificationProvider>
                     <MainContent>{children}</MainContent>
-                    <Toaster position="bottom-right" richColors closeButton />
+                    <Toaster
+                      position="bottom-right"
+                      richColors
+                      closeButton
+                      toastOptions={{ style: { borderRadius: "1.375rem" } }}
+                    />
                   </NotificationProvider>
                 </AuthProvider>
               </QueryClientProvider>

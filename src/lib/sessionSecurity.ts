@@ -1,5 +1,23 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "node:crypto";
+
+const SESSION_DIGEST_PREFIX = "sha256:";
+
+export function digestSessionToken(token: string): string {
+  return SESSION_DIGEST_PREFIX + createHash("sha256").update(token).digest("hex");
+}
+
+export function storedSessionToken(token: string): string {
+  // Older app instances can read legacy writes during the first rollout.
+  return process.env.SESSION_TOKEN_STORAGE === "digest" ? digestSessionToken(token) : token;
+}
+
+export function sessionTokenLookup(token: string) {
+  const digest = digestSessionToken(token);
+  // Legacy cookies can continue to resolve until expiry. A database digest is
+  // never eligible as a legacy cookie, including in logout's unverified lookup.
+  return { token: { in: token.startsWith(SESSION_DIGEST_PREFIX) ? [digest] : [digest, token] } };
+}
 
 function positiveHours(value: string | undefined, fallback: number): number {
   const hours = Number(value);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
-import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, requireSessionSecret, sessionCookieOptions } from "@/lib/sessionSecurity";
+import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, requireSessionSecret, sessionCookieOptions, sessionTokenLookup, storedSessionToken } from "@/lib/sessionSecurity";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -99,8 +99,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<LoginResponse>({ success: false, error: "Invalid session" }, { status: 401 });
     }
 
-    const currentSession = await prisma.session.findUnique({
-      where: { token: sessionToken },
+    const currentSession = await prisma.session.findFirst({
+      where: sessionTokenLookup(sessionToken),
       include: {
         user: {
           include: {
@@ -186,8 +186,8 @@ export async function POST(request: NextRequest) {
       // Only one switch may replace this token. A delayed competing response
       // must never install an already-revoked token in the browser.
       const changed = await tx.session.updateMany({
-        where: { id: currentSession.id, token: sessionToken },
-        data: { token: newSessionToken, portal: body.portal },
+        where: { id: currentSession.id, token: currentSession.token, expiresAt: { gt: new Date() } },
+        data: { token: storedSessionToken(newSessionToken), portal: body.portal },
       });
       if (changed.count !== 1) throw new PortalSwitchConflict();
       const updated = await tx.session.findUniqueOrThrow({

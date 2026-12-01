@@ -1,4 +1,4 @@
-import { sessionCookieOptions } from "@/lib/sessionSecurity";
+import { sessionCookieOptions, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
@@ -31,8 +31,8 @@ export async function POST(request: NextRequest) {
 
     await prisma.$transaction(async (tx) => {
       // Find and delete session
-      const session = await tx.session.findUnique({
-        where: { token: sessionToken },
+      const session = await tx.session.findFirst({
+        where: sessionTokenLookup(sessionToken),
         include: { user: { include: { staff: true } } },
       });
 
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
 
       // Delete the session
       await tx.session.delete({
-        where: { token: sessionToken },
+        where: { id: session.id, token: session.token },
       });
     });
 

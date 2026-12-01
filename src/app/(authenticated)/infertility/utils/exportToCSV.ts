@@ -1,74 +1,56 @@
-/**
- * Infertility Investigation CSV Export Utility
- */
-
-import { InfertilityTestData } from "../types";
+import type { InfertilityTestData } from "../types";
 import { formatBDT } from "@/lib/timezone";
+import { downloadClinicalCSV, downloadClinicalExcel, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
 
-export const exportInvestigationsToCSV = (data: InfertilityTestData[]) => {
-  if (!data || data.length === 0) return;
+type InvestigationExportRow = Pick<InfertilityTestData,
+  "testNumber" | "testDate" | "patientFullName" | "subjectName" | "subjectLabel" |
+  "mobileNumber" | "caseNumber" | "orderedBy" | "selectedTests" | "testCategory" |
+  "isCompleted" | "testCharge" | "discountAmount" | "grandTotal" | "paidAmount" | "createdAt"
+>;
 
-  // Define headers
-  const headers = [
-    "Test Number",
-    "Date",
-    "Patient Name",
-    "Subject",
-    "Phone Number",
-    "Case Number",
-    "Ordered By",
-    "Investigations",
-    "Status",
-    "Test Charge",
-    "Discount",
-    "Grand Total",
-    "Paid Amount",
-    "Due Amount",
-    "Created At"
-  ];
+function investigationSpreadsheet(data: readonly InvestigationExportRow[]) {
+  return {
+    sheetName: "HSI Investigations",
+    fileName: `infertility_investigations_${formatBDT(new Date(), "yyyy-MM-dd")}`,
+    columns: [
+      { label: "Test Number", width: 21 },
+      { label: "Date", width: 15, format: "date" },
+      { label: "Patient Name", width: 30 },
+      { label: "Subject", width: 32 },
+      { label: "Phone Number", width: 20 },
+      { label: "Case Number", width: 22 },
+      { label: "Ordered By", width: 27 },
+      { label: "Investigations", width: 42 },
+      { label: "Status", width: 16 },
+      { label: "Test Charge", width: 16, format: "amount" },
+      { label: "Discount", width: 16, format: "amount" },
+      { label: "Grand Total", width: 16, format: "amount" },
+      { label: "Paid Amount", width: 16, format: "amount" },
+      { label: "Due Amount", width: 16, format: "amount" },
+      { label: "Created At", width: 23, format: "datetime" },
+    ] as const,
+    rows: data.map((row) => [
+      row.testNumber,
+      formatBDT(row.testDate, "yyyy-MM-dd"),
+      row.patientFullName,
+      row.subjectName ? `${row.subjectLabel}: ${row.subjectName}` : row.subjectLabel,
+      row.mobileNumber || "N/A",
+      row.caseNumber,
+      row.orderedBy || "Self",
+      row.selectedTests.length > 0 ? row.selectedTests.join("; ") : row.testCategory || "",
+      row.isCompleted ? "Completed" : "Pending",
+      row.testCharge,
+      row.discountAmount || 0,
+      row.grandTotal,
+      row.paidAmount,
+      Math.max(0, Number(row.grandTotal) - Number(row.paidAmount)),
+      formatBDT(row.createdAt, "yyyy-MM-dd HH:mm:ss"),
+    ]),
+  };
+}
 
-  // Map data to rows
-  const rows = data.map((item) => {
-    const tests =
-      item.selectedTests.length > 0
-        ? item.selectedTests.join("; ")
-        : item.testCategory || "";
+export const exportInvestigationsToCSV = (data: readonly InvestigationExportRow[]) =>
+  downloadClinicalCSV(investigationSpreadsheet(data));
 
-    return [
-      item.testNumber,
-      formatBDT(item.testDate, "yyyy-MM-dd"),
-      item.patientFullName,
-      item.subjectName
-        ? `${item.subjectLabel}: ${item.subjectName}`
-        : item.subjectLabel,
-      item.mobileNumber || "N/A",
-      item.caseNumber,
-      item.orderedBy || "Self",
-      `"${tests}"`, // Wrap in quotes to handle semicolons/commas
-      item.isCompleted ? "Completed" : "Pending",
-      item.testCharge,
-      item.discountAmount || 0,
-      item.grandTotal,
-      item.paidAmount,
-      Math.max(0, Number(item.grandTotal) - Number(item.paidAmount)),
-      formatBDT(item.createdAt, "yyyy-MM-dd HH:mm:ss")
-    ];
-  });
-
-  // Combine headers and rows
-  const csvContent = [
-    headers.join(","),
-    ...rows.map((row) => row.join(","))
-  ].join("\n");
-
-  // Create blob and download
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", `infertility_investigations_${formatBDT(new Date(), "yyyy-MM-dd")}.csv`);
-  link.style.visibility = "hidden";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
+export const exportInvestigationsToExcel = (data: readonly InvestigationExportRow[], scope: ClinicalReportScope) =>
+  downloadClinicalExcel(investigationSpreadsheet(data), scope);

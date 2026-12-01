@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState } from "react";
 import { FileText, BarChart3, FileSpreadsheet, Loader2, DollarSign } from "lucide-react";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { useNotification } from "@/hooks/useNotification";
 import { useFetchInfertilityTestReport } from "../../../hooks/useFetchInfertilityTestReport";
 import { generateInfertilityInvestigationReport } from "../../../utils/generateInvestigationReport";
-import { exportInvestigationsToCSV } from "../../../utils/exportToCSV";
+import { exportInvestigationsToCSV, exportInvestigationsToExcel } from "../../../utils/exportToCSV";
 import { useAuth } from "@/app/AuthContext";
 import { useInfertilityTestFilterStore } from "../../../stores/testFilterStore";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
+import { clinicalDateRange } from "@/lib/clinicalSpreadsheet";
 
 interface ReportTriggerButtonProps {
   disabled?: boolean;
@@ -18,7 +19,7 @@ interface ReportTriggerButtonProps {
 
 /**
  * Report Trigger Button for HSI Center Investigations
- * Handles Financial, Summary, Detailed reports and CSV export
+ * Handles PDF reports and spreadsheet downloads
  */
 export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps> = ({
   disabled = false,
@@ -28,33 +29,32 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
   const { showNotification, hideNotification } = useNotification();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   
   const filters = useInfertilityTestFilterStore((state) => state.filters);
-  const { mutateAsync: fetchReportData, isPending: isFetching } = useFetchInfertilityTestReport();
+  const { mutateAsync: fetchReportData } = useFetchInfertilityTestReport();
+  const dateRangeParams = buildBDTQueryDateRange(filters.startDate, filters.endDate);
 
-  const handleGenerateReport = async (type: "summary" | "detailed" | "financial" | "csv") => {
+  const handleGenerateReport = async (type: "summary" | "detailed" | "financial" | "csv" | "excel") => {
     if (recordCount === 0) {
       showNotification("No records to export", "error");
       return;
     }
 
     setIsOpen(false);
+    setIsGenerating(true);
     const loadingId = showNotification(`Preparing ${type} report`, "loading");
 
     try {
-      const dateRangeParams = buildBDTQueryDateRange(
-        filters.startDate,
-        filters.endDate
-      );
-
-      const data = await fetchReportData({
+      const scope = {
         search: filters.search,
         ...dateRangeParams,
         status: filters.status,
         testNames: filters.testNames,
         orderedById: filters.orderedById || undefined,
         doneById: filters.doneById || undefined,
-      });
+      };
+      const data = await fetchReportData(scope);
 
       if (!data || data.length === 0) {
         hideNotification(loadingId);
@@ -64,6 +64,8 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
 
       if (type === "csv") {
         exportInvestigationsToCSV(data);
+      } else if (type === "excel") {
+        await exportInvestigationsToExcel(data, scope);
       } else {
         await generateInfertilityInvestigationReport(
           data,
@@ -79,15 +81,17 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
 
       hideNotification(loadingId);
       showNotification(
-        `${
-          type.charAt(0).toUpperCase() + type.slice(1)
-        } report generated successfully`,
+        type === "excel" || type === "csv"
+          ? `Exported ${data.length} records to ${type === "excel" ? "Excel" : "CSV"}`
+          : `${type.charAt(0).toUpperCase() + type.slice(1)} report generated successfully`,
         "success",
       );
     } catch (error) {
       console.error("Report generation failed:", error);
       hideNotification(loadingId);
       showNotification("Failed to generate report. Please try again.", "error");
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -96,7 +100,7 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        disabled={disabled || isFetching}
+        disabled={disabled || isGenerating}
         className="relative flex items-center justify-center gap-2 h-full w-full sm:w-auto px-4 sm:px-5 
           bg-white border border-slate-200 rounded-full
           text-slate-600 text-sm font-medium
@@ -105,12 +109,12 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
           disabled:opacity-50 disabled:cursor-not-allowed
           cursor-pointer shadow-sm "
       >
-        {isFetching ? (
+        {isGenerating ? (
           <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
         ) : (
           <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
         )}
-        <span>{isFetching ? "Generating..." : "Report"}</span>
+        <span>{isGenerating ? "Generating..." : "Report"}</span>
       </button>
 
       <DropdownPortal
@@ -158,6 +162,17 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
           </button>
 
           <div className="my-2 border-t border-slate-100" />
+
+          <button
+            onClick={() => handleGenerateReport("excel")}
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+            <div className="text-left">
+              <div className="font-medium">Export to Excel</div>
+              <div className="text-xs text-slate-500">{clinicalDateRange(dateRangeParams)} · Current filters</div>
+            </div>
+          </button>
 
           <button
             onClick={() => handleGenerateReport("csv")}

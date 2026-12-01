@@ -25,45 +25,24 @@ import { cn } from "@/lib/utils";
 import { version } from "@/../package.json";
 
 const APP_VERSION = `v${version}`;
-// All page motion is short and uses the shared tween (under 250ms, no delays).
-const PANEL_TRANSITION = tween(DURATION.base);
-const ACTIVE_PORTAL_TRANSITION = tween(DURATION.base);
-const INTRO_PORTAL_TRANSITION = tween(DURATION.base);
-const PORTAL_EXIT_TRANSITION = tween(DURATION.fast);
-const HEADER_TEXT_TRANSITION = tween(DURATION.base);
-const activePortalMotion = {
-  initial: { opacity: 0, y: 8 },
+const PANEL_TRANSITION = tween(0.32);
+const PORTAL_TRANSITION = tween(0.26);
+const PORTAL_EXIT_TRANSITION = tween(0.12);
+const portalContentMotion = {
+  initial: { opacity: 0, y: 5 },
   animate: { opacity: 1, y: 0 },
   exit: {
     opacity: 0,
-    y: -8,
-    transition: PORTAL_EXIT_TRANSITION,
-  },
-} as const;
-const introPortalMotion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  exit: {
-    opacity: 0,
-    y: -8,
-    transition: PORTAL_EXIT_TRANSITION,
-  },
-} as const;
-const introItemMotion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  exit: {
-    opacity: 0,
-    y: -8,
+    y: -3,
     transition: PORTAL_EXIT_TRANSITION,
   },
 } as const;
 const headerTextMotion = {
-  initial: { opacity: 0, y: 6 },
+  initial: { opacity: 0, y: 3 },
   animate: { opacity: 1, y: 0 },
   exit: {
     opacity: 0,
-    y: -6,
+    y: -3,
     transition: PORTAL_EXIT_TRANSITION,
   },
 } as const;
@@ -237,11 +216,7 @@ function FeatureIconRow({
   portal: PortalType;
 }) {
   return (
-    <motion.div
-      {...introItemMotion}
-      transition={tween(DURATION.base)}
-      className="-mx-2 hidden overflow-visible px-2 py-2 lg:flex gap-3"
-    >
+    <div className="-mx-2 hidden overflow-visible px-2 py-2 lg:flex gap-3">
       {icons.map((Icon, index) => (
         <div
           key={`${portal}-feature-${index}`}
@@ -258,7 +233,7 @@ function FeatureIconRow({
           />
         </div>
       ))}
-    </motion.div>
+    </div>
   );
 }
 
@@ -352,23 +327,18 @@ function LoginPageDesktop() {
     }
   };
 
-  const leftPanelFlex =
+  const panelColumns =
     selectedPortal === "general"
-      ? "flex-[1_1_0%]"
+      ? "calc(100% - 11rem) 11rem"
       : selectedPortal === "infertility"
-        ? "flex-[0_0_11rem]"
-        : "flex-1";
-  const rightPanelFlex =
-    selectedPortal === "infertility"
-      ? "flex-[1_1_0%]"
-      : selectedPortal === "general"
-        ? "flex-[0_0_11rem]"
-        : "flex-1";
+        ? "11rem calc(100% - 11rem)"
+        : "50% 50%";
 
   return (
       <div className="w-full flex items-center justify-center p-0 sm:p-4 lg:p-6 min-h-screen lg:min-h-0">
         <div
-          className="relative flex w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-[2.5rem] border border-white/5 bg-slate-950 shadow-sm"
+          style={{ gridTemplateColumns: panelColumns }}
+          className="relative grid w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-[2.5rem] border border-white/5 bg-slate-950 shadow-sm transition-[grid-template-columns] duration-[320ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
         >
           {/* ═══════════════ LEFT PANEL: GENERAL HOSPITAL ═══════════════ */}
           <motion.div
@@ -379,8 +349,7 @@ function LoginPageDesktop() {
             }}
             transition={PANEL_TRANSITION}
             className={cn(
-              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden transition-[flex] duration-200",
-              leftPanelFlex,
+              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden",
               selectedPortal === "general"
                 ? "z-20 cursor-default"
                 : "z-10",
@@ -405,7 +374,7 @@ function LoginPageDesktop() {
                 <motion.div
                   key="general-title"
                   {...headerTextMotion}
-                  transition={HEADER_TEXT_TRANSITION}
+                  transition={PORTAL_TRANSITION}
                 >
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
                     FNH <span className="text-blue-500">Connect</span>
@@ -421,8 +390,8 @@ function LoginPageDesktop() {
                   {selectedPortal === "general" ? (
                     <motion.div
                       key="general-active"
-                      {...activePortalMotion}
-                      transition={ACTIVE_PORTAL_TRANSITION}
+                      {...portalContentMotion}
+                      transition={PORTAL_TRANSITION}
                       className="absolute inset-0 flex flex-col overflow-y-auto"
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -454,17 +423,13 @@ function LoginPageDesktop() {
                   ) : (
                     <motion.div
                       key="general-intro"
-                      {...introPortalMotion}
-                      transition={INTRO_PORTAL_TRANSITION}
+                      {...portalContentMotion}
+                      transition={PORTAL_TRANSITION}
                       className="absolute inset-0 flex flex-col justify-center overflow-visible"
                     >
                       <PortalGhostLogo portal="general" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
-                        <motion.div
-                          {...introItemMotion}
-                          transition={tween(DURATION.base)}
-                          className="max-w-md"
-                        >
+                        <div className="max-w-md">
                           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-blue-300">
                             <Building2 className="w-3 h-3" /> System Primary
                           </div>
@@ -475,20 +440,16 @@ function LoginPageDesktop() {
                           <p className="text-lg font-medium leading-relaxed text-slate-400">
                             Manage admissions, pathology, and hospital-wide patient records in one unified interface.
                           </p>
-                        </motion.div>
+                        </div>
 
                         <FeatureIconRow
                           icons={GENERAL_FEATURE_ICONS}
                           portal="general"
                         />
 
-                        <motion.div
-                          {...introItemMotion}
-                          transition={tween(DURATION.base)}
-                          className="lg:hidden flex items-center gap-2 text-blue-500 font-bold text-sm uppercase tracking-widest"
-                        >
+                        <div className="lg:hidden flex items-center gap-2 text-blue-500 font-bold text-sm uppercase tracking-widest">
                           Tap to Enter <ArrowRight className="w-4 h-4" />
-                        </motion.div>
+                        </div>
                       </div>
                     </motion.div>
                   )}
@@ -507,8 +468,7 @@ function LoginPageDesktop() {
             }}
             transition={PANEL_TRANSITION}
             className={cn(
-              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden transition-[flex] duration-200",
-              rightPanelFlex,
+              "relative min-w-0 flex flex-col h-full cursor-pointer overflow-hidden",
               selectedPortal === "infertility"
                 ? "z-20 cursor-default"
                 : "z-10",
@@ -533,7 +493,7 @@ function LoginPageDesktop() {
                 <motion.div
                   key="infertility-title"
                   {...headerTextMotion}
-                  transition={HEADER_TEXT_TRANSITION}
+                  transition={PORTAL_TRANSITION}
                   className="text-right"
                 >
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
@@ -550,8 +510,8 @@ function LoginPageDesktop() {
                   {selectedPortal === "infertility" ? (
                     <motion.div
                       key="infertility-active"
-                      {...activePortalMotion}
-                      transition={ACTIVE_PORTAL_TRANSITION}
+                      {...portalContentMotion}
+                      transition={PORTAL_TRANSITION}
                       className="absolute inset-0 flex flex-col overflow-y-auto"
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -583,17 +543,13 @@ function LoginPageDesktop() {
                   ) : (
                     <motion.div
                       key="infertility-intro"
-                      {...introPortalMotion}
-                      transition={INTRO_PORTAL_TRANSITION}
+                      {...portalContentMotion}
+                      transition={PORTAL_TRANSITION}
                       className="absolute inset-0 flex flex-col items-end justify-center overflow-visible text-right lg:items-start lg:text-left"
                     >
                       <PortalGhostLogo portal="infertility" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
-                        <motion.div
-                          {...introItemMotion}
-                          transition={tween(DURATION.base)}
-                          className="max-w-md"
-                        >
+                        <div className="max-w-md">
                           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-emerald-300">
                             <Microscope className="w-3 h-3" /> Infertility Care
                           </div>
@@ -604,20 +560,16 @@ function LoginPageDesktop() {
                            <p className="text-lg font-medium leading-relaxed text-slate-400">
                              Dedicated tools for HSI diagnostics, treatment planning, and specialized management.
                            </p>
-                        </motion.div>
+                        </div>
 
                         <FeatureIconRow
                           icons={INFERTILITY_FEATURE_ICONS}
                           portal="infertility"
                         />
 
-                        <motion.div
-                          {...introItemMotion}
-                          transition={tween(DURATION.base)}
-                          className="lg:hidden flex items-center gap-2 text-emerald-500 font-bold text-sm uppercase tracking-widest"
-                        >
+                        <div className="lg:hidden flex items-center gap-2 text-emerald-500 font-bold text-sm uppercase tracking-widest">
                           <ArrowLeft className="w-4 h-4" /> Tap to Enter
-                        </motion.div>
+                        </div>
                       </div>
                     </motion.div>
                   )}

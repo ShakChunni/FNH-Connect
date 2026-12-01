@@ -1,50 +1,49 @@
-import { PathologyPatientData } from "../types";
+import type { PathologyPatientData } from "../types";
 import { formatBDT } from "@/lib/timezone";
+import { downloadClinicalCSV, downloadClinicalExcel, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
 
-/**
- * Export pathology data to CSV format
- */
-export const exportPathologyToCSV = (data: PathologyPatientData[]) => {
-  const headers = [
-    "Test Number",
-    "Test Date",
-    "Patient Name",
-    "Phone",
-    "Category",
-    "Status",
-    "Ordered By",
-    "Test Charge",
-    "Discount",
-    "Grand Total",
-    "Paid",
-    "Due",
-  ];
+type PathologyExportRow = Pick<PathologyPatientData,
+  "testNumber" | "testDate" | "patientFullName" | "mobileNumber" | "testCategory" |
+  "isCompleted" | "orderedBy" | "testCharge" | "discountAmount" | "grandTotal" | "paidAmount" | "dueAmount"
+>;
 
-  const rows = data.map((row) => [
-    row.testNumber,
-    formatBDT(row.testDate, "yyyy-MM-dd"),
-    row.patientFullName,
-    row.mobileNumber || "",
-    row.testCategory,
-    row.isCompleted ? "Completed" : "Pending",
-    row.orderedBy || "Self",
-    row.testCharge,
-    row.discountAmount || 0,
-    row.grandTotal,
-    row.paidAmount,
-    row.dueAmount,
-  ]);
+function pathologySpreadsheet(data: readonly PathologyExportRow[]) {
+  return {
+    sheetName: "Pathology",
+    fileName: `pathology-export-${formatBDT(new Date(), "yyyy-MM-dd")}`,
+    columns: [
+      { label: "Test Number", width: 21 },
+      { label: "Test Date", width: 15, format: "date" },
+      { label: "Patient Name", width: 30 },
+      { label: "Phone", width: 20 },
+      { label: "Category", width: 32 },
+      { label: "Status", width: 16 },
+      { label: "Ordered By", width: 27 },
+      { label: "Test Charge", width: 16, format: "amount" },
+      { label: "Discount", width: 16, format: "amount" },
+      { label: "Grand Total", width: 16, format: "amount" },
+      { label: "Paid", width: 16, format: "amount" },
+      { label: "Due", width: 16, format: "amount" },
+    ] as const,
+    rows: data.map((row) => [
+      row.testNumber,
+      formatBDT(row.testDate, "yyyy-MM-dd"),
+      row.patientFullName,
+      row.mobileNumber || "",
+      row.testCategory,
+      row.isCompleted ? "Completed" : "Pending",
+      row.orderedBy || "Self",
+      row.testCharge,
+      row.discountAmount || 0,
+      row.grandTotal,
+      row.paidAmount,
+      row.dueAmount,
+    ]),
+  };
+}
 
-  const csvContent = [
-    headers.join(","),
-    ...rows.map((row) =>
-      row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
-    ),
-  ].join("\n");
+export const exportPathologyToCSV = (data: readonly PathologyExportRow[]) =>
+  downloadClinicalCSV(pathologySpreadsheet(data));
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `pathology-export-${formatBDT(new Date(), "yyyy-MM-dd")}.csv`;
-  link.click();
-};
+export const exportPathologyToExcel = (data: readonly PathologyExportRow[], scope: ClinicalReportScope) =>
+  downloadClinicalExcel(pathologySpreadsheet(data), scope);

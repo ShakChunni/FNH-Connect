@@ -9,7 +9,7 @@ import {
 import { usePathologyFilterStore } from "../../../stores";
 import { PathologyPatientData } from "../../../types";
 import { generatePathologyReport } from "../../../utils/generateReport";
-import { exportPathologyToCSV } from "../../../utils/exportToCSV";
+import { exportPathologyToCSV, exportPathologyToExcel } from "../../../utils/exportToCSV";
 import { useFetchPathologyReportData } from "../../../hooks/useFetchPathologyReportData";
 import { transformPathologyPatients } from "../../../utils/dataTransformers";
 import { useNotification } from "@/hooks/useNotification";
@@ -38,9 +38,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
   const shouldShow = activeCount > 0;
 
   // Helper to fetch all data for report generation
-  const fetchAllDataForReport = useCallback(async (): Promise<
-    PathologyPatientData[]
-  > => {
+  const fetchAllDataForReport = useCallback(async () => {
     const reportFilters = {
       search: filters.search.length >= 2 ? filters.search : undefined,
       ...buildBDTQueryDateRange(filters.startDate, filters.endDate),
@@ -53,7 +51,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
     };
 
     const rawData = await fetchReportData(reportFilters);
-    return transformPathologyPatients(rawData);
+    return { allData: transformPathologyPatients(rawData), reportFilters };
   }, [fetchReportData, filters]);
 
   const handlePdfExport = useCallback(
@@ -64,7 +62,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
         "loading",
       );
       try {
-        const allData = await fetchAllDataForReport();
+        const { allData } = await fetchAllDataForReport();
 
         if (allData.length === 0) {
           hideNotification(loadingId);
@@ -106,14 +104,14 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
     ]
   );
 
-  const handleCSVExport = useCallback(async () => {
+  const handleSpreadsheetExport = useCallback(async (format: "Excel" | "CSV") => {
     setIsGenerating(true);
     const loadingId = showNotification(
       "Fetching all data for export",
       "loading",
     );
     try {
-      const allData = await fetchAllDataForReport();
+      const { allData, reportFilters } = await fetchAllDataForReport();
 
       if (allData.length === 0) {
         hideNotification(loadingId);
@@ -121,10 +119,11 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
         return;
       }
 
-      exportPathologyToCSV(allData);
+      if (format === "Excel") await exportPathologyToExcel(allData, reportFilters);
+      else exportPathologyToCSV(allData);
       hideNotification(loadingId);
       showNotification(
-        `Exported ${allData.length} records to CSV`,
+        `Exported ${allData.length} records to ${format}`,
         "success",
       );
     } catch (error) {
@@ -155,13 +154,19 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
         disabled: isGenerating,
       },
       {
+        label: isGenerating ? "Exporting..." : "Export to Excel",
+        icon: <FileSpreadsheet className="w-4 h-4" />,
+        onClick: () => handleSpreadsheetExport("Excel"),
+        disabled: isGenerating,
+      },
+      {
         label: isGenerating ? "Exporting..." : "Export to CSV",
         icon: <FileSpreadsheet className="w-4 h-4" />,
-        onClick: handleCSVExport,
+        onClick: () => handleSpreadsheetExport("CSV"),
         disabled: isGenerating,
       },
     ],
-    [handlePdfExport, handleCSVExport, isGenerating]
+    [handlePdfExport, handleSpreadsheetExport, isGenerating]
   );
 
   if (!shouldShow) return null;

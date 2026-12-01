@@ -7,11 +7,12 @@ import { usePathologyFilterStore } from "../stores/filterStore";
 import { FilterTriggerButton, ReportTriggerButton } from "./filter";
 import { PathologyPatientData } from "../types";
 import { generatePathologyReport } from "../utils/generateReport";
-import { exportPathologyToCSV } from "../utils/exportToCSV";
+import { exportPathologyToCSV, exportPathologyToExcel } from "../utils/exportToCSV";
 import { useFetchPathologyReportData } from "../hooks/useFetchPathologyReportData";
 import { transformPathologyPatients } from "../utils/dataTransformers";
 import { useNotification } from "@/hooks/useNotification";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
+import { clinicalDateRange } from "@/lib/clinicalSpreadsheet";
 
 interface PathologySearchProps {
   disabled?: boolean;
@@ -59,9 +60,7 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
   }, []);
 
   // Helper to fetch all data for report generation
-  const fetchAllDataForReport = useCallback(async (): Promise<
-    PathologyPatientData[]
-  > => {
+  const fetchAllDataForReport = useCallback(async () => {
     try {
       const reportFilters = {
         search: filters.search.length >= 2 ? filters.search : undefined,
@@ -75,7 +74,7 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
       };
 
       const rawData = await fetchReportData(reportFilters);
-      return transformPathologyPatients(rawData);
+      return { allData: transformPathologyPatients(rawData), reportFilters };
     } catch (error) {
       console.error("Failed to fetch report data:", error);
       throw error;
@@ -92,7 +91,7 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
       "loading",
     );
     try {
-      const allData = await fetchAllDataForReport();
+      const { allData } = await fetchAllDataForReport();
 
       if (allData.length === 0) {
         hideNotification(loadingId);
@@ -147,14 +146,14 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
     [generateReport],
   );
 
-  const handleExportCSV = useCallback(async () => {
+  const handleExport = useCallback(async (format: "Excel" | "CSV") => {
     setIsGeneratingReport(true);
     const loadingId = showNotification(
       "Fetching all data for export",
       "loading",
     );
     try {
-      const allData = await fetchAllDataForReport();
+      const { allData, reportFilters } = await fetchAllDataForReport();
 
       if (allData.length === 0) {
         hideNotification(loadingId);
@@ -162,10 +161,11 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
         return;
       }
 
-      exportPathologyToCSV(allData);
+      if (format === "Excel") await exportPathologyToExcel(allData, reportFilters);
+      else exportPathologyToCSV(allData);
       hideNotification(loadingId);
       showNotification(
-        `Exported ${allData.length} records to CSV`,
+        `Exported ${allData.length} records to ${format}`,
         "success",
       );
     } catch (error) {
@@ -180,6 +180,8 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
     hideNotification,
     showNotification,
   ]);
+
+  const reportPeriod = clinicalDateRange(buildBDTQueryDateRange(filters.startDate, filters.endDate));
 
   return (
     <div
@@ -234,7 +236,9 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
               onGenerateSummary={handleGenerateSummary}
               onGenerateDetailed={handleGenerateDetailed}
               onGenerateFinancial={handleGenerateFinancial}
-              onExportCSV={handleExportCSV}
+              reportPeriod={reportPeriod}
+              onExportExcel={() => void handleExport("Excel")}
+              onExportCSV={() => void handleExport("CSV")}
             />
           </div>
           <div className="flex-1 h-11">
@@ -291,7 +295,9 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
             onGenerateSummary={handleGenerateSummary}
             onGenerateDetailed={handleGenerateDetailed}
             onGenerateFinancial={handleGenerateFinancial}
-            onExportCSV={handleExportCSV}
+            reportPeriod={reportPeriod}
+            onExportExcel={() => void handleExport("Excel")}
+            onExportCSV={() => void handleExport("CSV")}
           />
         </div>
 

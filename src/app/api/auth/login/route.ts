@@ -2,7 +2,7 @@ import { getClientIP } from "@/lib/clientIp";
 import { consumeRateLimit } from "@/lib/rateLimit";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
-import { createSessionToken, sessionIdleMilliseconds, sessionAbsoluteMilliseconds, sessionCookieOptions, requireSessionSecret, verifySessionToken } from "@/lib/sessionSecurity";
+import { createSessionToken, sessionIdleMilliseconds, sessionAbsoluteMilliseconds, sessionCookieOptions, requireSessionSecret, verifySessionToken, storedSessionToken } from "@/lib/sessionSecurity";
 import DeviceDetector from "node-device-detector";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
@@ -480,7 +480,7 @@ export async function POST(request: NextRequest) {
       const session = await tx.session.create({
         data: {
           userId: user.id,
-          token: sessionToken,
+          token: storedSessionToken(sessionToken),
           portal: body.portal,
           expiresAt,
           ipAddress: deviceInfo.ipAddress,

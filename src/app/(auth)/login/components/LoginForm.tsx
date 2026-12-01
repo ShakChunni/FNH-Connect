@@ -169,13 +169,12 @@ export function LoginForm({
       {/* Username Field */}
       <motion.div
         className="space-y-1 relative"
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
-          y: 0,
-          x: touched.username && errors.username ? [0, -6, 6, -6, 6, 0] : 0,
+          x: touched.username && errors.username ? [0, -4, 3, -1, 0] : 0,
         }}
-        transition={{ ...tween(), x: { duration: 0.4 } }}
+        transition={{ ...tween(), x: { duration: 0.28 } }}
       >
         <label
           htmlFor={`${idPrefix}username`}
@@ -202,13 +201,12 @@ export function LoginForm({
 
       {/* Password Field */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
-          y: 0,
-          x: touched.password && errors.password ? [0, -6, 6, -6, 6, 0] : 0,
+          x: touched.password && errors.password ? [0, -4, 3, -1, 0] : 0,
         }}
-        transition={{ ...tween(), x: { duration: 0.4 } }}
+        transition={{ ...tween(), x: { duration: 0.28 } }}
       >
         <PasswordInput
           value={formData.password}
@@ -225,8 +223,8 @@ export function LoginForm({
 
       {/* Submit Button */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={tween()}
       >
         <button

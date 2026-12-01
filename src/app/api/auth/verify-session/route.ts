@@ -1,4 +1,4 @@
-import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, sessionIdleMilliseconds } from "@/lib/sessionSecurity";
+import { verifySessionToken, isSessionExpired, sessionAbsoluteExpiry, sessionIdleMilliseconds, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
@@ -34,8 +34,8 @@ export async function GET(request: NextRequest) {
 
     // Verify manually to get session object for expiry check
     // We can't use getAuthenticatedUserForAPI because we need the session timestamp
-    const session = await prisma.session.findUnique({
-      where: { token: sessionToken },
+    const session = await prisma.session.findFirst({
+      where: sessionTokenLookup(sessionToken),
       include: {
         user: {
           include: {
@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
         && newExpiresAt.getTime() > session.expiresAt.getTime()) {
       // Conditional update cannot resurrect a concurrently revoked session.
       await prisma.session.updateMany({
-        where: { id: session.id, token: sessionToken, expiresAt: { gt: now, lt: newExpiresAt } },
+        where: { id: session.id, token: session.token, expiresAt: { gt: now, lt: newExpiresAt } },
         data: { expiresAt: newExpiresAt },
       });
     }
