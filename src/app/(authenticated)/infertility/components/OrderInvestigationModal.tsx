@@ -17,13 +17,12 @@ import { InvestigationInformation } from "./form-sections/InvestigationInformati
 import { InfertilityPatientData, InfertilityTestData } from "../types";
 import { useInfertilityTestFormStore } from "../stores/testFormStore";
 import { INFERTILITY_ORDERING_DOCTOR_ID } from "../stores/testFormStore";
-import { useAddInfertilityTest } from "../hooks/useAddInfertilityTest";
-import { useUpdateInfertilityPatientStatus } from "../hooks/useUpdateInfertilityPatientStatus";
+import { useHsiCheckout } from "../hooks/useHsiCheckout";
 import { buildInvestigationSubjectCards } from "../utils/investigationSubjects";
-import { generateInfertilityTestReceipt } from "../utils/generateReceipt";
+
 import { api } from "@/lib/axios";
 import { formatBDT } from "@/lib/timezone";
-import { useAuth } from "@/app/AuthContext";
+
 
 interface OrderInvestigationModalProps {
   isOpen: boolean;
@@ -64,7 +63,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const { showNotification } = useNotification();
-  const { user } = useAuth();
+
   const [existingInvestigations, setExistingInvestigations] = useState<
     InfertilityTestData[]
   >([]);
@@ -76,8 +75,8 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
   const testInfo = useInfertilityTestFormStore((state) => state.testInfo);
   const resetTestForm = useInfertilityTestFormStore((state) => state.resetForm);
 
-  const { addTestAsync, isLoading: isSubmitting } = useAddInfertilityTest();
-  const { updateStatusAsync } = useUpdateInfertilityPatientStatus();
+  const checkout = useHsiCheckout(onClose, `investigation:${patient?.id ?? "none"}`);
+  const isSubmitting = checkout.isBusy;
   const subjectCards = useMemo(
     () =>
       patient
@@ -111,9 +110,10 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
 
   const handleClose = useCallback(() => {
     if (isSubmitting) return;
+    checkout.dismissReceipt();
     resetTestForm();
     onClose();
-  }, [isSubmitting, onClose, resetTestForm]);
+  }, [checkout, isSubmitting, onClose, resetTestForm]);
 
   const fetchExistingInvestigations = useCallback(async () => {
     if (!patient) return;
@@ -181,19 +181,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
       return;
     }
 
-    // Reserve the browser tab while the click still has user activation.
-    // The API request and PDF generation are asynchronous, so opening the
-    // tab only after they finish can be blocked by the browser.
-    const printWindow = window.open("", "_blank");
-    if (printWindow) {
-      printWindow.document.write(
-        "<!doctype html><html><head><title>Preparing investigation receipt</title></head><body style=\"font-family: sans-serif; padding: 2rem;\"><p>Preparing investigation receipt...</p></body></html>",
-      );
-      printWindow.document.close();
-    }
-
-    try {
-      const createdResponse = await addTestAsync({
+    const order = {
         infertilityPatientId: patient.id,
         subjectType: testInfo.subjectType,
         subjectNameSnapshot:
@@ -213,71 +201,12 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
         remarks: testInfo.remarks || "",
         testDate: testInfo.testDate || undefined,
         isCompleted: testInfo.isCompleted,
-      });
-
-      try {
-        await updateStatusAsync({
-          id: patient.id,
-          status: "Investigation Ordered",
-        });
-      } catch {
-        // Status update failure is already surfaced by the hook notification.
-      }
-
-      try {
-        const createdTestId = createdResponse.data?.infertilityTest?.id;
-        if (!createdTestId) {
-          throw new Error("The created investigation could not be identified");
-        }
-
-        const investigationResponse = await api.get<{
-          success: boolean;
-          data: InfertilityTestData;
-          error?: string;
-        }>(`/infertility-patients/tests/${createdTestId}`);
-
-        if (!investigationResponse.data.success || !investigationResponse.data.data) {
-          throw new Error(
-            investigationResponse.data.error ||
-              "The created investigation could not be loaded for printing",
-          );
-        }
-
-        await generateInfertilityTestReceipt(
-          investigationResponse.data.data,
-          user?.fullName || "Staff",
-          printWindow,
-        );
-        showNotification("Investigation ordered and receipt opened", "success");
-      } catch (printError) {
-        console.error("Investigation ordered but receipt printing failed:", printError);
-        if (printWindow && !printWindow.closed) {
-          printWindow.close();
-        }
-        showNotification(
-          "Investigation ordered, but the receipt could not be opened. Use the print button to try again.",
-          "error",
-        );
-      }
-
-      handleClose();
-    } catch {
-      // Errors are surfaced by mutation hooks.
-      if (printWindow && !printWindow.closed) {
-        printWindow.close();
-      }
-    }
-  }, [
-    patient,
-    isFormValid,
-    addTestAsync,
-    testInfo,
-    updateStatusAsync,
-    handleClose,
-    subjectCards,
-    showNotification,
-    user?.fullName,
-  ]);
+    };
+    void checkout.submit(key => async () => {
+      const response = await api.post("/infertility-patients/tests", order, { timeout: 25000, headers: { "Idempotency-Key": key } });
+      return response.data.data;
+    }, true);
+  }, [patient, isFormValid, testInfo, checkout, subjectCards, showNotification]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -482,13 +411,14 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
           ) : null}
         </div>
 
+        {(checkout.receipt || checkout.unconfirmed) && <p role="status" className="border-t border-amber-100 bg-amber-50 px-5 py-3 text-sm text-amber-950">{checkout.receipt ? `Order saved as ${checkout.receipt.testNumber}. Reprint without collecting another payment.` : "Save not confirmed. Retry will use the original details and will not create a second receipt."}</p>}
         <ModalFooter
           onCancel={handleClose}
-          onSubmit={handleSubmit}
+          onSubmit={checkout.receipt ? checkout.reprint : checkout.unconfirmed ? checkout.retry : handleSubmit}
           isSubmitting={isSubmitting}
-          isDisabled={!isFormValid}
+          isDisabled={!isFormValid && !checkout.receipt && !checkout.unconfirmed}
           cancelText="Cancel"
-          submitText="Order Investigation"
+          submitText={checkout.receipt ? "Reprint receipt" : checkout.unconfirmed ? "Retry same save" : "Save & Print"}
           loadingText="Ordering..."
           submitIcon={Save}
           theme="green"

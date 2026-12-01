@@ -936,6 +936,16 @@ model InfertilityPaymentAllocation {
   @@index([serviceChargeId])
 }
 
+model HsiSaveRequest {
+  userId      Int
+  key         String   @db.Uuid
+  fingerprint String
+  response    Json
+  createdAt   DateTime @default(now())
+
+  @@id([userId, key])
+}
+
 model RateLimit {
   id            Int      @id @default(autoincrement())
   ip_address    String

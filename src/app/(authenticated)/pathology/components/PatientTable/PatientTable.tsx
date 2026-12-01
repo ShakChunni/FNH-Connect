@@ -127,7 +127,7 @@ const PatientTable: React.FC<PatientTableProps> = ({
   };
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
+  const SECOND_COL_WIDTH = "w-[180px] min-w-[180px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getHeaderClasses = (header: TableHeader, index: number) => {
@@ -150,7 +150,7 @@ const PatientTable: React.FC<PatientTableProps> = ({
       return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[60px]`;
     }
     if (index === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[160px]`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[240px]`;
     }
     return baseClasses;
   };

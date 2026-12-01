@@ -481,8 +481,9 @@ export async function createInfertilityPatient(
   staffId: number,
   userId: number,
   activityLogContext?: ActivityLogContext,
+  transaction?: Prisma.TransactionClient,
 ) {
-  return await prisma.$transaction(async (tx) => {
+  const save = async (tx: Prisma.TransactionClient) => {
     // 1. Create or get hospital (moved to start to link with patient)
     let hospital;
     if (hospitalData.id) {
@@ -668,7 +669,8 @@ export async function createInfertilityPatient(
       },
       displayId: caseNumber,
     };
-  });
+  };
+  return transaction ? save(transaction) : prisma.$transaction(save);
 }
 
 export async function updateInfertilityPatient(
@@ -1470,16 +1472,20 @@ export async function createInfertilityTest(
   staffId: number,
   userId: number,
   activityLogContext?: ActivityLogContext,
+  transaction?: Prisma.TransactionClient,
 ) {
-  return await prisma.$transaction(async (tx) => {
+  const save = async (tx: Prisma.TransactionClient) => {
     // 1. Verify infertility patient exists
     const infertilityPatient = await tx.infertilityPatient.findUnique({
       where: { id: testData.infertilityPatientId },
       include: { patient: true },
     });
 
-    if (!infertilityPatient) {
+    if (!infertilityPatient || infertilityPatient.mergedIntoId !== null) {
       throw new PublicError("HSI Center patient record not found");
+    }
+    if (testData.subjectType === InvestigationSubjectType.SPOUSE && !infertilityPatient.patient.guardianName?.trim()) {
+      throw new PublicError("Save spouse details on the case before ordering a spouse investigation.");
     }
 
     const bill = calculateInfertilityBill(testData);
@@ -1647,7 +1653,8 @@ export async function createInfertilityTest(
       },
       displayId: testNumber,
     };
-  });
+  };
+  return transaction ? save(transaction) : prisma.$transaction(save);
 }
 
 export async function updateInfertilityTest(

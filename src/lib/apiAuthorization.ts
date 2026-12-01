@@ -1,6 +1,7 @@
 import { consumeRateLimit, getApiRateLimitOptions } from "./rateLimit";
-import { NextResponse } from "next/server";
-import { canAccessApplicationPath, type PortalAccessType } from "./roles";
+import type { NextResponse } from "next/server";
+import { canAccessApplicationPath, getAvailablePortals, type PortalAccessType } from "./roles";
+import { operationalError } from "./operationalError";
 
 /** Always pass the user returned by the database-backed session validator. */
 export async function authorizeAPIRequest(
@@ -9,22 +10,19 @@ export async function authorizeAPIRequest(
   method = "GET",
 ): Promise<NextResponse | null> {
   if (!user) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return operationalError("session_required", pathname);
   }
   if (!canAccessApplicationPath(user.role, user.portal ?? "general", pathname, method)) {
-    return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    const otherPortalAllows = getAvailablePortals(user.role).some(portal => canAccessApplicationPath(user.role, portal, pathname, method));
+    return operationalError(otherPortalAllows ? "portal_required" : "role_required", pathname);
   }
   try {
     const rate = await consumeRateLimit(getApiRateLimitOptions(user.id));
     if (!rate.allowed) {
-      return NextResponse.json({ success: false, error: "Too many requests" }, {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfter) },
-      });
+      return operationalError("rate_limited", pathname, { "Retry-After": String(rate.retryAfter) });
     }
-  } catch (error) {
-    console.error("[API rate limit] Store unavailable", error);
-    return NextResponse.json({ success: false, error: "Service temporarily unavailable" }, { status: 503 });
+  } catch {
+    return operationalError("unavailable", pathname);
   }
   return null;
 }

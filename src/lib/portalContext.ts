@@ -13,7 +13,7 @@ export function getPagePortal(path: string, query?: URLSearchParams): PortalAcce
   if (["/dashboard", "/pathology", "/general-admission", "/doctor-chamber", "/medicine-inventory", "/patient-records", "/admin/cash-tracking"].some((prefix) => matchesPath(path, prefix))) {
     return "general";
   }
-  if (matchesPath(path, "/profile") || matchesPath(path, "/admin")) {
+  if (matchesPath(path, "/profile") || matchesPath(path, "/admin") || path === "/cash-handover") {
     const requested = query?.get("portal");
     if (requested === "infertility" || requested === "general") return requested;
   }

@@ -1,5 +1,9 @@
 import { publicErrorMessage } from "@/lib/publicError";
 import { InfertilityBillingError } from "@/lib/infertilityBilling";
+import { PublicError } from "@/lib/publicError";
+import { z } from "zod";
+import { HsiSaveConflict, withHsiSaveRequest } from "@/services/hsiSaveRequest";
+import { operationalError } from "@/lib/operationalError";
 import { authorizeAPIRequest } from "@/lib/apiAuthorization";
 import { NextRequest, NextResponse } from "next/server";
 import { validateCSRFToken, addCSRFTokenToResponse } from "@/lib/csrfProtection";
@@ -85,11 +89,11 @@ export async function POST(request: NextRequest) {
 
     // 2. CSRF validation
     if (!validateCSRFToken(request)) {
-      return NextResponse.json({ success: false, error: "CSRF token validation failed" }, { status: 403 });
+      return operationalError("csrf_rejected", "/api/infertility-patients/tests");
     }
 
     // 3. Read body & validate
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
     const validation = createInfertilityTestSchema.safeParse(body);
     if (!validation.success) {
@@ -107,11 +111,7 @@ export async function POST(request: NextRequest) {
     const ipAddress = request.headers.get("x-forwarded-for") || "Unknown IP";
 
     // 4. Create via service
-    const result = await infertilityService.createInfertilityTest(
-      validation.data,
-      user.staffId,
-      user.id,
-      {
+    const context = {
         sessionId: user.sessionId,
         deviceInfo: {
           ipAddress,
@@ -122,17 +122,30 @@ export async function POST(request: NextRequest) {
           browserVersion: user.sessionDeviceInfo.browserVersion,
           osType: user.sessionDeviceInfo.osType,
         },
-      }
-    );
+    };
+    const requestKey = request.headers.get("Idempotency-Key");
+    if (requestKey) {
+      const key = z.string().uuid().safeParse(requestKey);
+      if (!key.success) return NextResponse.json({ success: false, error: "Invalid save reference. Reopen the order and try again." }, { status: 400 });
+      const saved = await withHsiSaveRequest(user.id, key.data, "investigation", validation.data, async tx => {
+        const result = await infertilityService.createInfertilityTest(validation.data, user.staffId, user.id, context, tx);
+        // A receipt is independent of administrative case status. Only advance an initial status.
+        await tx.infertilityPatient.updateMany({
+          where: { id: validation.data.infertilityPatientId, OR: [{ status: null }, { status: { in: ["Active", "Pending"] } }] },
+          data: { status: "Investigation Ordered", lastModifiedBy: user.staffId },
+        });
+        return result;
+      });
+      return NextResponse.json({ success: true, ...saved }, { status: saved.replayed ? 200 : 201 });
+    }
+    const result = await infertilityService.createInfertilityTest(validation.data, user.staffId, user.id, context);
 
     const response = NextResponse.json({ success: true, data: result }, { status: 201 });
     return addCSRFTokenToResponse(request, response);
   } catch (error) {
-    if (error instanceof InfertilityBillingError) {
-      return NextResponse.json({ success: false, error: publicErrorMessage(error) }, { status: 400 });
+    if (error instanceof PublicError) {
+      return NextResponse.json({ success: false, error: publicErrorMessage(error) }, { status: error instanceof HsiSaveConflict ? 409 : 400 });
     }
-    console.error("POST Infertility Test error:", error);
-    const errorMessage = "Failed to create HSI Center test";
-    return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
+    return operationalError("save_unconfirmed", "/api/infertility-patients/tests");
   }
 }

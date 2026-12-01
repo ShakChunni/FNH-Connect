@@ -10,7 +10,7 @@ import Image from "next/image";
 import { useAuth } from "@/app/AuthContext";
 import ViewSwitcher from "./ViewSwitcher";
 import { useEndShift } from "@/hooks/useEndShift";
-import { getDefaultRouteForRole } from "@/lib/roles";
+import { canAccessApplicationPath, getDefaultRouteForRole } from "@/lib/roles";
 import type { PortalType } from "@/types/auth";
 
 const SIDEBAR_BG = "var(--fnh-navy-dark)";
@@ -442,6 +442,9 @@ export default function DesktopSidebar({
             You cannot logout until the cash handover is complete. Please ensure
             all finances are settled before leaving.
           </p>
+          {user && canAccessApplicationPath(user.role, portal ?? "general", "/cash-handover") && (
+            <Link href={`/cash-handover?portal=${portal ?? "general"}`} onClick={() => setShowLogoutConfirm(false)} className="inline-block text-sm font-semibold text-teal-800 underline underline-offset-4">Review cash handover</Link>
+          )}
           <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-sm text-amber-800 font-medium">
               ⚠️ This will log you out from ALL devices

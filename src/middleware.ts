@@ -8,6 +8,7 @@ import { jwtVerify } from "jose";
 import { getClientIP } from "./lib/clientIp";
 import { getDefaultRouteForRole, canAccessApplicationPath, normalizeRole, SystemRole } from "./lib/roles";
 import { getPagePortal, PORTAL_CONTEXT_HEADER, resolvePortalContext } from "./lib/portalContext";
+import { operationalError } from "./lib/operationalError";
 
 // === CONFIGURATION ===
 const SECRET_ENV = process.env.SECRET_KEY;
@@ -255,7 +256,7 @@ export async function middleware(request: NextRequest) {
 
   // === 1. CHECK BLOCKED IPS ===
   if (ip !== "unknown" && blockedIPs.has(ip)) {
-    return new NextResponse("Forbidden", { status: 403 });
+    return pathname.startsWith("/api/") ? operationalError("ip_blocked", pathname) : new NextResponse("Forbidden", { status: 403 });
   }
 
   // === 2. CHECK SUSPICIOUS PATHS ===
@@ -311,7 +312,7 @@ export async function middleware(request: NextRequest) {
       action: "RATE_LIMITED",
       timestamp: now,
     });
-    return new NextResponse("Too Many Requests", { status: 429 });
+    return isAPIRoute ? operationalError("rate_limited", pathname) : new NextResponse("Too Many Requests", { status: 429 });
   }
 
   // === 4. CSRF PROTECTION ===
@@ -322,7 +323,7 @@ export async function middleware(request: NextRequest) {
   if (isStateMutating && !isAuthRoute) {
     const isValid = validateCSRFToken(request);
     if (!isValid) {
-      return new NextResponse("CSRF validation failed", { status: 403 });
+      return operationalError("csrf_rejected", pathname);
     }
   }
 
@@ -385,10 +386,7 @@ export async function middleware(request: NextRequest) {
 
   if (isProtectedRoute && !hasValidSession) {
     if (isAPIRoute) {
-      return new NextResponse(JSON.stringify({ message: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
+      return operationalError("session_required", pathname);
     }
     return NextResponse.redirect(new URL("/login", request.url));
   }

@@ -1,4 +1,5 @@
 import React from "react";
+import MoveToHsi from "../MoveToHsi";
 import { Edit2, Printer, CheckCircle, XCircle } from "lucide-react";
 import { PathologyPatientData } from "../../../types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -138,6 +139,7 @@ const PatientCard: React.FC<PatientCardProps> = ({
             {row.isCompleted ? "Mark Pending" : "Mark Completed"}
           </button>
         </div>
+        <MoveToHsi id={row.id} />
       </article>
 
       {/* Status Change Confirmation Modal */}

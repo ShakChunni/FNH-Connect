@@ -13,6 +13,7 @@ const titleMap: { [key: string]: string } = {
   "/pathology": "Pathology",
   "/medicine-inventory": "Medicine Inventory",
   "/profile": "Profile",
+  "/cash-handover": "Cash Handover",
   "/admin/user-management": "User Management",
   "/admin/activity-logs": "Activity Logs",
 };

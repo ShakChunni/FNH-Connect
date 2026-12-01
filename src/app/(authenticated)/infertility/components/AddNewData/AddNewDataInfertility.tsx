@@ -2,7 +2,8 @@
 import React, { useCallback, useMemo, useRef, useEffect } from "react";
 import { Save, User, Stethoscope, Beaker } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAddInfertilityData } from "../../hooks/useAddInfertilityData";
+import { useHsiCheckout } from "../../hooks/useHsiCheckout";
+import { api } from "@/lib/axios";
 import {
   modalVariants,
   backdropVariants,
@@ -31,11 +32,11 @@ import {
   INFERTILITY_ORDERING_DOCTOR_ID,
   useInfertilityTestFormStore,
 } from "../../stores/testFormStore";
-import { useAddInfertilityTest } from "../../hooks/useAddInfertilityTest";
+
 import { InvestigationInformation } from "../form-sections/InvestigationInformation";
 import { useInfertilityTestInfo } from "../../stores";
 import { useNotification } from "@/hooks/useNotification";
-import type { AddInfertilityPatientRequest, AddInfertilityPatientResponse } from "../../types";
+
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
 
 
@@ -64,7 +65,8 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
 
   const testInfo = useInfertilityTestInfo();
   const { resetForm: resetTestForm } = useInfertilityTestFormStore();
-  const { addTestAsync } = useAddInfertilityTest();
+  const checkout = useHsiCheckout(onClose);
+  const isSubmitting = checkout.isBusy;
   const subjectCards = useMemo(
     () =>
       buildInvestigationSubjectCards({
@@ -102,51 +104,7 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
     isOpen
   );
 
-  // Mutation Hook
-  const { addPatient, isLoading: isSubmitting } = useAddInfertilityData({
-    onSuccess: async (res: AddInfertilityPatientResponse) => {
-      // If tests are selected, submit them using the new patient's ID
-      const savedCase = res.data?.infertilityRecord;
-      if (testInfo.selectedTests.length > 0 && savedCase) {
-        if (testInfo.subjectType === "UNKNOWN") {
-          showNotification(
-            "Choose Patient or Spouse before adding investigations",
-            "error",
-          );
-          onClose();
-          return;
-        }
 
-        try {
-          await addTestAsync({
-            infertilityPatientId: savedCase.id,
-            subjectType: testInfo.subjectType,
-            subjectNameSnapshot:
-              testInfo.subjectType === "SPOUSE"
-                ? subjectCards.spouse.displayName
-                : null,
-            selectedTests: testInfo.selectedTests,
-            testCharge: testInfo.testCharge,
-            discountType: testInfo.discountType,
-            discountValue: testInfo.discountValue,
-            discountAmount: testInfo.discountAmount || 0,
-            grandTotal: testInfo.grandTotal,
-            paidAmount: testInfo.paidAmount,
-            dueAmount: testInfo.dueAmount,
-            orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
-            remarks: testInfo.remarks,
-          });
-        } catch {
-          // The case has committed. Never ask staff to create it or charge again blindly.
-          showNotification(
-            `Case ${savedCase.caseNumber} was saved. Check its investigations before entering the order again.`,
-            "error",
-          );
-        }
-      }
-      onClose();
-    },
-  });
 
   // Validation - hospital is auto-filled, so only validate patient and medical data
   const isFormValid = useMemo(() => {
@@ -161,8 +119,9 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
   // Handlers
   const handleClose = useCallback(() => {
     if (isSubmitting) return;
+    checkout.dismissReceipt();
     onClose();
-  }, [isSubmitting, onClose]);
+  }, [checkout, isSubmitting, onClose]);
 
   const handleSubmit = useCallback(() => {
     if (isSubmitting) return;
@@ -201,20 +160,21 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
       medicalInfo
     );
 
-    addPatient(payloadWithoutId as AddInfertilityPatientRequest);
-  }, [
-    isFormValid,
-    isSubmitting,
-    hospitalData,
-    patientData,
-    spouseData,
-    medicalInfo,
-    addPatient,
-    testInfo.selectedTests.length,
-    testInfo.subjectType,
-    subjectCards.spouse.isAvailable,
-    showNotification,
-  ]);
+    const investigation = testInfo.selectedTests.length && testInfo.subjectType !== "UNKNOWN" ? {
+      subjectType: testInfo.subjectType,
+      subjectNameSnapshot: testInfo.subjectType === "SPOUSE" ? subjectCards.spouse.displayName : null,
+      selectedTests: testInfo.selectedTests, testCharge: testInfo.testCharge,
+      discountType: testInfo.discountType, discountValue: testInfo.discountValue,
+      discountAmount: testInfo.discountAmount || 0, grandTotal: testInfo.grandTotal,
+      paidAmount: testInfo.paidAmount, dueAmount: testInfo.dueAmount,
+      orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
+      remarks: testInfo.remarks,
+    } : undefined;
+    void checkout.submit(requestId => async () => {
+      const response = await api.post("/infertility-patients/save", { ...payloadWithoutId, requestId, investigation }, { timeout: 25000 });
+      return response.data.data;
+    }, Boolean(investigation));
+  }, [isFormValid, isSubmitting, hospitalData, patientData, spouseData, medicalInfo, testInfo, subjectCards, checkout, showNotification]);
 
   // Body scroll lock + keyboard handling
   useEffect(() => {
@@ -349,13 +309,14 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
               </div>
             </div>
 
+            {(checkout.receipt || checkout.unconfirmed) && <p role="status" className="border-t border-amber-100 bg-amber-50 px-5 py-3 text-sm text-amber-950">{checkout.receipt ? `Order saved as ${checkout.receipt.testNumber}. Reprint without collecting another payment.` : "Save not confirmed. Retry will use the original details and will not create a second receipt."}</p>}
             <ModalFooter
               onCancel={handleClose}
-              onSubmit={handleSubmit}
+              onSubmit={checkout.receipt ? checkout.reprint : checkout.unconfirmed ? checkout.retry : handleSubmit}
               isSubmitting={isSubmitting}
-              isDisabled={!isFormValid}
-              cancelText="Cancel"
-              submitText="Save Patient"
+              isDisabled={!isFormValid && !checkout.receipt && !checkout.unconfirmed}
+              cancelText={checkout.receipt ? "Done" : "Cancel"}
+              submitText={checkout.receipt ? "Reprint receipt" : checkout.unconfirmed ? "Retry same save" : testInfo.selectedTests.length ? "Save & Print" : "Save Patient"}
               loadingText="Saving..."
               submitIcon={Save}
               theme="blue"

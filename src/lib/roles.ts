@@ -322,6 +322,9 @@ export function canAccessApplicationPath(
     return false;
   }
   if (matches("/api/auth") || path === "/api/shifts/end" || path === "/login" || path === "/") return true;
+  if (path === "/cash-handover" || path === "/api/cash-handover") {
+    return isAdminRole(normalized) || isReceptionistRole(normalized) || isStaffRole(normalized);
+  }
 
   const infertility = ["/infertility", "/api/infertility", "/api/infertility-patients", "/admin/infertility-cash-tracking", "/api/admin/infertility-cash-tracking"];
   const general = ["/dashboard", "/general-admission", "/pathology", "/doctor-chamber", "/medicine-inventory", "/patient-records", "/admin/cash-tracking", "/api/dashboard", "/api/general-admission", "/api/pathology", "/api/pathology-patients", "/api/admissions", "/api/doctor-chamber", "/api/medicine-inventory", "/api/admin/cash-tracking"];
