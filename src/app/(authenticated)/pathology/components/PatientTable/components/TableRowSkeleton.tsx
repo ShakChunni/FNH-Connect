@@ -11,7 +11,7 @@ const TableRowSkeleton: React.FC<TableRowSkeletonProps> = ({
   rowIndex,
 }) => {
   const FIRST_COL_WIDTH = "w-[90px] min-w-[90px]";
-  const SECOND_COL_WIDTH = "w-[180px] min-w-[180px]";
+  const SECOND_COL_WIDTH = "w-[264px] min-w-[264px]";
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses = "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4";

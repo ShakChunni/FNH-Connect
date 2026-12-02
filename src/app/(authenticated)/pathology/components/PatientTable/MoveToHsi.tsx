@@ -16,7 +16,7 @@ import type { reviewOrTransferPathology } from "@/services/pathologyHsiTransfer"
 type Result = Awaited<ReturnType<typeof reviewOrTransferPathology>>;
 const currency = (value: string) => `৳${Number(value).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
-export default function MoveToHsi({ id, compact = false }: { id: number; compact?: boolean }) {
+export default function MoveToHsi({ id }: { id: number }) {
   const { user } = useAuth();
   const { showNotification } = useNotification();
   const client = useQueryClient();
@@ -46,7 +46,7 @@ export default function MoveToHsi({ id, compact = false }: { id: number; compact
       const { data: response } = await api.post<{ data: Result }>(path, { revision: data.revision, confirmClosedShifts: checked }, { timeout: 30000 });
       if (response.data.status !== "preview") {
         showNotification(`Pathology archived. HSI case ${response.data.hsiCase}, receipt ${response.data.hsiInvestigation}.`, "success");
-        for (const key of ["pathologyPatients", "infertilityPatients", "infertilityTestPatients", "cash-handover", "cash-session", "dashboard-stats", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "admin-shifts", "admin-shift-details"]) {
+        for (const key of ["pathologyPatients", "infertilityPatients", "infertilityTestPatients", "cash-handover", "session-cash", "dashboard-stats", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "admin-shifts", "admin-shift-details"]) {
           void client.invalidateQueries({ queryKey: [key] });
         }
       }
@@ -58,8 +58,8 @@ export default function MoveToHsi({ id, compact = false }: { id: number; compact
   if (!user || !isAdminRole(user.role)) return null;
   const review = data?.status === "preview" ? data : null;
   return <>
-    <button type="button" title="Move to HSI" aria-label="Move to HSI" onClick={() => void preview()} className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-teal-50 text-xs font-semibold text-teal-800 hover:bg-teal-100 ${compact ? "w-9" : "px-3"}`}>
-      <ArrowRightLeft size={15} />{!compact && "Move to HSI"}
+    <button type="button" onClick={() => void preview()} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-50 px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
+      <ArrowRightLeft size={15} aria-hidden />Move to HSI
     </button>
     <ModalShell isOpen={open} onClose={() => { if (!busy) setOpen(false); }} className="w-[min(94vw,600px)] max-h-[90dvh] rounded-3xl overflow-hidden flex flex-col">
       <ModalHeader icon={ArrowRightLeft} iconColor="green" title="Move to HSI" subtitle="Review the case and cash impact before confirming." onClose={() => setOpen(false)} isDisabled={busy} />

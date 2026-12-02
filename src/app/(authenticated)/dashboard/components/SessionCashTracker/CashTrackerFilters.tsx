@@ -37,6 +37,7 @@ interface CashTrackerFiltersProps {
   staffOptions: CashTrackerStaffOption[];
   selectedStaffId: number | null;
   canSelectStaff: boolean;
+  showDepartments?: boolean;
   isDeptDropdownOpen: boolean;
   isDateDropdownOpen: boolean;
   isCustomRangePickerOpen: boolean;
@@ -65,6 +66,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
   staffOptions,
   selectedStaffId,
   canSelectStaff,
+  showDepartments = true,
   isDeptDropdownOpen,
   isDateDropdownOpen,
   isCustomRangePickerOpen,
@@ -103,7 +105,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
   // Get labels
   const selectedDeptLabel =
     departmentId === "all"
-      ? "All Depts"
+      ? "All General Depts"
       : departmentId === "admission"
         ? "All Admissions"
         : departments.find((d) => d.id === departmentId)?.name || "All";
@@ -200,8 +202,9 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
 
       <div className="flex gap-2 mb-3 shrink-0">
         {/* Department Dropdown */}
-        <button
+        {showDepartments && <button
           ref={deptButtonRef}
+          type="button"
           onClick={onDeptDropdownToggle}
           disabled={isFetching}
           className="flex-1 flex items-center justify-between gap-1 h-9 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-fnh-navy-dark transition-colors cursor-pointer disabled:opacity-50"
@@ -211,11 +214,14 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
             <span className="truncate">{selectedDeptLabel}</span>
           </div>
           <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
-        </button>
+        </button>}
 
         {/* Date Dropdown */}
         <button
           ref={dateButtonRef}
+          type="button"
+          aria-expanded={isDateDropdownOpen}
+          aria-label={`Date range: ${getSelectedDateLabel()}`}
           onClick={onDateDropdownToggle}
           disabled={isFetching}
           className="flex-1 flex items-center justify-between gap-1 h-9 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-fnh-navy-dark transition-colors cursor-pointer disabled:opacity-50"
@@ -230,7 +236,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
 
       {/* Department Dropdown Portal */}
       <DropdownPortal
-        isOpen={isDeptDropdownOpen}
+        isOpen={showDepartments && isDeptDropdownOpen}
         onClose={onDeptDropdownClose}
         buttonRef={deptButtonRef}
         className="w-48"
@@ -244,7 +250,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
                 : "text-slate-700"
             }`}
           >
-            All Departments
+            All General Departments
           </button>
           <button
             onClick={() => onDepartmentSelect("admission")}
@@ -283,6 +289,8 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
           {DATE_PRESETS.map((preset) => (
             <button
               key={preset.value}
+              type="button"
+              data-date-preset={preset.value}
               onClick={() => handlePresetClick(preset.value)}
               className={`flex h-9 w-full items-center px-3 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer ${
                 datePreset === preset.value

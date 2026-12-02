@@ -8,6 +8,7 @@ interface CashTrackerSummaryProps {
   totalCollected: number;
   totalRefunded: number;
   transactionCount: number;
+  ledger?: "general" | "hsi";
 }
 
 const formatCurrency = (amount: number): string => {
@@ -15,7 +16,7 @@ const formatCurrency = (amount: number): string => {
     style: "currency",
     currency: "BDT",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(amount);
 };
 
@@ -27,15 +28,16 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
   totalCollected,
   totalRefunded,
   transactionCount,
+  ledger = "general",
 }) => {
   const isPositiveNet = netCash >= 0;
 
   return (
     <>
       {/* Net Cash Display */}
-      <div className="p-3 sm:p-4 rounded-xl bg-fnh-navy mb-3 shrink-0">
+      <div className={`p-3.5 sm:p-4 rounded-2xl mb-2.5 shrink-0 ${ledger === "hsi" ? "bg-emerald-950" : "bg-fnh-navy"}`}>
         <p className="text-2xs sm:text-xs text-white/70 font-medium mb-0.5">
-          Net Collection
+          {ledger === "hsi" ? "HSI net collection" : "General net collection"}
         </p>
         <div className="flex items-end gap-2 flex-wrap">
           <p className="text-xl sm:text-2xl font-bold text-white tracking-tight tabular-nums">
@@ -60,7 +62,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-2 mb-3 shrink-0">
-        <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-100">
           <div className="flex items-center gap-1 mb-0.5">
             <TrendingUp className="w-3 h-3 text-emerald-600" />
             <p className="text-2xs sm:text-2xs font-medium text-emerald-700">
@@ -72,7 +74,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
           </p>
         </div>
 
-        <div className="p-2.5 sm:p-3 rounded-lg bg-red-50 border border-red-100">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-red-50 border border-red-100">
           <div className="flex items-center gap-1 mb-0.5">
             <TrendingDown className="w-3 h-3 text-red-600" />
             <p className="text-2xs sm:text-2xs font-medium text-red-700">

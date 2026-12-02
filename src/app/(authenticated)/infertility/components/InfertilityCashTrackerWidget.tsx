@@ -14,8 +14,8 @@ import { CashTrackerSummary } from "@/app/(authenticated)/dashboard/components/S
 import { CashTrackerShifts } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/CashTrackerShifts";
 import { generateSessionCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateCashReport";
 import { generateDetailedCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateDetailedCashReport";
+import { HSI_CASH_REPORT_BRANDING } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/branding";
 import type {
-  CashReportBranding,
   CustomDateRange,
   DatePreset,
   DetailedCashReportData,
@@ -60,14 +60,6 @@ const DATE_PRESETS: { value: DatePreset; label: string }[] = [
   { value: "custom", label: "Custom Range" },
 ];
 
-const HSI_CASH_REPORT_BRANDING: CashReportBranding = {
-  name: "HSI Center",
-  address:
-    "1257, Sholakia, Khorompatti Kishoreganj Sadar, Kishoreganj Dhaka, Bangladesh",
-  phone: "Mobile: +8801726219350, +8801701295016, +8801787993086",
-  logoPath: "/hsi-logo.png",
-  thankYouText: "Thank you for choosing HSI Center",
-};
 
 const addDays = (parts: CalendarDateParts, days: number): CalendarDateParts => {
   const result = new Date(Date.UTC(parts.year, parts.month, parts.day + days));
@@ -625,6 +617,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
             </DropdownPortal>
 
             <CashTrackerSummary
+              ledger="hsi"
               netCash={netCash}
               totalCollected={summary.totalCollected}
               totalRefunded={summary.totalRefunded}

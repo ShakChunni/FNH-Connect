@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ArrowRightLeft, Baby, Building2 } from "lucide-react";
+import { isAxiosError } from "axios";
 import { useAuth } from "@/app/AuthContext";
 import { useNotification } from "@/hooks/useNotification";
-import { isAdminRole } from "@/lib/roles";
+import { canAccessApplicationPath, canAccessPortal, isAdminRole } from "@/lib/roles";
+import { api } from "@/lib/axios";
+import { formatBDT, getInclusiveEndDateFromExclusiveUTC } from "@/lib/timezone";
 import { useSessionCashStore } from "../../store";
-import { useSessionCashData } from "../../hooks/useSessionCashData";
-import { CashTrackerSkeleton } from "./CashTrackerSkeleton";
+import { sessionCashParams, useSessionCashData } from "../../hooks/useSessionCashData";
 import { CashTrackerHeader } from "./CashTrackerHeader";
 import { CashTrackerFilters } from "./CashTrackerFilters";
 import { CashTrackerSummary } from "./CashTrackerSummary";
@@ -15,376 +18,182 @@ import { CashTrackerBreakdown } from "./CashTrackerBreakdown";
 import { CashTrackerShifts } from "./CashTrackerShifts";
 import { generateSessionCashReport } from "./generateCashReport";
 import { generateDetailedCashReport } from "./generateDetailedCashReport";
-import { api } from "@/lib/axios";
-import {
-  formatBDT,
-  formatCalendarDateISO,
-  getInclusiveEndDateFromExclusiveUTC,
-} from "@/lib/timezone";
-import type {
-  DatePreset,
-  DetailedCashReportData,
-  CustomDateRange,
-  DepartmentFilter,
-} from "./types";
+import { HSI_CASH_REPORT_BRANDING } from "./branding";
+import type { CashLedger, DetailedCashReportData, SessionCashReportData } from "./types";
 
 interface SessionCashTrackerProps {
   staffName?: string;
   isLoading?: boolean;
 }
 
-/**
- * Session Cash Tracker Component
- *
- * Displays cash collection data for the current staff member.
- * Shows by Today by default, with options for other time periods.
- * If multiple shifts exist in a day, shows shift count.
- */
-export const SessionCashTracker: React.FC<SessionCashTrackerProps> = ({
-  staffName: propsStaffName,
-  isLoading: propsLoading = false,
-}) => {
-  // Notification hook for report generation feedback
-  const { showNotification, hideNotification } = useNotification();
+const switches = [
+  { value: "general", name: "General", icon: Building2 },
+  { value: "hsi", name: "HSI Cash", icon: Baby },
+] as const;
+
+export function SessionCashTracker({ isLoading: dashboardLoading = false }: SessionCashTrackerProps) {
   const { user } = useAuth();
-  const canSelectStaff = Boolean(user?.role && isAdminRole(user.role));
-
-  // Get state from Zustand store
-  const {
-    datePreset,
-    departmentId,
-    staffId,
-    departments,
-    staffOptions,
-    isDeptDropdownOpen,
-    isDateDropdownOpen,
-    isCustomRangePickerOpen,
-    customDateRange,
-    setDatePreset,
-    setDepartmentId,
-    setStaffId,
-    setCustomDateRange,
-    setDeptDropdownOpen,
-    setDateDropdownOpen,
-    setCustomRangePickerOpen,
-    setDepartments,
-    setStaffOptions,
-  } = useSessionCashStore();
-
-  // State for detailed report loading
-  const [isLoadingDetailedReport, setIsLoadingDetailedReport] = useState(false);
-
-  // Fetch data using the hook
-  const {
-    data,
-    departments: fetchedDepartments,
-    staffOptions: fetchedStaffOptions,
-    isLoading,
-    isFetching,
-    isError,
-    refetch,
-  } = useSessionCashData({
-    datePreset,
-    departmentId,
-    staffId: canSelectStaff ? staffId : null,
-    customDateRange,
-  });
-
-  // Update departments in store when fetched
-  useEffect(() => {
-    const departmentsChanged =
-      departments.length !== fetchedDepartments.length ||
-      fetchedDepartments.some(
-        (department, index) =>
-          departments[index]?.id !== department.id ||
-          departments[index]?.name !== department.name,
-      );
-
-    if (fetchedDepartments.length > 0 && departmentsChanged) {
-      setDepartments(fetchedDepartments);
-    }
-  }, [fetchedDepartments, departments, setDepartments]);
-
-  useEffect(() => {
-    if (canSelectStaff) {
-      setStaffOptions(fetchedStaffOptions);
-    }
-  }, [canSelectStaff, fetchedStaffOptions, setStaffOptions]);
-
-  // Handlers
-  const handleDepartmentSelect = useCallback(
-    (deptId: DepartmentFilter) => {
-      setDepartmentId(deptId);
-    },
-    [setDepartmentId],
-  );
-
-  const handleStaffSelect = useCallback(
-    (selectedStaffId: number | null) => {
-      setStaffId(selectedStaffId);
-    },
-    [setStaffId],
-  );
-
-  const handleDatePresetSelect = useCallback(
-    (preset: DatePreset) => {
-      setDatePreset(preset);
-    },
-    [setDatePreset],
-  );
-
-  const handleCustomDateRangeSelect = useCallback(
-    (range: CustomDateRange | null) => {
-      setCustomDateRange(range);
-    },
-    [setCustomDateRange],
-  );
-
-  const handleRefresh = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
-  const handleGenerateReport = useCallback(async () => {
-    if (!data) return;
-
-    const loadingId = showNotification("Generating summary report", "loading");
-
-    try {
-      const selectedDept =
-        departmentId === "all"
-          ? "All Departments"
-          : departmentId === "admission"
-            ? "All Admission Departments"
-          : departments.find((d) => d.id === departmentId)?.name || "All";
-
-      await generateSessionCashReport({
-        staffName: data.staffName,
-        generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
-        periodLabel: data.periodLabel,
-        startDate: formatBDT(data.startDate, "MMM dd, yyyy"),
-        endDate: formatBDT(
-          getInclusiveEndDateFromExclusiveUTC(data.endDate),
-          "MMM dd, yyyy",
-        ),
-        departmentFilter: selectedDept,
-        totalCollected: data.totalCollected,
-        totalRefunded: data.totalRefunded,
-        netCash: data.netCash,
-        transactionCount: data.transactionCount,
-        admittedPatientCount: data.admittedPatientCount,
-        transactedPatientCount: data.transactedPatientCount,
-        departmentBreakdown: data.departmentBreakdown,
-        shifts: data.shifts,
-      });
-
-      hideNotification(loadingId);
-      showNotification("Summary report generated successfully", "success");
-    } catch (error) {
-      hideNotification(loadingId);
-      showNotification("Failed to generate summary report", "error");
-      console.error("Error generating summary report:", error);
-    }
-  }, [data, departmentId, departments, showNotification, hideNotification]);
-
-  // Handle detailed report generation
-  const handleGenerateDetailedReport = useCallback(async () => {
-    if (!data) return;
-
-    setIsLoadingDetailedReport(true);
-    const loadingId = showNotification("Generating detailed report", "loading");
-
-    try {
-      // Build query params
-      const queryParams = new URLSearchParams();
-      queryParams.set("datePreset", datePreset);
-      if (departmentId && departmentId !== "all") {
-        queryParams.set("departmentId", String(departmentId));
-      }
-      if (canSelectStaff && staffId) {
-        queryParams.set("staffId", staffId.toString());
-      }
-      // Add custom date range parameters if using custom preset
-      if (
-        datePreset === "custom" &&
-        customDateRange?.from &&
-        customDateRange?.to
-      ) {
-        queryParams.set("startDate", formatCalendarDateISO(customDateRange.from));
-        queryParams.set("endDate", formatCalendarDateISO(customDateRange.to));
-      }
-
-      // Fetch detailed data from API
-      const response = await api.get<{
-        success: boolean;
-        data: DetailedCashReportData;
-        error?: string;
-      }>(`/dashboard/session-cash/detailed?${queryParams.toString()}`);
-
-      if (!response.data.success) {
-        throw new Error(response.data.error || "Failed to fetch detailed data");
-      }
-
-      const detailedData = response.data.data;
-      const selectedDept =
-        departmentId === "all"
-          ? "All Departments"
-          : departmentId === "admission"
-            ? "All Admission Departments"
-          : departments.find((d) => d.id === departmentId)?.name || "All";
-
-      // Generate detailed report
-      await generateDetailedCashReport({
-        staffName: detailedData.staffName,
-        generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
-        periodLabel: detailedData.periodLabel,
-        startDate: formatBDT(detailedData.startDate, "MMM dd, yyyy"),
-        endDate: formatBDT(
-          getInclusiveEndDateFromExclusiveUTC(detailedData.endDate),
-          "MMM dd, yyyy",
-        ),
-        departmentFilter: selectedDept,
-        totalCollected: detailedData.totalCollected,
-        totalRefunded: detailedData.totalRefunded,
-        netCash: detailedData.netCash,
-        transactionCount: detailedData.transactionCount,
-        admittedPatientCount: detailedData.admittedPatientCount,
-        transactedPatientCount: detailedData.transactedPatientCount,
-        departmentBreakdown: detailedData.departmentBreakdown,
-        shifts: detailedData.shifts,
-      });
-
-      hideNotification(loadingId);
-      showNotification("Detailed report generated successfully", "success");
-    } catch (error) {
-      console.error("Error generating detailed report:", error);
-      hideNotification(loadingId);
-      showNotification("Failed to generate detailed report", "error");
-    } finally {
-      setIsLoadingDetailedReport(false);
-    }
-  }, [
-    data,
-    datePreset,
-    departmentId,
-    staffId,
-    canSelectStaff,
-    departments,
-    customDateRange,
-    showNotification,
-    hideNotification,
-  ]);
-
-  // Show skeleton during initial load or props loading
-  if (propsLoading || (isLoading && !data)) {
-    return <CashTrackerSkeleton />;
-  }
-
-  // Failed load: say so, rather than rendering zeros as if they were real figures
-  if (isError && !data) {
-    return (
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 h-full flex flex-col">
-        <div
-          role="alert"
-          className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center"
-        >
-          <p className="text-sm font-medium text-red-700">
-            Could not load cash data.
-          </p>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="h-9 rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const cashData = data || {
-    totalCollected: 0,
-    totalRefunded: 0,
-    netCash: 0,
-    transactionCount: 0,
-    admittedPatientCount: 0,
-    transactedPatientCount: 0,
-    departmentBreakdown: [],
-    staffName: propsStaffName || "Staff",
-    periodLabel: "Today",
-    startDate: new Date().toISOString(),
-    endDate: new Date().toISOString(),
-    shiftsCount: 0,
-    selectedStaffId: user?.staffId,
-    canSelectStaff,
+  const { showNotification, hideNotification } = useNotification();
+  const [selectedLedger, selectLedger] = useState<CashLedger>("general");
+  const [printing, setPrinting] = useState(false);
+  const canViewHsi = !!user && canAccessPortal(user.role, "infertility");
+  const canSelectStaff = !!user && isAdminRole(user.role);
+  const ledger: CashLedger = canViewHsi ? selectedLedger : "general";
+  const isHsi = ledger === "hsi";
+  const ledgerLabel = isHsi ? "HSI Center" : "General";
+  const filters = useSessionCashStore();
+  const options = {
+    ledger, datePreset: filters.datePreset, departmentId: filters.departmentId,
+    staffId: canSelectStaff ? filters.staffId : null, customDateRange: filters.customDateRange,
   };
+  const { data, isFetching, isLoading, isError, error, refetch } = useSessionCashData(options, user);
+  const errorMessage = isAxiosError(error) && typeof error.response?.data?.error === "string"
+    ? error.response.data.error : "Could not load this ledger. Try again.";
+
+  async function printReport(detailed: boolean) {
+    if (!data || printing || isFetching) return;
+    // Reserve a print window during the click, before the detailed request or logo fetch.
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      showNotification("Allow pop-ups for this site, then print the report again.", "error");
+      return;
+    }
+    if (printWindow.document.body) printWindow.document.body.textContent = `Preparing ${ledgerLabel} cash report…`;
+    setPrinting(true);
+    const loadingId = showNotification("Preparing cash report…", "loading");
+    try {
+      let detailedData: DetailedCashReportData | undefined;
+      if (detailed) {
+        const { data: response } = await api.get<{ success: boolean; data: DetailedCashReportData }>(
+          `/dashboard/session-cash/detailed?${sessionCashParams(options)}`,
+        );
+        if (!response.success) throw new Error("Could not load report data.");
+        detailedData = response.data;
+      }
+      const snapshot = detailedData ?? data;
+      const departmentFilter = isHsi ? "HSI Center" : filters.departmentId === "all" ? "All General Departments"
+        : filters.departmentId === "admission" ? "All Admission Departments"
+        : data.departments.find(department => department.id === filters.departmentId)?.name || "General";
+      const report: SessionCashReportData = {
+        reportTitle: isHsi ? (detailed ? "DETAILED HSI CASH COLLECTION REPORT" : "HSI CASH COLLECTION REPORT") : undefined,
+        branding: isHsi ? HSI_CASH_REPORT_BRANDING : undefined,
+        staffName: snapshot.staffName,
+        generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
+        periodLabel: snapshot.periodLabel,
+        startDate: formatBDT(snapshot.startDate, "MMM dd, yyyy"),
+        endDate: formatBDT(getInclusiveEndDateFromExclusiveUTC(snapshot.endDate), "MMM dd, yyyy"),
+        departmentFilter,
+        totalCollected: snapshot.totalCollected,
+        totalRefunded: snapshot.totalRefunded,
+        netCash: snapshot.netCash,
+        transactionCount: snapshot.transactionCount,
+        admittedPatientCount: snapshot.admittedPatientCount,
+        transactedPatientCount: snapshot.transactedPatientCount,
+        departmentBreakdown: snapshot.departmentBreakdown,
+        shifts: snapshot.shifts,
+      };
+      if (detailedData) await generateDetailedCashReport({ ...report, shifts: detailedData.shifts }, printWindow);
+      else await generateSessionCashReport(report, printWindow);
+      showNotification(`${ledgerLabel} cash report generated`, "success");
+    } catch (error) {
+      printWindow.close();
+      showNotification(error instanceof Error ? error.message : "Could not generate the cash report.", "error");
+    } finally {
+      hideNotification(loadingId);
+      setPrinting(false);
+    }
+  }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 h-full flex flex-col relative">
-      {/* Loading overlay when refetching */}
-      {isFetching && (
-        <div className="absolute inset-0 bg-white/60 rounded-2xl z-10 flex items-center justify-center">
-          <RefreshCw className="w-6 h-6 text-fnh-navy animate-spin" />
-        </div>
-      )}
-
-      {/* Header */}
+    <section aria-label="Dashboard Cash Tracker" className="flex h-full min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <CashTrackerHeader
-        periodLabel={cashData.periodLabel}
-        shiftsCount={data?.shiftsCount || 0}
+        key={ledger}
+        ledgerLabel={ledgerLabel}
+        periodLabel={data?.periodLabel ?? "Cash ledger"}
+        shiftsCount={data?.shiftsCount ?? 0}
         isFetching={isFetching}
-        hasData={!!data}
-        isLoadingDetailedReport={isLoadingDetailedReport}
-        onGenerateReport={handleGenerateReport}
-        onGenerateDetailedReport={handleGenerateDetailedReport}
-        onRefresh={handleRefresh}
+        hasData={!!data && !dashboardLoading}
+        isLoadingDetailedReport={printing}
+        onGenerateReport={() => void printReport(false)}
+        onGenerateDetailedReport={() => void printReport(true)}
+        onRefresh={() => void refetch()}
       />
 
-      {/* Filters */}
+      {canViewHsi && <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Cash ledger">
+        {switches.map(({ value, name, icon: Icon }) =>
+          <button key={value} type="button" aria-pressed={ledger === value}
+            onClick={() => { filters.setDeptDropdownOpen(false); selectLedger(value); }}
+            className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-sm ${
+              ledger !== value ? "text-slate-600 hover:bg-white/75 hover:text-slate-900"
+                : value === "hsi" ? "bg-emerald-950 text-white shadow-sm" : "bg-slate-900 text-white shadow-sm"
+            }`}>
+            <Icon aria-hidden size={15} className="shrink-0" />{name}
+          </button>,
+        )}
+      </div>}
+
       <CashTrackerFilters
-        datePreset={datePreset}
-        departmentId={departmentId}
-        staffId={canSelectStaff ? staffId : null}
-        departments={departments}
-        staffOptions={staffOptions}
+        datePreset={filters.datePreset}
+        departmentId={filters.departmentId}
+        staffId={options.staffId}
+        departments={data?.departments ?? []}
+        staffOptions={data?.staffOptions ?? []}
         selectedStaffId={data?.selectedStaffId ?? user?.staffId ?? null}
         canSelectStaff={canSelectStaff}
-        isDeptDropdownOpen={isDeptDropdownOpen}
-        isDateDropdownOpen={isDateDropdownOpen}
-        isCustomRangePickerOpen={isCustomRangePickerOpen}
-        customDateRange={customDateRange}
+        showDepartments={!isHsi}
+        isDeptDropdownOpen={filters.isDeptDropdownOpen}
+        isDateDropdownOpen={filters.isDateDropdownOpen}
+        isCustomRangePickerOpen={filters.isCustomRangePickerOpen}
+        customDateRange={filters.customDateRange}
         isFetching={isFetching}
-        onStaffSelect={handleStaffSelect}
-        onDepartmentSelect={handleDepartmentSelect}
-        onDatePresetSelect={handleDatePresetSelect}
-        onCustomDateRangeSelect={handleCustomDateRangeSelect}
-        onDeptDropdownToggle={() => setDeptDropdownOpen(!isDeptDropdownOpen)}
-        onDateDropdownToggle={() => setDateDropdownOpen(!isDateDropdownOpen)}
-        onCustomRangePickerToggle={() =>
-          setCustomRangePickerOpen(!isCustomRangePickerOpen)
-        }
-        onDeptDropdownClose={() => setDeptDropdownOpen(false)}
-        onDateDropdownClose={() => setDateDropdownOpen(false)}
-        onCustomRangePickerClose={() => setCustomRangePickerOpen(false)}
+        onStaffSelect={filters.setStaffId}
+        onDepartmentSelect={filters.setDepartmentId}
+        onDatePresetSelect={filters.setDatePreset}
+        onCustomDateRangeSelect={filters.setCustomDateRange}
+        onDeptDropdownToggle={() => filters.setDeptDropdownOpen(!filters.isDeptDropdownOpen)}
+        onDateDropdownToggle={() => filters.setDateDropdownOpen(!filters.isDateDropdownOpen)}
+        onCustomRangePickerToggle={() => filters.setCustomRangePickerOpen(!filters.isCustomRangePickerOpen)}
+        onDeptDropdownClose={() => filters.setDeptDropdownOpen(false)}
+        onDateDropdownClose={() => filters.setDateDropdownOpen(false)}
+        onCustomRangePickerClose={() => filters.setCustomRangePickerOpen(false)}
       />
 
-      {/* Summary Stats */}
-      <CashTrackerSummary
-        netCash={cashData.netCash}
-        totalCollected={cashData.totalCollected}
-        totalRefunded={cashData.totalRefunded}
-        transactionCount={cashData.transactionCount}
-      />
+      {dashboardLoading || (isLoading && !data) ? (
+        <div role="status" className="mb-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-7 text-center text-xs text-slate-600">Loading {ledgerLabel} cash…</div>
+      ) : !data ? (
+        <div role={isError ? "alert" : "status"} className={`mb-3 rounded-2xl px-4 py-5 text-sm ${isError ? "bg-amber-50 text-amber-950" : "bg-slate-50 text-slate-600"}`}>
+          {isError ? errorMessage : "Choose a date range to view collections."}
+          {isError && <button type="button" onClick={() => void refetch()} className="ml-2 font-semibold underline">Retry</button>}
+        </div>
+      ) : (
+        <>
+          <CashTrackerSummary
+            ledger={ledger}
+            netCash={data.netCash}
+            totalCollected={data.totalCollected}
+            totalRefunded={data.totalRefunded}
+            transactionCount={data.transactionCount}
+          />
+          {!!data.transferNet && isHsi && (
+            <div className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-950">
+              <ArrowRightLeft aria-hidden size={15} className="mt-0.5 shrink-0" />
+              <p><strong>৳{data.transferNet.toLocaleString("en-BD", { maximumFractionDigits: 2 })} net moved from General.</strong> Already reflected above.</p>
+            </div>
+          )}
+          {data.transactionCount === 0 && data.totalRefunded === 0 && (
+            <p className="mb-3 text-xs text-slate-600">No {ledgerLabel} collections or refunds for this staff member and period.</p>
+          )}
+          <CashTrackerShifts key={ledger} shifts={data.shifts ?? []} />
+          {!isHsi && <CashTrackerBreakdown departmentBreakdown={data.departmentBreakdown} />}
+        </>
+      )}
 
-      {/* Shift Breakdown (shows when multiple shifts or active shift) */}
-      <CashTrackerShifts shifts={data?.shifts || []} />
-
-      {/* Department Breakdown */}
-      <CashTrackerBreakdown
-        departmentBreakdown={cashData.departmentBreakdown}
-      />
-    </div>
+      {user && canAccessApplicationPath(user.role, "general", "/cash-handover") &&
+        <Link href="/cash-handover?portal=general" className="mt-auto inline-flex items-center gap-1.5 self-start rounded-lg px-1 py-2 text-xs font-medium text-teal-800 hover:underline">
+          Cash Handover <ArrowRight aria-hidden size={13} />
+        </Link>}
+    </section>
   );
-};
+}
 
 export default SessionCashTracker;

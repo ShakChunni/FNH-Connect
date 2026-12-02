@@ -25,7 +25,8 @@ export const useEndShift = () => {
 
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
-      queryClient.invalidateQueries({ queryKey: ["cash-session"] });
+      queryClient.invalidateQueries({ queryKey: ["session-cash"] });
+      queryClient.invalidateQueries({ queryKey: ["cash-handover"] });
 
       onSuccess?.();
     } catch (error) {

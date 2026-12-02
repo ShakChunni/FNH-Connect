@@ -1,4 +1,7 @@
 import { authorizeAPIRequest } from "@/lib/apiAuthorization";
+import { canAccessPortal } from "@/lib/roles";
+import { operationalError } from "@/lib/operationalError";
+import { getDashboardHsiCash } from "@/services/dashboardHsiCash";
 /**
  * Detailed Session Cash API Route
  * GET /api/dashboard/session-cash/detailed
@@ -96,6 +99,9 @@ export async function GET(request: NextRequest) {
 
     // 2. Parse query params
     const { searchParams } = new URL(request.url);
+    const ledger = searchParams.get("ledger") ?? "general";
+    if (ledger !== "general" && ledger !== "hsi") return NextResponse.json({ success: false, error: "Choose a cash ledger." }, { status: 400 });
+    if (ledger === "hsi" && !canAccessPortal(user.role, "infertility")) return operationalError("role_required", "/api/dashboard/session-cash/detailed");
     const datePreset = searchParams.get("datePreset") || "today";
     const departmentId = searchParams.get("departmentId") || "all";
     const customStartDate = searchParams.get("startDate") || undefined;
@@ -126,6 +132,9 @@ export async function GET(request: NextRequest) {
       customStartDate,
       customEndDate,
     );
+    if (ledger === "hsi") {
+      return NextResponse.json({ success: true, data: await getDashboardHsiCash(staffContext, { startDate, endDate, periodLabel }, true) });
+    }
 
     // Every active department is available individually. The separate
     // "admission" mode groups only General Admission departments.

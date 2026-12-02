@@ -11,6 +11,7 @@ import type {
   ShiftSummary,
   CustomDateRange,
   CashTrackerStaffOption,
+  CashLedger,
 } from "../components/SessionCashTracker/types";
 import { formatCalendarDateISO } from "@/lib/timezone";
 
@@ -23,6 +24,7 @@ interface SessionCashApiResponse {
     transactionCount: number;
     admittedPatientCount: number;
     transactedPatientCount: number;
+    transferNet?: number;
     departmentBreakdown: DepartmentCashBreakdown[];
     shifts: ShiftSummary[];
     staffName: string;
@@ -39,6 +41,7 @@ interface SessionCashApiResponse {
 }
 
 interface UseSessionCashDataOptions {
+  ledger: CashLedger;
   datePreset: DatePreset;
   departmentId: DepartmentFilter;
   staffId?: number | null;
@@ -53,17 +56,16 @@ export interface SessionCashDataResult extends SessionCashData {
   canSelectStaff: boolean;
 }
 
-export function useSessionCashData({
+export function sessionCashParams({
+  ledger,
   datePreset,
   departmentId,
   staffId,
   customDateRange,
 }: UseSessionCashDataOptions) {
-  // Build query params
-  const queryParams = new URLSearchParams();
-  queryParams.set("datePreset", datePreset);
+  const queryParams = new URLSearchParams({ ledger, datePreset });
 
-  if (departmentId && departmentId !== "all") {
+  if (ledger === "general" && departmentId && departmentId !== "all") {
     queryParams.set("departmentId", departmentId.toString());
   }
 
@@ -76,25 +78,17 @@ export function useSessionCashData({
     queryParams.set("startDate", formatCalendarDateISO(customDateRange.from));
     queryParams.set("endDate", formatCalendarDateISO(customDateRange.to));
   }
+  return queryParams.toString();
+}
 
-  const queryKey = [
-    "session-cash",
-    datePreset,
-    departmentId,
-    staffId ?? null,
-    datePreset === "custom" && customDateRange?.from
-      ? formatCalendarDateISO(customDateRange.from)
-      : null,
-    datePreset === "custom" && customDateRange?.to
-      ? formatCalendarDateISO(customDateRange.to)
-      : null,
-  ];
+export function useSessionCashData(options: UseSessionCashDataOptions, viewer: { id: number; role: string } | null) {
+  const queryParams = sessionCashParams(options);
 
   const query = useQuery({
-    queryKey,
+    queryKey: ["session-cash", viewer?.id, viewer?.role, queryParams],
     queryFn: async (): Promise<SessionCashDataResult> => {
       const response = await api.get<SessionCashApiResponse>(
-        `/dashboard/session-cash?${queryParams.toString()}`,
+        `/dashboard/session-cash?${queryParams}`,
       );
 
       if (!response.data.success) {
@@ -110,6 +104,7 @@ export function useSessionCashData({
         transactionCount: response.data.data.transactionCount,
         admittedPatientCount: response.data.data.admittedPatientCount,
         transactedPatientCount: response.data.data.transactedPatientCount,
+        transferNet: response.data.data.transferNet,
         departmentBreakdown: response.data.data.departmentBreakdown,
         shifts: response.data.data.shifts,
         staffName: response.data.data.staffName,
@@ -128,15 +123,12 @@ export function useSessionCashData({
     refetchOnWindowFocus: true,
     // Only fetch when we have valid custom range for custom preset
     enabled:
-      datePreset !== "custom" ||
-      (customDateRange?.from !== undefined &&
-        customDateRange?.to !== undefined),
+      !!viewer && (options.datePreset !== "custom" ||
+        (!!options.customDateRange?.from && !!options.customDateRange?.to)),
   });
 
   return {
     data: query.data ?? null,
-    departments: query.data?.departments ?? [],
-    staffOptions: query.data?.staffOptions ?? [],
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,

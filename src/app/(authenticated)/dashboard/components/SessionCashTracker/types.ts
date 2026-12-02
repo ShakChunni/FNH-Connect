@@ -22,6 +22,7 @@ export interface Department {
 }
 
 export type DepartmentFilter = number | "all" | "admission";
+export type CashLedger = "general" | "hsi";
 
 export interface CashTrackerStaffOption {
   id: number;
@@ -60,6 +61,7 @@ export interface SessionCashData {
   transactionCount: number;
   admittedPatientCount: number;
   transactedPatientCount: number;
+  transferNet?: number;
   departmentBreakdown: DepartmentCashBreakdown[];
   shifts?: ShiftSummary[];
   staffName: string;

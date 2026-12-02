@@ -38,7 +38,7 @@ const TableRow: React.FC<TableRowProps> = ({
   } = usePatientRowActions(row);
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[180px] min-w-[180px]";
+  const SECOND_COL_WIDTH = "w-[264px] min-w-[264px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getCellClasses = (headerIndex: number) => {
@@ -52,7 +52,7 @@ const TableRow: React.FC<TableRowProps> = ({
       return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-white group-hover:lg:bg-slate-50`;
     }
     if (headerIndex === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[240px] lg:bg-white group-hover:lg:bg-slate-50`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[324px] lg:bg-white group-hover:lg:bg-slate-50`;
     }
     return baseClasses;
   };
@@ -150,7 +150,7 @@ const TableRow: React.FC<TableRowProps> = ({
             </button>
 
             {/* Status Toggle Button */}
-            <MoveToHsi id={row.id} compact />
+            <MoveToHsi id={row.id} />
             <button
               type="button"
               onClick={openStatusConfirm}

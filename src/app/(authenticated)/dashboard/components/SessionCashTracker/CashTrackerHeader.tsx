@@ -10,6 +10,7 @@ interface CashTrackerHeaderProps {
   isFetching: boolean;
   hasData: boolean;
   isLoadingDetailedReport?: boolean;
+  ledgerLabel?: string;
   onGenerateReport: () => void;
   onGenerateDetailedReport?: () => void;
   onRefresh: () => void;
@@ -24,6 +25,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
   isFetching,
   hasData,
   isLoadingDetailedReport = false,
+  ledgerLabel,
   onGenerateReport,
   onGenerateDetailedReport,
   onRefresh,
@@ -42,12 +44,13 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between mb-3 shrink-0">
+    <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
       <div>
-        <h2 className="text-sm lg:text-base font-semibold text-fnh-navy-dark">
+        <h2 className="text-base font-semibold tracking-tight text-fnh-navy-dark sm:text-lg">
           Cash Tracker
         </h2>
-        <p className="text-2xs lg:text-xs text-slate-500">
+        <p className="text-xs text-slate-600">
+          {ledgerLabel && <span className="font-medium">{ledgerLabel} · </span>}
           {periodLabel}
           {shiftsCount > 1 && (
             <span className="ml-1 text-fnh-navy">• {shiftsCount} shifts</span>
@@ -62,8 +65,8 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             disabled={!hasData || isFetching || isLoadingDetailedReport}
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-fnh-navy/5 hover:bg-fnh-navy/10 transition-colors text-fnh-navy cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            aria-label="Print report"
-            title="Print Report"
+            aria-label={ledgerLabel ? `Print ${ledgerLabel} report` : "Print report"}
+            title={ledgerLabel ? `Print ${ledgerLabel} report` : "Print report"}
           >
             {isLoadingDetailedReport ? (
               <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />

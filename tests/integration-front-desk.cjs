@@ -115,6 +115,36 @@ async function main() {
   assert.equal(cash.transfers.length, 1);
   assert.equal(cash.transfers[0].original, original.testNumber);
   assert.equal(cash.transfers[0].amount, 300);
+
+  const dashboardPath = "/api/dashboard/session-cash";
+  const generalCash = (await expect(await g(dashboardPath + "?ledger=general"), 200)).data;
+  const hsiCash = (await expect(await g(dashboardPath + "?ledger=hsi&staffId=" + actor.staffId), 200)).data;
+  assert.equal(generalCash.netCash, 80);
+  assert.equal(hsiCash.netCash, 420);
+  assert.equal(hsiCash.transferNet, 300);
+  assert.equal(hsiCash.transactionCount, 3, "linked cash movements must not count a second time");
+  assert.equal(hsiCash.shifts.some(shift => "payments" in shift || "refunds" in shift), false, "summary never returns patient details");
+  const detail = (await expect(await g(dashboardPath + "/detailed?ledger=hsi&staffId=" + actor.staffId), 200)).data;
+  assert.equal(detail.netCash, hsiCash.netCash);
+  assert.equal(detail.shifts.flatMap(shift => shift.payments).length, 3);
+  assert.ok(detail.shifts.flatMap(shift => shift.payments).every(payment => payment.departmentName === "HSI Center"));
+  assert.equal((await expect(await clerk.request("general", dashboardPath + "?ledger=hsi&staffId=" + actor.staffId), 200)).data.netCash, 0, "a receptionist cannot select someone else's ledger");
+  const staffOnly = await session("staff");
+  assert.equal((await expect(await staffOnly.request("general", dashboardPath + "?ledger=hsi"), 403)).reason, "role_required");
+
+  const transferredPayment = await db.infertilityPayment.findFirstOrThrow({ where: { collectedById: actor.staffId, sourcePaymentId: { not: null } } });
+  await db.$transaction([
+    db.infertilityCashMovement.create({ data: { shiftId: transferredPayment.shiftId, paymentId: transferredPayment.id, movementType: "REFUND", amount: 25 } }),
+    db.infertilityShift.update({ where: { id: transferredPayment.shiftId }, data: { totalRefunded: { increment: 25 }, systemCash: { decrement: 25 } } }),
+  ]);
+  const todayAfterRefund = (await expect(await g(dashboardPath + "/detailed?ledger=hsi"), 200)).data;
+  assert.equal(todayAfterRefund.totalRefunded, 25);
+  assert.equal(todayAfterRefund.transferNet, 275);
+  assert.equal(todayAfterRefund.netCash, 395);
+  assert.equal(todayAfterRefund.shifts.flatMap(shift => shift.refunds).length, 1);
+  assert.equal((await expect(await g(dashboardPath + "?ledger=hsi&datePreset=yesterday"), 200)).data.netCash, 0);
+  assert.equal((await expect(await g(dashboardPath), 200)).data.netCash, 80, "a refund in HSI does not alter General cash");
+
   const specialist = await session("receptionist-infertility", "infertility");
   const restricted = (await expect(await specialist.request("infertility", "/api/cash-handover?staffId=" + actor.staffId), 200)).data;
   assert.equal(restricted.general, null);

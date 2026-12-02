@@ -99,6 +99,7 @@ const drawLogoWatermark = async (doc: jsPDF, logoPath: string) => {
  */
 export const generateDetailedCashReport = async (
   data: DetailedCashReportData,
+  targetWindow?: Window,
 ) => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
@@ -537,6 +538,8 @@ export const generateDetailedCashReport = async (
   // Output
   doc.autoPrint();
   const pdfBlob = doc.output("blob");
+  if (targetWindow?.closed) throw new Error("The print window was closed. Open the report again to print.");
   const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
+  if (targetWindow) targetWindow.location.href = pdfUrl;
+  else window.open(pdfUrl, "_blank");
 };
