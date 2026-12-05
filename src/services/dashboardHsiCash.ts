@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatBDT } from "@/lib/timezone";
 import { GENERAL_TO_INFERTILITY_TRANSFER_MARKER } from "@/lib/infertilityTransfer";
-import type { SessionCashStaffContext } from "@/services/sessionCashAccessService";
+import { summarizeReceptionistCash, type SessionCashStaffContext } from "@/services/sessionCashAccessService";
 import type { PaymentDetail, RefundDetail, ShiftDetailedSummary } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/types";
 
 const label = "HSI Center";
@@ -52,12 +52,13 @@ export async function getDashboardHsiCash(
   };
   const shifts = await prisma.infertilityShift.findMany({
     where: {
-      staffId: staff.selectedStaffId,
+      staffId: { in: staff.staffIds },
       OR: [{ startTime: range }, { isActive: true }, { payments: { some: paymentWhere } }, { cashMovements: { some: movementWhere } }],
     },
     orderBy: [{ isActive: "desc" }, { startTime: "desc" }, { id: "desc" }],
     select: {
       id: true, isActive: true, startTime: true, endTime: true,
+      staffId: true, staff: { select: { fullName: true } },
       payments: { where: paymentWhere, select: paymentSelect, orderBy: [{ paymentDate: "asc" }, { id: "asc" }] },
       cashMovements: {
         where: movementWhere,
@@ -69,7 +70,7 @@ export async function getDashboardHsiCash(
 
   const patients = new Set<number>();
   let transferNet = new Prisma.Decimal(0);
-  const lines: ShiftDetailedSummary[] = shifts.map(shift => {
+  const lines: (ShiftDetailedSummary & { staffId: number })[] = shifts.map(shift => {
     const legacyCollections = shift.cashMovements.filter(movement => collectionTypes.includes(movement.movementType));
     const refundRows = shift.cashMovements.filter(movement => movement.movementType === "REFUND");
     const collected = total([...shift.payments.map(payment => payment.amount), ...legacyCollections.map(movement => movement.amount)]).toNumber();
@@ -100,6 +101,7 @@ export async function getDashboardHsiCash(
     })) : [];
     return {
       shiftId: shift.id, startTime: shift.startTime.toISOString(), endTime: shift.endTime?.toISOString(),
+      staffId: shift.staffId, staffName: staff.selectedStaffId === null ? shift.staff.fullName : undefined,
       shiftDate: formatBDT(shift.startTime, "MMM dd, yyyy"), isActive: shift.isActive,
       totalCollected: collected, totalRefunded: refunded, transactionCount: count,
       departmentBreakdown: count ? [{ departmentId: 0, departmentName: label, totalCollected: collected, transactionCount: count }] : [],
@@ -109,13 +111,22 @@ export async function getDashboardHsiCash(
   const totalCollected = total(lines.map(line => line.totalCollected));
   const totalRefunded = total(lines.map(line => line.totalRefunded));
   const transactionCount = lines.reduce((sum, line) => sum + line.transactionCount, 0);
+  // General and HSI shifts open as a pair. In the team report, list only
+  // shifts with HSI cash activity, while still showing actual open status in the roster.
+  const activityLines = lines.filter(line => line.transactionCount > 0 || line.totalRefunded !== 0);
+  const reportLines = staff.selectedStaffId === null ? activityLines : lines;
   return {
     totalCollected: totalCollected.toNumber(), totalRefunded: totalRefunded.toNumber(), netCash: totalCollected.sub(totalRefunded).toNumber(),
     transactionCount, admittedPatientCount: 0, transactedPatientCount: patients.size, transferNet: transferNet.toNumber(),
     departmentBreakdown: transactionCount ? [{ departmentId: 0, departmentName: label, totalCollected: totalCollected.toNumber(), transactionCount }] : [],
-    shifts: detailed ? lines : lines.map(({ payments: _payments, refunds: _refunds, ...line }) => line),
-    shiftsCount: lines.length, staffName: staff.selectedStaffName, selectedStaffId: staff.selectedStaffId,
+    shifts: detailed ? reportLines : reportLines.map(({ payments: _payments, refunds: _refunds, ...line }) => line),
+    shiftsCount: reportLines.length, staffName: staff.selectedStaffName, selectedStaffId: staff.selectedStaffId,
     canSelectStaff: staff.canSelectStaff, staffOptions: staff.staffOptions, departments: [],
+    receptionistBreakdown: summarizeReceptionistCash(
+      staff,
+      activityLines,
+      new Set(shifts.filter(shift => shift.isActive).map(shift => shift.staffId)),
+    ),
     periodLabel, startDate: startDate.toISOString(), endDate: endDate.toISOString(),
   };
 }

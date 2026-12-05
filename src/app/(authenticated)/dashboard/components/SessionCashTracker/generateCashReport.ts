@@ -292,6 +292,7 @@ export const generateSessionCashReport = async (
 
   // === SHIFT-WISE BREAKDOWN (Compact Table Format) ===
   if (data.shifts && data.shifts.length > 0) {
+    const includesStaffNames = data.shifts.some(shift => shift.staffName);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.setTextColor(COLORS.primary);
@@ -311,7 +312,7 @@ export const generateSessionCashReport = async (
       const netCash = shift.totalCollected - shift.totalRefunded;
 
       return [
-        shiftNum,
+        shift.staffName ? `${shift.staffName}\n${shiftNum}` : shiftNum,
         status,
         shiftDate,
         timeRange,
@@ -323,7 +324,7 @@ export const generateSessionCashReport = async (
 
     autoTable(doc, {
       startY: currentY,
-      head: [["Shift", "Status", "Date", "Time", "Txns", "Collected", "Net"]],
+      head: [[includesStaffNames ? "Staff / Shift" : "Shift", "Status", "Date", "Time", "Txns", "Collected", "Net"]],
       body: shiftTableData,
       theme: "plain",
       headStyles: {
@@ -340,13 +341,13 @@ export const generateSessionCashReport = async (
         fontStyle: "normal",
       },
       columnStyles: {
-        0: { cellWidth: 14, halign: "center", fontStyle: "bold" },
+        0: { cellWidth: includesStaffNames ? 42 : 14, halign: includesStaffNames ? "left" : "center", fontStyle: "bold" },
         1: { cellWidth: 16, halign: "center" },
         2: { cellWidth: 20, halign: "center" }, // Date column
-        3: { cellWidth: 38 }, // Time range
+        3: { cellWidth: includesStaffNames ? 34 : 38 }, // Time range
         4: { cellWidth: 14, halign: "center" },
-        5: { cellWidth: 32, halign: "right", fontStyle: "bold" },
-        6: { cellWidth: 30, halign: "right", fontStyle: "bold" },
+        5: { cellWidth: includesStaffNames ? 25 : 32, halign: "right", fontStyle: "bold" },
+        6: { cellWidth: includesStaffNames ? 25 : 30, halign: "right", fontStyle: "bold" },
       },
       alternateRowStyles: {
         fillColor: [248, 250, 252],

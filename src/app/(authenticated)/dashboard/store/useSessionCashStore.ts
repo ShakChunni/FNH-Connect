@@ -3,13 +3,11 @@
  * Manages filter state for the cash tracker component
  */
 
-import { create } from "zustand";
+import { createStore } from "zustand";
 import type {
   DatePreset,
-  Department,
   DepartmentFilter,
   CustomDateRange,
-  CashTrackerStaffOption,
 } from "../components/SessionCashTracker/types";
 
 interface SessionCashStoreState {
@@ -24,10 +22,6 @@ interface SessionCashStoreState {
   isDateDropdownOpen: boolean;
   isCustomRangePickerOpen: boolean;
 
-  // Cached departments from API
-  departments: Department[];
-  staffOptions: CashTrackerStaffOption[];
-
   // Actions
   setDatePreset: (preset: DatePreset) => void;
   setDepartmentId: (deptId: DepartmentFilter) => void;
@@ -36,9 +30,6 @@ interface SessionCashStoreState {
   setDeptDropdownOpen: (open: boolean) => void;
   setDateDropdownOpen: (open: boolean) => void;
   setCustomRangePickerOpen: (open: boolean) => void;
-  setDepartments: (departments: Department[]) => void;
-  setStaffOptions: (staffOptions: CashTrackerStaffOption[]) => void;
-  resetFilters: () => void;
 }
 
 const initialState = {
@@ -49,11 +40,9 @@ const initialState = {
   isDeptDropdownOpen: false,
   isDateDropdownOpen: false,
   isCustomRangePickerOpen: false,
-  departments: [],
-  staffOptions: [],
 };
 
-export const useSessionCashStore = create<SessionCashStoreState>((set) => ({
+export const createSessionCashStore = () => createStore<SessionCashStoreState>((set) => ({
   ...initialState,
 
   setDatePreset: (preset) =>
@@ -84,12 +73,4 @@ export const useSessionCashStore = create<SessionCashStoreState>((set) => ({
   setDateDropdownOpen: (open) => set({ isDateDropdownOpen: open }),
 
   setCustomRangePickerOpen: (open) => set({ isCustomRangePickerOpen: open }),
-
-  setDepartments: (departments) => set({ departments }),
-
-  setStaffOptions: (staffOptions) => set({ staffOptions }),
-
-  resetFilters: () => set(initialState),
 }));
-
-export default useSessionCashStore;

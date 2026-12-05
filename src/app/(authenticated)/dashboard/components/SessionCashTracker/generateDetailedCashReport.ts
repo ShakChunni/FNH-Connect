@@ -379,6 +379,11 @@ export const generateDetailedCashReport = async (
       doc.setFontSize(10);
       doc.setTextColor(COLORS.primary);
 
+      if (shift.staffName) {
+        const staffLines = doc.splitTextToSize(shift.staffName, pageWidth - 2 * margin);
+        doc.text(staffLines, margin, currentY);
+        currentY += 5 * staffLines.length;
+      }
       const shiftLabel =
         data.shifts.length > 1 ? `#${data.shifts.length - shiftIndex}` : "";
       const timeRange = shift.endTime

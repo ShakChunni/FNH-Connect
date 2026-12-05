@@ -11,6 +11,7 @@ import {
 } from "./components";
 import { useDashboardData } from "./hooks";
 import { useAuth } from "@/app/AuthContext";
+import { isAdminRole } from "@/lib/roles";
 
 const Dashboard = React.memo(() => {
   const {
@@ -22,6 +23,8 @@ const Dashboard = React.memo(() => {
     refetch,
   } = useDashboardData();
   const { user } = useAuth();
+  const isCashAdmin = !!user && isAdminRole(user.role);
+  const cashTrackerKey = user ? `${user.id}-${user.role}` : "anonymous";
 
   return (
     <div className="min-h-screen bg-fnh-porcelain pb-4 sm:pb-6 lg:pb-8 w-full overflow-x-hidden">
@@ -64,6 +67,8 @@ const Dashboard = React.memo(() => {
             <QuickActions isLoading={isLoading} />
           </section>
 
+          {isCashAdmin && <SessionCashTracker key={cashTrackerKey} />}
+
           {/* Patient creation by staff */}
           {(stats || !isError) && (
             <section>
@@ -75,7 +80,7 @@ const Dashboard = React.memo(() => {
           )}
 
           {/* Bottom Section: Recent Patients & Cash Flow / Recent Shifts */}
-          <section className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-6">
+          <section className={isCashAdmin ? undefined : "grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-6"}>
             {/* Recent Patients - Takes 3 columns on large screens */}
             <div className="lg:col-span-3">
               {(stats || !isError) && (
@@ -86,12 +91,11 @@ const Dashboard = React.memo(() => {
               )}
             </div>
 
-            <div className="lg:col-span-2">
-              <SessionCashTracker
-                staffName={user?.fullName || "Staff"}
-                isLoading={isLoading}
-              />
-            </div>
+            {!isCashAdmin && (
+              <div className="lg:col-span-2">
+                <SessionCashTracker key={cashTrackerKey} isLoading={isLoading} />
+              </div>
+            )}
           </section>
         </div>
       </div>

@@ -59,6 +59,7 @@ interface DepartmentBreakdown {
 
 interface ShiftDetailedSummary {
   shiftId: number;
+  staffName?: string;
   shiftDate: string;
   startTime: string;
   endTime?: string;
@@ -107,6 +108,9 @@ export async function GET(request: NextRequest) {
     const customStartDate = searchParams.get("startDate") || undefined;
     const customEndDate = searchParams.get("endDate") || undefined;
     const requestedStaffId = parseSessionCashStaffId(searchParams.get("staffId"));
+    if (requestedStaffId === undefined) {
+      return NextResponse.json({ success: false, error: "Choose a valid staff member." }, { status: 400 });
+    }
     const isAllDepartmentFilter = departmentId === "all";
     const isAdmissionDepartmentFilter = departmentId === "admission";
     const selectedDepartmentId =
@@ -182,7 +186,7 @@ export async function GET(request: NextRequest) {
         : { departmentId: selectedDepartmentId! };
     const admittedPatients = await prisma.admission.findMany({
       where: {
-        createdBy: staffContext.selectedStaffId,
+        createdBy: { in: staffContext.staffIds },
         dateAdmitted: { gte: startDate, lt: endDate },
         ...admissionDepartmentWhere,
       },
@@ -193,7 +197,7 @@ export async function GET(request: NextRequest) {
     // 4. Get shifts with FULL payment details including patient info
     const shifts = await prisma.shift.findMany({
       where: {
-        staffId: staffContext.selectedStaffId,
+        staffId: { in: staffContext.staffIds },
         OR: [
           { startTime: { gte: startDate, lt: endDate } },
           { isActive: true },
@@ -637,6 +641,7 @@ export async function GET(request: NextRequest) {
 
       shiftDetailedSummaries.push({
         shiftId: shift.id,
+        staffName: staffContext.selectedStaffId === null ? shift.staff.fullName : undefined,
         shiftDate,
         startTime: shift.startTime.toISOString(),
         endTime: shift.endTime?.toISOString(),

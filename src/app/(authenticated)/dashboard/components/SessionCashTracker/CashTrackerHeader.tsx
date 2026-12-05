@@ -11,6 +11,7 @@ interface CashTrackerHeaderProps {
   hasData: boolean;
   isLoadingDetailedReport?: boolean;
   ledgerLabel?: string;
+  adminOverview?: boolean;
   onGenerateReport: () => void;
   onGenerateDetailedReport?: () => void;
   onRefresh: () => void;
@@ -26,6 +27,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
   hasData,
   isLoadingDetailedReport = false,
   ledgerLabel,
+  adminOverview,
   onGenerateReport,
   onGenerateDetailedReport,
   onRefresh,
@@ -47,7 +49,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
     <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
       <div>
         <h2 className="text-base font-semibold tracking-tight text-fnh-navy-dark sm:text-lg">
-          Cash Tracker
+          {adminOverview ? "Reception Cash Tracker" : "Cash Tracker"}
         </h2>
         <p className="text-xs text-slate-600">
           {ledgerLabel && <span className="font-medium">{ledgerLabel} · </span>}

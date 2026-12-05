@@ -7,36 +7,17 @@ import type {
   SessionCashData,
   Department,
   DepartmentFilter,
-  DepartmentCashBreakdown,
   ShiftSummary,
   CustomDateRange,
   CashTrackerStaffOption,
   CashLedger,
+  ReceptionistCashRow,
 } from "../components/SessionCashTracker/types";
 import { formatCalendarDateISO } from "@/lib/timezone";
 
 interface SessionCashApiResponse {
   success: boolean;
-  data: {
-    totalCollected: number;
-    totalRefunded: number;
-    netCash: number;
-    transactionCount: number;
-    admittedPatientCount: number;
-    transactedPatientCount: number;
-    transferNet?: number;
-    departmentBreakdown: DepartmentCashBreakdown[];
-    shifts: ShiftSummary[];
-    staffName: string;
-    periodLabel: string;
-    startDate: string;
-    endDate: string;
-    shiftsCount: number;
-    departments: Department[];
-    staffOptions: CashTrackerStaffOption[];
-    selectedStaffId: number;
-    canSelectStaff: boolean;
-  };
+  data: SessionCashDataResult;
   error?: string;
 }
 
@@ -52,8 +33,10 @@ export interface SessionCashDataResult extends SessionCashData {
   departments: Department[];
   staffOptions: CashTrackerStaffOption[];
   shiftsCount: number;
-  selectedStaffId: number;
+  shifts: ShiftSummary[];
+  selectedStaffId: number | null;
   canSelectStaff: boolean;
+  receptionistBreakdown: ReceptionistCashRow[];
 }
 
 export function sessionCashParams({
@@ -97,26 +80,7 @@ export function useSessionCashData(options: UseSessionCashDataOptions, viewer: {
         );
       }
 
-      return {
-        totalCollected: response.data.data.totalCollected,
-        totalRefunded: response.data.data.totalRefunded,
-        netCash: response.data.data.netCash,
-        transactionCount: response.data.data.transactionCount,
-        admittedPatientCount: response.data.data.admittedPatientCount,
-        transactedPatientCount: response.data.data.transactedPatientCount,
-        transferNet: response.data.data.transferNet,
-        departmentBreakdown: response.data.data.departmentBreakdown,
-        shifts: response.data.data.shifts,
-        staffName: response.data.data.staffName,
-        periodLabel: response.data.data.periodLabel,
-        startDate: response.data.data.startDate,
-        endDate: response.data.data.endDate,
-        departments: response.data.data.departments,
-        staffOptions: response.data.data.staffOptions,
-        shiftsCount: response.data.data.shiftsCount,
-        selectedStaffId: response.data.data.selectedStaffId,
-        canSelectStaff: response.data.data.canSelectStaff,
-      };
+      return response.data.data;
     },
     staleTime: 30 * 1000, // 30 seconds
     gcTime: 5 * 60 * 1000, // 5 minutes

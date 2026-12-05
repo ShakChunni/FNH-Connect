@@ -21,6 +21,7 @@ import { isGeneralAdmissionDepartment } from "@/lib/dashboardCashDepartments";
 import {
   parseSessionCashStaffId,
   resolveSessionCashStaffContext,
+  summarizeReceptionistCash,
 } from "@/services/sessionCashAccessService";
 
 interface DepartmentBreakdown {
@@ -32,6 +33,8 @@ interface DepartmentBreakdown {
 
 interface ShiftSummary {
   shiftId: number;
+  staffId: number;
+  staffName?: string;
   startTime: string;
   endTime?: string;
   isActive: boolean;
@@ -77,6 +80,9 @@ export async function GET(request: NextRequest) {
     const customStartDate = searchParams.get("startDate") || undefined;
     const customEndDate = searchParams.get("endDate") || undefined;
     const requestedStaffId = parseSessionCashStaffId(searchParams.get("staffId"));
+    if (requestedStaffId === undefined) {
+      return NextResponse.json({ success: false, error: "Choose a valid staff member." }, { status: 400 });
+    }
     const isAllDepartmentFilter = departmentId === "all";
     const isAdmissionDepartmentFilter = departmentId === "admission";
     const selectedDepartmentId =
@@ -142,7 +148,7 @@ export async function GET(request: NextRequest) {
           ? admissionDepartmentIds.has(departmentId)
           : departmentId === selectedDepartmentId;
 
-    // This counts unique admissions recorded by the selected staff member.
+    // Count unique admissions across the selected staff scope.
     // It is intentionally separate from payment interactions: a different
     // staff member may record the admission and this staff member may later
     // collect a payment against it.
@@ -153,7 +159,7 @@ export async function GET(request: NextRequest) {
         : { departmentId: selectedDepartmentId! };
     const admittedPatients = await prisma.admission.findMany({
       where: {
-        createdBy: staffContext.selectedStaffId,
+        createdBy: { in: staffContext.staffIds },
         dateAdmitted: { gte: startDate, lt: endDate },
         ...admissionDepartmentWhere,
       },
@@ -161,14 +167,14 @@ export async function GET(request: NextRequest) {
       distinct: ["patientId"],
     });
 
-    // 4. Get all shifts for this user that are relevant:
+    // 4. Get relevant shifts for the selected staff:
     //    - Shifts that started during the date range
     //    - OR active shifts (regardless of when they started)
     //    - OR shifts that have payments made during the date range
     //    - OR shifts that have refunds made during the date range
     const shifts = await prisma.shift.findMany({
       where: {
-        staffId: staffContext.selectedStaffId,
+        staffId: { in: staffContext.staffIds },
         OR: [
           // Shifts that started during the date range
           {
@@ -474,6 +480,8 @@ export async function GET(request: NextRequest) {
 
       shiftSummaries.push({
         shiftId: shift.id,
+        staffId: shift.staffId,
+        staffName: staffContext.selectedStaffId === null ? shift.staff.fullName : undefined,
         startTime: shift.startTime.toISOString(),
         endTime: shift.endTime?.toISOString(),
         isActive: shift.isActive,
@@ -519,6 +527,11 @@ export async function GET(request: NextRequest) {
         shiftsCount: shiftSummaries.length,
         departments,
         staffOptions: staffContext.staffOptions,
+        receptionistBreakdown: summarizeReceptionistCash(
+          staffContext,
+          shiftSummaries,
+          new Set(shifts.filter(shift => shift.isActive).map(shift => shift.staffId)),
+        ),
         selectedStaffId: staffContext.selectedStaffId,
         canSelectStaff: staffContext.canSelectStaff,
       },

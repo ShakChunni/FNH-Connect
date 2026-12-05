@@ -35,7 +35,6 @@ interface CashTrackerFiltersProps {
   staffId: number | null;
   departments: Department[];
   staffOptions: CashTrackerStaffOption[];
-  selectedStaffId: number | null;
   canSelectStaff: boolean;
   showDepartments?: boolean;
   isDeptDropdownOpen: boolean;
@@ -64,7 +63,6 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
   staffId,
   departments,
   staffOptions,
-  selectedStaffId,
   canSelectStaff,
   showDepartments = true,
   isDeptDropdownOpen,
@@ -184,23 +182,22 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
   };
 
   return (
-    <>
+    <div className={canSelectStaff ? "mb-3 grid gap-2 sm:grid-cols-2" : undefined}>
       {canSelectStaff ? (
-        <div className="mb-2 shrink-0">
+        <div className="min-w-0">
           <StaffFilter
             staff={staffOptions}
-            currentStaffId={staffId ?? selectedStaffId}
+            currentStaffId={staffId}
             onStaffChange={onStaffSelect}
             disabled={isFetching}
-            placeholder="Select Staff"
+            placeholder="All receptionists"
             className="w-full"
             dropdownClassName="w-full"
-            showAllOption={false}
           />
         </div>
       ) : null}
 
-      <div className="flex gap-2 mb-3 shrink-0">
+      <div className={`flex min-w-0 gap-2 ${canSelectStaff ? "items-stretch [&>button]:h-auto [&>button]:min-h-9" : "mb-3 shrink-0"}`}>
         {/* Department Dropdown */}
         {showDepartments && <button
           ref={deptButtonRef}
@@ -393,7 +390,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

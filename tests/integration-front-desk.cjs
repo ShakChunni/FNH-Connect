@@ -16,12 +16,12 @@ async function expect(response, status) {
   return body;
 }
 
-async function session(role = "admin", portal = "general") {
+async function session(role = "admin", portal = "general", fullName = "Synthetic Operator") {
   const username = `validation-${randomUUID()}`;
   const password = randomUUID();
   const actor = await db.user.create({ data: {
     username, password: await bcrypt.hash(password, 12), role,
-    staff: { create: { firstName: "Synthetic", lastName: "Operator", fullName: "Synthetic Operator", role: "Receptionist" } },
+    staff: { create: { firstName: "Synthetic", lastName: "Operator", fullName, role: "Receptionist" } },
   } });
   const csrf = cookie(await fetch(`${base}/login`), "csrf-token");
   assert.ok(csrf);
@@ -73,23 +73,26 @@ async function main() {
   assert.equal(ordered.data.infertilityTest.id, retried.data.infertilityTest.id);
   assert.equal(await db.infertilityTest.count({ where: { infertilityPatientId: caseId } }), 2);
   assert.equal(await db.infertilityPayment.count({ where: { collectedById: actor.staffId } }), 2);
+  const emptyScope = (await expect(await g("/api/dashboard/session-cash?ledger=hsi"), 200)).data;
+  assert.equal(emptyScope.netCash, 0, "an empty receptionist roster must not fall back to admin cash");
+  assert.deepEqual(emptyScope.receptionistBreakdown, []);
   const refused = await expect(await g(savePath, "POST", input), 403);
   assert.equal(refused.reason, "portal_required");
   assert.match(refused.error, /Open the matching portal/);
   assert.ok(refused.reference && refused.error.includes(refused.reference));
   assert.equal((await expect(await h(savePath, "POST", input, { "x-csrf-token": "no" }), 403)).reason, "csrf_rejected");
 
-  const createPath = async (paidAmount) => {
-    const created = await expect(await g("/api/pathology-patients", "POST", {
+  const createPath = async (paidAmount, send = g, staffId = actor.staffId) => {
+    const created = await expect(await send("/api/pathology-patients", "POST", {
       patient: createPatient(`Synthetic pathology ${randomUUID()}`), hospital, guardianInfo: {},
-      pathologyInfo: { selectedTests: ["CBC"], testCharge: paidAmount, grandTotal: paidAmount, paidAmount, dueAmount: 0, orderedById: actor.staffId },
+      pathologyInfo: { selectedTests: ["CBC"], testCharge: paidAmount, grandTotal: paidAmount, paidAmount, dueAmount: 0, orderedById: staffId },
     }), 201);
     return created.data.pathologyTest;
   };
   const original = await createPath(300);
   const later = await createPath(80);
   const move = `/api/pathology-patients/${original.id}/transfer`;
-  const clerk = await session("receptionist");
+  const clerk = await session("receptionist", "general", "Synthetic General Reception");
   const denied = await expect(await clerk.request("general", move), 403);
   assert.equal(denied.reason, "role_required");
   const preview = (await expect(await g(move), 200)).data;
@@ -117,7 +120,7 @@ async function main() {
   assert.equal(cash.transfers[0].amount, 300);
 
   const dashboardPath = "/api/dashboard/session-cash";
-  const generalCash = (await expect(await g(dashboardPath + "?ledger=general"), 200)).data;
+  const generalCash = (await expect(await g(dashboardPath + "?ledger=general&staffId=" + actor.staffId), 200)).data;
   const hsiCash = (await expect(await g(dashboardPath + "?ledger=hsi&staffId=" + actor.staffId), 200)).data;
   assert.equal(generalCash.netCash, 80);
   assert.equal(hsiCash.netCash, 420);
@@ -137,20 +140,93 @@ async function main() {
     db.infertilityCashMovement.create({ data: { shiftId: transferredPayment.shiftId, paymentId: transferredPayment.id, movementType: "REFUND", amount: 25 } }),
     db.infertilityShift.update({ where: { id: transferredPayment.shiftId }, data: { totalRefunded: { increment: 25 }, systemCash: { decrement: 25 } } }),
   ]);
-  const todayAfterRefund = (await expect(await g(dashboardPath + "/detailed?ledger=hsi"), 200)).data;
+  const todayAfterRefund = (await expect(await g(dashboardPath + "/detailed?ledger=hsi&staffId=" + actor.staffId), 200)).data;
   assert.equal(todayAfterRefund.totalRefunded, 25);
   assert.equal(todayAfterRefund.transferNet, 275);
   assert.equal(todayAfterRefund.netCash, 395);
   assert.equal(todayAfterRefund.shifts.flatMap(shift => shift.refunds).length, 1);
-  assert.equal((await expect(await g(dashboardPath + "?ledger=hsi&datePreset=yesterday"), 200)).data.netCash, 0);
-  assert.equal((await expect(await g(dashboardPath), 200)).data.netCash, 80, "a refund in HSI does not alter General cash");
+  assert.equal((await expect(await g(dashboardPath + "?ledger=hsi&datePreset=yesterday&staffId=" + actor.staffId), 200)).data.netCash, 0);
+  assert.equal((await expect(await g(dashboardPath + "?staffId=" + actor.staffId), 200)).data.netCash, 80, "a refund in HSI does not alter General cash");
 
-  const specialist = await session("receptionist-infertility", "infertility");
+  const specialist = await session("receptionist-infertility", "infertility", "Synthetic HSI Reception");
   const restricted = (await expect(await specialist.request("infertility", "/api/cash-handover?staffId=" + actor.staffId), 200)).data;
   assert.equal(restricted.general, null);
   assert.equal(restricted.hsi.expected, 0);
   assert.deepEqual(restricted.transfers, []);
+
+  const generalClerk = (...args) => clerk.request("general", ...args);
+  const secondClerk = await session("receptionist", "general", "Synthetic Former Reception");
+  const systemAdmin = await session("system-admin", "general");
+  await createPath(150, generalClerk, clerk.actor.staffId);
+  await createPath(210, (...args) => secondClerk.request("general", ...args), secondClerk.actor.staffId);
+  await db.user.update({ where: { id: secondClerk.actor.id }, data: { isActive: false } });
+  const clerkShift = await db.shift.findFirstOrThrow({ where: { staffId: clerk.actor.staffId, isActive: true } });
+  const todayInDhaka = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  const dhakaMidnight = new Date(todayInDhaka + "T00:00:00+06:00");
+  await db.cashMovement.createMany({ data: [
+    { shiftId: clerkShift.id, movementType: "REFUND", amount: 15, timestamp: dhakaMidnight },
+    { shiftId: clerkShift.id, movementType: "REFUND", amount: 5, timestamp: new Date(dhakaMidnight.getTime() - 1) },
+  ] });
+  await expect(await specialist.request("infertility", savePath, "POST", {
+    ...input,
+    requestId: randomUUID(),
+    patient: createPatient("Synthetic HSI Cash"),
+    investigation: { ...investigation, paidAmount: 200, dueAmount: 700, orderedById: specialist.actor.staffId },
+  }), 201);
+
+  for (const send of [g, (...args) => systemAdmin.request("general", ...args)]) {
+    const all = (await expect(await send(dashboardPath), 200)).data;
+    assert.equal(all.selectedStaffId, null);
+    assert.equal(all.staffName, "All receptionists");
+    assert.equal(all.periodLabel, "Today");
+    assert.equal(all.totalCollected, 360, "aggregate must exclude admin's own takings");
+    assert.equal(all.totalRefunded, 15, "midnight is inclusive; previous day is not");
+    assert.equal(all.netCash, 345);
+    assert.equal(all.transactionCount, 2);
+    const rows = new Map(all.receptionistBreakdown.map(row => [row.id, row]));
+    assert.deepEqual([...rows.keys()].sort(), [clerk.actor.staffId, specialist.actor.staffId, secondClerk.actor.staffId].sort());
+    assert.equal(rows.get(clerk.actor.staffId).netCash, 135);
+    assert.equal(rows.get(clerk.actor.staffId).hasOpenShift, true);
+    assert.equal(rows.get(secondClerk.actor.staffId).isActive, false);
+    assert.equal(rows.get(secondClerk.actor.staffId).netCash, 210, "offboarding must not erase cash");
+    assert.equal(rows.get(specialist.actor.staffId).netCash, 0);
+    const generalDetail = (await expect(await send(dashboardPath + "/detailed?staffId=all"), 200)).data;
+    assert.equal(generalDetail.netCash, all.netCash);
+    assert.deepEqual(generalDetail.shifts.map(shift => shift.staffName).sort(), ["Synthetic Former Reception", "Synthetic General Reception"]);
+    const hsiAll = (await expect(await send(dashboardPath + "?ledger=hsi"), 200)).data;
+    assert.equal(hsiAll.netCash, 200);
+    assert.equal(hsiAll.transferNet, 0, "a transferred admin receipt remains in their individual report");
+    assert.equal(hsiAll.receptionistBreakdown.find(row => row.id === specialist.actor.staffId).netCash, 200);
+    assert.equal(hsiAll.receptionistBreakdown.find(row => row.id === specialist.actor.staffId).hasOpenShift, true);
+    const hsiDetail = (await expect(await send(dashboardPath + "/detailed?ledger=hsi"), 200)).data;
+    assert.equal(hsiDetail.netCash, hsiAll.netCash);
+    assert.equal(hsiDetail.shifts[0].staffName, "Synthetic HSI Reception");
+  }
+
+  const individual = (await expect(await g(dashboardPath + "?staffId=" + secondClerk.actor.staffId), 200)).data;
+  assert.equal(individual.netCash, 210);
+  assert.equal(individual.selectedStaffId, secondClerk.actor.staffId);
+  assert.deepEqual(individual.receptionistBreakdown, []);
+  const filtered = (await expect(await g(dashboardPath + "?departmentId=admission"), 200)).data;
+  assert.equal(filtered.netCash, 0, "the General department filter applies to the aggregate");
+  const yesterday = (await expect(await g(dashboardPath + "?datePreset=yesterday"), 200)).data;
+  assert.equal(yesterday.netCash, -5, "refund-only days remain visible");
+  assert.equal(yesterday.receptionistBreakdown.find(row => row.id === clerk.actor.staffId).netCash, -5);
+
+  for (const endpoint of [dashboardPath, dashboardPath + "/detailed"]) {
+    await expect(await g(endpoint + "?staffId=invalid"), 400);
+    await expect(await g(endpoint + "?staffId=" + systemAdmin.actor.staffId), 404);
+    for (const suffix of ["?staffId=all", "?staffId=" + secondClerk.actor.staffId]) {
+      const own = (await expect(await generalClerk(endpoint + suffix), 200)).data;
+      assert.equal(own.netCash, 135, "a receptionist remains scoped to their own cash");
+      assert.equal(own.selectedStaffId, clerk.actor.staffId);
+      assert.equal(own.canSelectStaff, false);
+      assert.deepEqual(own.receptionistBreakdown ?? [], []);
+      assert.deepEqual(own.staffOptions ?? [], []);
+    }
+  }
   console.log("Validated transaction rollback, concurrent and later replays, receipt lookup, stale transfer protection, archive retention, separate ledgers, and denied-request guidance.");
+  console.log("Validated admin-only receptionist totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());

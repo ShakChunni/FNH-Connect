@@ -13,37 +13,21 @@ export interface SessionCashStaffOption {
   role: string;
 }
 
+type Receptionist = SessionCashStaffOption & { isActive: boolean };
+
 export interface SessionCashStaffContext {
   canSelectStaff: boolean;
-  selectedStaffId: number;
+  selectedStaffId: number | null;
+  staffIds: number[];
   selectedStaffName: string;
   staffOptions: SessionCashStaffOption[];
+  receptionists: Receptionist[];
 }
 
-export function parseSessionCashStaffId(value: string | null): number | null {
-  if (!value || value === "all") {
-    return null;
-  }
-
+export function parseSessionCashStaffId(value: string | null): number | null | undefined {
+  if (value === null || value === "all") return null;
   const staffId = Number(value);
-
-  if (!Number.isInteger(staffId) || staffId <= 0) {
-    return null;
-  }
-
-  return staffId;
-}
-
-function toStaffOption(staffMember: {
-  id: number;
-  fullName: string;
-  role: string;
-}): SessionCashStaffOption {
-  return {
-    id: staffMember.id,
-    fullName: staffMember.fullName,
-    role: staffMember.role,
-  };
+  return /^\d+$/.test(value) && staffId > 0 && staffId <= 2_147_483_647 ? staffId : undefined;
 }
 
 function isReceptionistSystemRole(role: string): boolean {
@@ -55,108 +39,86 @@ function isReceptionistSystemRole(role: string): boolean {
   );
 }
 
-export async function getSessionCashStaffOptions(
-  user: AuthenticatedUser,
-): Promise<
-  SessionCashStaffOption[]
-> {
-  const staff = await prisma.staff.findMany({
-    where: {
-      isActive: true,
-      user: {
-        is: {
-          isActive: true,
-        },
-      },
-    },
-    select: {
-      id: true,
-      fullName: true,
-      role: true,
-      user: {
-        select: {
-          role: true,
-        },
-      },
-    },
-    orderBy: {
-      fullName: "asc",
-    },
-  });
-
-  if (isSystemAdminRole(user.role)) {
-    return staff
-      .filter((staffMember) => {
-        if (!staffMember.user) {
-          return false;
-        }
-
-        const systemRole = normalizeRole(staffMember.user.role);
-
-        return (
-          systemRole === SystemRole.SYSTEM_ADMIN ||
-          systemRole === SystemRole.ADMIN ||
-          isReceptionistSystemRole(systemRole)
-        );
-      })
-      .map(toStaffOption);
-  }
-
-  return staff
-    .filter((staffMember) => {
-      if (staffMember.id === user.staffId) {
-        return true;
-      }
-
-      return staffMember.user
-        ? isReceptionistSystemRole(staffMember.user.role)
-        : false;
-    })
-    .map(toStaffOption);
-}
-
 export async function resolveSessionCashStaffContext(
   user: AuthenticatedUser,
   requestedStaffId: number | null,
 ): Promise<SessionCashStaffContext | null> {
-  const canSelectStaff = isAdminRole(user.role);
-  const staffOptions = canSelectStaff
-    ? await getSessionCashStaffOptions(user)
-    : [];
-
-  const eligibleStaffIds = new Set(staffOptions.map((staff) => staff.id));
-  const selectedStaffId = canSelectStaff
-    ? requestedStaffId ??
-      (eligibleStaffIds.has(user.staffId) ? user.staffId : staffOptions[0]?.id)
-    : user.staffId;
-
-  if (!selectedStaffId) {
-    return null;
+  if (!isAdminRole(user.role)) {
+    const staff = await prisma.staff.findUnique({
+      where: { id: user.staffId },
+      select: { id: true, fullName: true },
+    });
+    return staff ? {
+      canSelectStaff: false,
+      selectedStaffId: staff.id,
+      selectedStaffName: staff.fullName,
+      staffIds: [staff.id],
+      staffOptions: [],
+      receptionists: [],
+    } : null;
   }
 
-  if (canSelectStaff && !eligibleStaffIds.has(selectedStaffId)) {
-    return null;
-  }
-
-  const selectedStaff = await prisma.staff.findUnique({
-    where: {
-      id: selectedStaffId,
-    },
+  const staff = await prisma.staff.findMany({
+    where: { user: { isNot: null } },
     select: {
       id: true,
       fullName: true,
       role: true,
+      isActive: true,
+      user: { select: { role: true, isActive: true } },
     },
+    orderBy: { fullName: "asc" },
   });
-
-  if (!selectedStaff) {
-    return null;
+  const systemAdmin = isSystemAdminRole(user.role);
+  const staffOptions: SessionCashStaffOption[] = [];
+  const receptionists: Receptionist[] = [];
+  for (const member of staff) {
+    if (!member.user) continue;
+    const { id, fullName } = member;
+    const role = normalizeRole(member.user.role);
+    const isActive = member.isActive && member.user.isActive;
+    if (isReceptionistSystemRole(role)) {
+      // Deactivating a receptionist must not remove their cash from reports.
+      receptionists.push({ id, fullName, role, isActive });
+    } else if (!(isActive && (id === user.staffId || (systemAdmin && isAdminRole(role))))) {
+      continue;
+    }
+    staffOptions.push({ id, fullName, role: isActive ? member.role : `${member.role} (inactive)` });
   }
 
+  const selectedStaff = staffOptions.find(member => member.id === requestedStaffId);
+  if (requestedStaffId !== null && !selectedStaff) return null;
+
   return {
-    canSelectStaff,
-    selectedStaffId: selectedStaff.id,
-    selectedStaffName: selectedStaff.fullName,
+    canSelectStaff: true,
+    selectedStaffId: selectedStaff?.id ?? null,
+    selectedStaffName: selectedStaff?.fullName ?? "All receptionists",
+    staffIds: selectedStaff ? [selectedStaff.id] : receptionists.map(member => member.id),
     staffOptions,
+    receptionists: selectedStaff ? [] : receptionists,
   };
+}
+
+export function summarizeReceptionistCash(
+  staff: SessionCashStaffContext,
+  shifts: { staffId: number; totalCollected: number; totalRefunded: number; transactionCount: number }[],
+  openStaffIds: Set<number>,
+) {
+  const totals = new Map<number, { totalCollected: number; totalRefunded: number; transactionCount: number }>();
+  for (const shift of shifts) {
+    const row = totals.get(shift.staffId) ?? { totalCollected: 0, totalRefunded: 0, transactionCount: 0 };
+    row.totalCollected += shift.totalCollected;
+    row.totalRefunded += shift.totalRefunded;
+    row.transactionCount += shift.transactionCount;
+    totals.set(shift.staffId, row);
+  }
+  return staff.receptionists
+    .filter(member => member.isActive || totals.has(member.id) || openStaffIds.has(member.id))
+    .map(({ id, fullName, isActive }) => {
+      const total = totals.get(id) ?? { totalCollected: 0, totalRefunded: 0, transactionCount: 0 };
+      return {
+        id, fullName, isActive, hasOpenShift: openStaffIds.has(id),
+        ...total, netCash: total.totalCollected - total.totalRefunded,
+      };
+    });
 }

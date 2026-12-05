@@ -39,6 +39,7 @@ export interface DepartmentCashBreakdown {
 
 export interface ShiftSummary {
   shiftId: number;
+  staffName?: string;
   startTime: string;
   endTime?: string;
   isActive: boolean;
@@ -68,8 +69,19 @@ export interface SessionCashData {
   periodLabel: string;
   startDate: string;
   endDate: string;
-  selectedStaffId?: number;
+  selectedStaffId?: number | null;
   canSelectStaff?: boolean;
+}
+
+export interface ReceptionistCashRow {
+  id: number;
+  fullName: string;
+  isActive: boolean;
+  hasOpenShift: boolean;
+  totalCollected: number;
+  totalRefunded: number;
+  netCash: number;
+  transactionCount: number;
 }
 
 export interface CashReportBranding {
