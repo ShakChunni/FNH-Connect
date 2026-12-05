@@ -50,7 +50,7 @@ export function useHsiCheckout(onDone: () => void, scope = "registration") {
       if (intent.print) popup = openPrintPreview("HSI investigation receipt");
       const result = await intent.request();
       pending.current.delete(scopeKey);
-      for (const key of ["infertilityPatients", "infertilityTestPatients", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "cash-handover", "session-cash"]) {
+      for (const key of ["infertilityPatients", "infertilityTestPatients", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "cash-handover", "session-cash", "dashboard"]) {
         void client.invalidateQueries({ queryKey: [key] });
       }
       if (result.infertilityTest) await openReceipt(result.infertilityTest, popup);

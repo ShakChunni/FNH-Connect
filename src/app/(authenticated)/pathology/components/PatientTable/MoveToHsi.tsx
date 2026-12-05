@@ -46,7 +46,7 @@ export default function MoveToHsi({ id }: { id: number }) {
       const { data: response } = await api.post<{ data: Result }>(path, { revision: data.revision, confirmClosedShifts: checked }, { timeout: 30000 });
       if (response.data.status !== "preview") {
         showNotification(`Pathology archived. HSI case ${response.data.hsiCase}, receipt ${response.data.hsiInvestigation}.`, "success");
-        for (const key of ["pathologyPatients", "infertilityPatients", "infertilityTestPatients", "cash-handover", "session-cash", "dashboard-stats", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "admin-shifts", "admin-shift-details"]) {
+        for (const key of ["pathologyPatients", "infertilityPatients", "infertilityTestPatients", "cash-handover", "session-cash", "dashboard", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "admin-shifts", "admin-shift-details"]) {
           void client.invalidateQueries({ queryKey: [key] });
         }
       }

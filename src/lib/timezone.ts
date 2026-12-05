@@ -81,6 +81,14 @@ function getUTCMidnightInstantForBDTDate(parts: CalendarDateParts): Date {
   return new Date(Date.UTC(parts.year, parts.month, parts.day) - BDT_OFFSET_MS);
 }
 
+export function getBDTDayBounds(reference: Date = new Date()) {
+  const today = getTodayBDTCalendarDateParts(reference);
+  return {
+    startDate: getUTCMidnightInstantForBDTDate(today),
+    endDate: getUTCMidnightInstantForBDTDate(addDaysToCalendarParts(today, 1)),
+  };
+}
+
 function getLocalCalendarDateFromParts(parts: CalendarDateParts): Date {
   return new Date(parts.year, parts.month, parts.day);
 }

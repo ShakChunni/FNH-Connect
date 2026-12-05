@@ -24,7 +24,6 @@ export const useEndShift = () => {
       toast.success("Shift ended - logging out from all devices");
 
       // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["session-cash"] });
       queryClient.invalidateQueries({ queryKey: ["cash-handover"] });
 

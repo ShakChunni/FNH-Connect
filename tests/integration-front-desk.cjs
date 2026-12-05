@@ -225,8 +225,41 @@ async function main() {
       assert.deepEqual(own.staffOptions ?? [], []);
     }
   }
+
+  // The workload measures dated records, never current bed use.
+  const department = await db.department.findUniqueOrThrow({ where: { name: "Pathology" } });
+  const patient = await db.patient.findFirstOrThrow({ where: { createdBy: clerk.actor.staffId } });
+  const entry = { patientId: patient.id, departmentId: department.id, doctorId: actor.staffId, createdBy: actor.staffId, lastModifiedBy: actor.staffId };
+  await db.admission.createMany({ data: [
+    { ...entry, admissionNumber: "SYNTH-ADMISSION-TODAY", dateAdmitted: dhakaMidnight, isDischarged: true, dateDischarged: dhakaMidnight },
+    { ...entry, admissionNumber: "SYNTH-ADMISSION-YESTERDAY", dateAdmitted: new Date(dhakaMidnight.getTime() - 1) },
+  ] });
+  await db.doctorChamberVisit.create({
+    data: { ...entry, visitNumber: "SYNTH-CHAMBER-TODAY", visitDate: dhakaMidnight },
+  });
+
+  const board = (await expect(await g("/api/dashboard"), 200)).data;
+  const groups = new Map(board.workload.map(item => [item.source, item]));
+  assert.deepEqual(Array.from(groups, ([source, value]) => [source, value.today]), [
+    ["admissions", 1], ["pathology", 3], ["chamber", 1], ["hsi", 4],
+  ]);
+  assert.equal(groups.get("admissions").recent[0].status, "discharge-logged");
+  assert.equal(groups.get("admissions").recent[1].status, "recorded", "an older open admission is just a logged admission");
+  assert.equal(groups.get("chamber").recent[0].reference, "SYNTH-CHAMBER-TODAY");
+  assert.ok(!groups.get("pathology").recent.some(row => row.id === original.id), "exclude the archived General record after transfer");
+  assert.ok(board.patientCreationStats.some(row => row.staffId === clerk.actor.staffId && row.today === 1));
+  assert.ok(!JSON.stringify(board).includes("phoneNumber"), "activity does not need patient contact data");
+  assert.ok(!JSON.stringify(board).includes("occupancy"));
+  const personalBoard = (await expect(await generalClerk("/api/dashboard?recentLimit=1"), 200)).data;
+  assert.ok(personalBoard.workload.every(group => group.recent.length <= 1));
+  assert.deepEqual(personalBoard.patientCreationStats.map(row => row.staffId), [clerk.actor.staffId]);
+  const staffBoard = (await expect(await staffOnly.request("general", "/api/dashboard"), 200)).data;
+  assert.ok(!staffBoard.workload.some(group => group.source === "hsi"), "do not send HSI records to General-only staff");
+  assert.deepEqual(staffBoard.patientCreationStats.map(row => row.staffId), [staffOnly.actor.staffId]);
+
   console.log("Validated transaction rollback, concurrent and later replays, receipt lookup, stale transfer protection, archive retention, separate ledgers, and denied-request guidance.");
   console.log("Validated admin-only receptionist totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
+  console.log("Validated the dashboard workload, activity categories, migrated receipt handling, day boundaries, and role-scoped registration counts.");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());
