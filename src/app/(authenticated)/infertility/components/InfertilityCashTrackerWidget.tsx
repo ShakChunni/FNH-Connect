@@ -14,6 +14,7 @@ import { CashTrackerSummary } from "@/app/(authenticated)/dashboard/components/S
 import { CashTrackerShifts } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/CashTrackerShifts";
 import { generateSessionCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateCashReport";
 import { generateDetailedCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateDetailedCashReport";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { HSI_CASH_REPORT_BRANDING } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/branding";
 import type {
   CustomDateRange,
@@ -314,6 +315,11 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
   const handleGenerateDetailedReport = useCallback(async () => {
     if (!data) return;
 
+    const preview = openPrintPreview("Detailed HSI cash report");
+    if (!preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
+      return;
+    }
     setIsLoadingDetailedReport(true);
     const loadingId = showNotification("Generating detailed report", "loading");
 
@@ -428,11 +434,12 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
         transactionCount,
         departmentBreakdown: reportDepartmentBreakdown,
         shifts: detailedShifts,
-      });
+      }, preview);
 
       hideNotification(loadingId);
       showNotification("Detailed report generated successfully", "success");
     } catch (error) {
+      preview.fail();
       console.error("Error generating HSI cash detailed report:", error);
       hideNotification(loadingId);
       showNotification("Failed to generate detailed report", "error");

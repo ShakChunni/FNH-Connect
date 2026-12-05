@@ -11,6 +11,7 @@ import {
   generateAdmissionInvoice,
 } from "../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import StatusDropdown from "./StatusDropdown";
@@ -67,8 +68,9 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => {
-          generateAdmissionReceipt(row, user?.fullName || "Staff");
-          showNotification("Generating Admission Form...", "success");
+          void generateAdmissionReceipt(row, user?.fullName || "Staff").catch((error) => {
+            showNotification(printErrorMessage(error), "error");
+          });
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
         title="Print Admission Receipt"
@@ -80,8 +82,9 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => {
-          generateAdmissionInvoice(row, user?.fullName || "Staff");
-          showNotification("Generating Patient Invoice...", "success");
+          void generateAdmissionInvoice(row, user?.fullName || "Staff").catch((error) => {
+            showNotification(printErrorMessage(error), "error");
+          });
         }}
         className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
         title="Print Full Invoice"

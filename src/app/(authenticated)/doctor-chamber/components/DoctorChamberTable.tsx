@@ -3,6 +3,7 @@
 import { Edit2, Eye, FileText, Printer } from "lucide-react";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import { useNotification } from "@/hooks/useNotification";
+import { printErrorMessage } from "@/lib/printPreview";
 import type { DoctorChamberVisitRecord } from "../types";
 import {
   generateDoctorChamberForm,
@@ -56,7 +57,7 @@ export default function DoctorChamberTable({
       showNotification(kind === "form" ? "Chamber form generated." : "Receipt generated.", "success");
     } catch (error) {
       console.error("Doctor chamber print failed:", error);
-      showNotification("Unable to generate the document.", "error");
+      showNotification(printErrorMessage(error), "error");
     }
   };
 

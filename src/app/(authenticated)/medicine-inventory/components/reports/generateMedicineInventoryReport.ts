@@ -3,6 +3,7 @@
  * Professional PDF report matching FNH brand standards
  */
 
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { MedicineReportInput, MedicineReportTarget } from "./types";
@@ -450,15 +451,16 @@ export const buildMedicineInventoryReportDocument = async (
   return doc;
 };
 
-export const generateMedicineInventoryReport = async (
+export function generateMedicineInventoryReport(
   input: MedicineReportInput,
-) => {
-  const doc = await buildMedicineInventoryReportDocument(input);
-  doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
-};
+  preview?: PrintPreview,
+) {
+  return printPdf("Medicine inventory report", async () => {
+    const doc = await buildMedicineInventoryReportDocument(input);
+    doc.autoPrint();
+    return doc;
+  }, preview);
+}
 
 // === Helpers ===
 

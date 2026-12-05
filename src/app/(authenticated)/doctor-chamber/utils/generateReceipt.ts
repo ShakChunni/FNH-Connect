@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { printPdf } from "@/lib/printPreview";
 import type { DoctorChamberVisitRecord } from "../types";
 
 const COLORS = {
@@ -130,7 +131,7 @@ function getChargeRows(data: DoctorChamberVisitRecord): Array<[string, string]> 
   return rows;
 }
 
-export async function generateDoctorChamberForm(
+async function buildDoctorChamberForm(
   data: DoctorChamberVisitRecord,
   printedBy = "Staff",
 ) {
@@ -181,10 +182,10 @@ export async function generateDoctorChamberForm(
   doc.text(`Prepared by: ${printedBy}`, margin, 276);
   doc.text(`Generated: ${new Date().toLocaleString("en-BD")}`, margin, 281);
   doc.text("This chamber form records the visit and listed services.", margin, 286);
-  doc.save(`${data.visitNumber}-chamber-form.pdf`);
+  return doc;
 }
 
-export async function generateDoctorChamberReceipt(
+async function buildDoctorChamberReceipt(
   data: DoctorChamberVisitRecord,
   printedBy = "Staff",
 ) {
@@ -216,5 +217,21 @@ export async function generateDoctorChamberReceipt(
   doc.setFont("helvetica", "bold");
   doc.setTextColor(COLORS.navy);
   doc.text("Thank you.", margin, 286);
-  doc.save(`${data.visitNumber}-receipt.pdf`);
+  return doc;
+}
+
+export function generateDoctorChamberForm(data: DoctorChamberVisitRecord, printedBy: string) {
+  return printPdf("Doctor chamber form", () => buildDoctorChamberForm(data, printedBy));
+}
+
+export function generateDoctorChamberReceipt(data: DoctorChamberVisitRecord, printedBy: string) {
+  return printPdf("Doctor chamber receipt", () => buildDoctorChamberReceipt(data, printedBy));
+}
+
+export async function downloadDoctorChamberForm(data: DoctorChamberVisitRecord, printedBy: string) {
+  (await buildDoctorChamberForm(data, printedBy)).save(`${data.visitNumber}-chamber-form.pdf`);
+}
+
+export async function downloadDoctorChamberReceipt(data: DoctorChamberVisitRecord, printedBy: string) {
+  (await buildDoctorChamberReceipt(data, printedBy)).save(`${data.visitNumber}-receipt.pdf`);
 }

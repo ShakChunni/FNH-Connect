@@ -11,6 +11,7 @@ import { exportPathologyToCSV, exportPathologyToExcel } from "../utils/exportToC
 import { useFetchPathologyReportData } from "../hooks/useFetchPathologyReportData";
 import { transformPathologyPatients } from "../utils/dataTransformers";
 import { useNotification } from "@/hooks/useNotification";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
 import { clinicalDateRange } from "@/lib/clinicalSpreadsheet";
 
@@ -85,6 +86,11 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
     type: "summary" | "detailed",
     label: "Summary" | "Detailed" | "Financial",
   ) => {
+    const preview = openPrintPreview("Pathology report");
+    if (!preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
+      return;
+    }
     setIsGeneratingReport(true);
     let loadingId = showNotification(
       "Fetching all data for report",
@@ -94,6 +100,7 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
       const { allData } = await fetchAllDataForReport();
 
       if (allData.length === 0) {
+        preview.fail("No records match the selected filters.");
         hideNotification(loadingId);
         showNotification("No data found for the current filters", "error");
         return;
@@ -111,13 +118,14 @@ export const PathologySearch: React.FC<PathologySearchProps> = ({
         status: filters.status,
         orderedById: filters.orderedById,
         testNames: filters.testNames,
-      });
+      }, preview);
       hideNotification(loadingId);
       showNotification(
         `${label} report generated with ${allData.length} records`,
         "success",
       );
     } catch (error) {
+      preview.fail();
       hideNotification(loadingId);
       showNotification("Failed to generate report", "error");
       console.error("Report generation failed:", error);

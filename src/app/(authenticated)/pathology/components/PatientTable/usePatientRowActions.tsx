@@ -5,6 +5,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useUpdatePathologyStatus } from "../../hooks";
 import { generatePathologyReceipt } from "../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { PathologyPatientData } from "../../types";
 
@@ -31,8 +32,9 @@ export function usePatientRowActions(row: PathologyPatientData) {
   };
 
   const handleReceipt = () => {
-    generatePathologyReceipt(row, user?.fullName || "Staff");
-    showNotification("Generating receipt document...", "success");
+    void generatePathologyReceipt(row, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   return {

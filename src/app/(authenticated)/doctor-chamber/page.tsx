@@ -27,6 +27,7 @@ import {
 } from "./hooks/useDoctorChamber";
 import { exportDoctorChamberToExcel } from "./utils/exportToExcel";
 import { generateDoctorChamberReport } from "./utils/generateReport";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import type { DoctorChamberVisitRecord } from "./types";
 
 function formatPeriod(startDate: Date | null, endDate: Date | null): string {
@@ -153,21 +154,31 @@ export default function DoctorChamberPage() {
   }, [debouncedSearch, queryDateRange, showNotification]);
 
   const generateReport = async (type: "summary" | "detailed") => {
+    const preview = openPrintPreview("Doctor chamber report");
+    if (!preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
+      return;
+    }
     setIsGeneratingReport(true);
     try {
       const reportData = await getReportData();
-      if (!reportData) return;
+      if (!reportData) {
+        preview.fail("No records match the selected filters.");
+        return;
+      }
 
       await generateDoctorChamberReport(
         reportData,
         type,
         formatPeriod(startDate, endDate),
+        preview,
       );
       showNotification(
         `${type === "summary" ? "Summary" : "Detailed"} chamber report generated.`,
         "success",
       );
     } catch (reportError) {
+      preview.fail();
       console.error("Doctor chamber report generation failed:", reportError);
       showNotification("Unable to generate chamber report.", "error");
     } finally {

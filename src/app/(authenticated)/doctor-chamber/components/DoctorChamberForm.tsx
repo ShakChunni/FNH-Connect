@@ -51,8 +51,8 @@ import {
   useUpdateDoctorChamberVisit,
 } from "../hooks/useDoctorChamber";
 import {
-  generateDoctorChamberForm,
-  generateDoctorChamberReceipt,
+  downloadDoctorChamberForm,
+  downloadDoctorChamberReceipt,
 } from "../utils/generateReceipt";
 import type {
   DoctorChamberInput,
@@ -421,7 +421,7 @@ export default function DoctorChamberForm({
 
       try {
         savedVisit = await fetchDoctorChamberVisit(mutationResult.id);
-        await generateDoctorChamberForm(savedVisit, printedBy);
+        await downloadDoctorChamberForm(savedVisit, printedBy);
       } catch (printError) {
         console.error("Saved chamber visit form generation failed:", printError);
         formGenerated = false;
@@ -429,7 +429,7 @@ export default function DoctorChamberForm({
 
       if (editingVisit && formGenerated && savedVisit) {
         try {
-          await generateDoctorChamberReceipt(savedVisit, printedBy);
+          await downloadDoctorChamberReceipt(savedVisit, printedBy);
           receiptGenerated = true;
         } catch (receiptError) {
           console.error("Saved chamber visit receipt generation failed:", receiptError);

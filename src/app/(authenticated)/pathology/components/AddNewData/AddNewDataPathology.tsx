@@ -27,6 +27,7 @@ import { usePathologyScrollSpy } from "../../hooks/usePathologyScrollSpy";
 import { useFetchDoctors } from "../../hooks";
 import { transformPathologyDataForApi } from "../../utils/formTransformers";
 import { useNotification } from "@/hooks/useNotification";
+import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { serializeDateOfBirth } from "@/lib/dateOfBirth";
 import type { PathologyPatientData } from "../../types";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
@@ -76,7 +77,9 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
   }, [isOpen]);
 
   // Mutation Hook with auto-print on success
+  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Pathology receipt");
   const { addPatient, isLoading: isSubmitting } = useAddPathologyData({
+    onError: dismissPreview,
     onSuccess: (response) => {
       // Auto-print receipt after successful add
       if (response.data) {
@@ -150,14 +153,12 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
           lastModifiedByName: staffName,
         };
 
-        // Dynamically import and generate receipt
-        import("../../utils/generateReceipt").then(
-          ({ generatePathologyReceipt }) => {
-            setTimeout(() => {
-              generatePathologyReceipt(receiptData, staffName);
-            }, 300);
-          },
-        );
+        printSaved(async (preview) => {
+          const { generatePathologyReceipt } = await import("../../utils/generateReceipt");
+          await generatePathologyReceipt(receiptData, staffName, preview);
+        });
+      } else {
+        dismissPreview();
       }
       onClose();
     },
@@ -236,6 +237,7 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
       pathologyInfo,
     );
 
+    startPreview();
     addPatient(payload);
   }, [
     isFormValid,
@@ -244,6 +246,7 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
     guardianData,
     pathologyInfo,
     addPatient,
+    startPreview,
     validationErrors,
     showNotification,
   ]);

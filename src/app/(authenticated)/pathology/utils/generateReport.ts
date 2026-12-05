@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable, { type Table } from "jspdf-autotable";
 import { PathologyPatientData } from "../types";
@@ -173,11 +174,20 @@ interface ReportFilters {
   testNames?: string[];
 }
 
-export const generatePathologyReport = async (
+export function generatePathologyReport(
   data: PathologyPatientData[],
   type: "summary" | "detailed",
-  filters?: ReportFilters
-) => {
+  filters?: ReportFilters,
+  preview?: PrintPreview,
+) {
+  return printPdf("Pathology report", () => buildPathologyReport(data, type, filters), preview);
+}
+
+async function buildPathologyReport(
+  data: PathologyPatientData[],
+  type: "summary" | "detailed",
+  filters?: ReportFilters,
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const margin = 15;
@@ -685,7 +695,5 @@ export const generatePathologyReport = async (
     );
   }
 
-  const pdfBlob = doc.output("blob");
-  const url = URL.createObjectURL(pdfBlob);
-  window.open(url, "_blank");
-};
+  return doc;
+}

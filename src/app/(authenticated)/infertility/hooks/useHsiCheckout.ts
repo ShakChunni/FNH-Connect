@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { openPrintPreview, type PrintPreview } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { useAuth } from "@/app/AuthContext";
 import { generateInfertilityTestReceipt } from "../utils/generateReceipt";
@@ -25,17 +26,16 @@ export function useHsiCheckout(onDone: () => void, scope = "registration") {
   const receipt = savedReceipt?.scope === scopeKey ? savedReceipt.saved : null;
   const unconfirmed = !isBusy && pending.current.has(scopeKey);
 
-  async function openReceipt(saved: NonNullable<Saved["infertilityTest"]>, popup: Window | null) {
+  async function openReceipt(saved: NonNullable<Saved["infertilityTest"]>, popup: PrintPreview | null) {
     try {
-      if (!popup || popup.closed) throw new Error("Popup unavailable");
+      if (!popup?.isOpen()) throw new Error("Popup unavailable");
       const { data } = await api.get<{ data: InfertilityTestData }>(`/infertility-patients/tests/${saved.id}`);
-      if (popup.closed) throw new Error("Popup closed");
       await generateInfertilityTestReceipt(data.data, user?.fullName || "Staff", popup);
       showNotification("Receipt opened", "success");
       setReceipt(null);
       onDone();
     } catch {
-      popup?.close();
+      popup?.fail("The order is saved. Return to HSI Center and choose Reprint receipt.");
       setReceipt({ scope: scopeKey, saved });
       showNotification("Order and payment details saved. Use Reprint receipt; do not save again.", "error");
     }
@@ -45,10 +45,9 @@ export function useHsiCheckout(onDone: () => void, scope = "registration") {
     if (running.current || intent.scope !== scopeKey) return;
     running.current = true;
     setBusy(true);
-    let popup: Window | null = null;
+    let popup: PrintPreview | null = null;
     try {
-      if (intent.print) popup = window.open("", "_blank");
-      if (popup?.document.body) popup.document.body.textContent = "Preparing HSI receipt…";
+      if (intent.print) popup = openPrintPreview("HSI investigation receipt");
       const result = await intent.request();
       pending.current.delete(scopeKey);
       for (const key of ["infertilityPatients", "infertilityTestPatients", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "cash-handover", "session-cash"]) {
@@ -83,7 +82,7 @@ export function useHsiCheckout(onDone: () => void, scope = "registration") {
       if (!receipt || running.current) return;
       running.current = true;
       setBusy(true);
-      try { await openReceipt(receipt, window.open("", "_blank")); }
+      try { await openReceipt(receipt, openPrintPreview("HSI investigation receipt")); }
       finally { running.current = false; setBusy(false); }
     },
     dismissReceipt() { setReceipt(null); },

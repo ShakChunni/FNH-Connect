@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { InfertilityTestData } from "../types";
@@ -123,12 +124,22 @@ const drawMetricBox = (
   doc.text(value, x + 5, y + 18);
 };
 
-export const generateInfertilityInvestigationReport = async (
+export function generateInfertilityInvestigationReport(
   data: InfertilityTestData[],
   type: "summary" | "detailed",
   filters?: { startDate?: Date | null; endDate?: Date | null; dateRange?: string },
-  printedBy: string = "Staff"
-) => {
+  printedBy: string = "Staff",
+  preview?: PrintPreview,
+) {
+  return printPdf("HSI investigation report", () => buildInfertilityInvestigationReport(data, type, filters, printedBy), preview);
+}
+
+async function buildInfertilityInvestigationReport(
+  data: InfertilityTestData[],
+  type: "summary" | "detailed",
+  filters?: { startDate?: Date | null; endDate?: Date | null; dateRange?: string },
+  printedBy: string = "Staff",
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const margin = 15;
@@ -351,5 +362,5 @@ export const generateInfertilityInvestigationReport = async (
   doc.setTextColor(COLORS.lightText);
   doc.text(`Printed on: ${printTime}`, margin, pageHeight - 10);
 
-  window.open(URL.createObjectURL(doc.output("blob")), "_blank");
-};
+  return doc;
+}

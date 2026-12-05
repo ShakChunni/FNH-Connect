@@ -27,6 +27,7 @@ import { useFetchDoctors } from "../../hooks";
 import { transformPathologyDataForEdit } from "../../utils/formTransformers";
 import { PathologyPatientData } from "../../types";
 import { useNotification } from "@/hooks/useNotification";
+import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { serializeDateOfBirth } from "@/lib/dateOfBirth";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
 
@@ -84,7 +85,9 @@ const EditDataPathology: React.FC<EditDataProps> = ({
   );
 
   // Mutation Hook with auto-print on success
+  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Pathology receipt");
   const { editPatient, isLoading: isSubmitting } = useEditPathologyData({
+    onError: dismissPreview,
     onSuccess: () => {
       // Get doctor name from the doctors list
       const selectedDoctor = doctors.find(
@@ -156,14 +159,10 @@ const EditDataPathology: React.FC<EditDataProps> = ({
         lastModifiedByName: staffName,
       };
 
-      // Dynamically import and generate receipt
-      import("../../utils/generateReceipt").then(
-        ({ generatePathologyReceipt }) => {
-          setTimeout(() => {
-            generatePathologyReceipt(receiptData, staffName);
-          }, 300);
-        },
-      );
+      printSaved(async (preview) => {
+        const { generatePathologyReceipt } = await import("../../utils/generateReceipt");
+        await generatePathologyReceipt(receiptData, staffName, preview);
+      });
 
       onClose();
     },
@@ -235,6 +234,7 @@ const EditDataPathology: React.FC<EditDataProps> = ({
       pathologyInfo,
     );
 
+    startPreview();
     editPatient(payload);
   }, [
     isFormValid,
@@ -244,6 +244,7 @@ const EditDataPathology: React.FC<EditDataProps> = ({
     guardianData,
     pathologyInfo,
     editPatient,
+    startPreview,
     validationErrors,
     showNotification,
   ]);

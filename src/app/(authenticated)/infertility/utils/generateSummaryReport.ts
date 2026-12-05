@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable, { type Table } from "jspdf-autotable";
 import { format } from "date-fns";
@@ -148,12 +149,22 @@ const getPeriodLabel = (period?: InfertilityPatientReportPeriod): string => {
   return "All Time";
 };
 
-export async function generateInfertilitySummaryReport(
+export function generateInfertilitySummaryReport(
   patients: InfertilityPatientData[],
   staffName: string,
   detailed = false,
   period?: InfertilityPatientReportPeriod,
-): Promise<void> {
+  preview?: PrintPreview,
+) {
+  return printPdf("HSI patient report", () => buildInfertilitySummaryReport(patients, staffName, detailed, period), preview);
+}
+
+async function buildInfertilitySummaryReport(
+  patients: InfertilityPatientData[],
+  staffName: string,
+  detailed = false,
+  period?: InfertilityPatientReportPeriod,
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const margin = 15;
@@ -506,7 +517,5 @@ export async function generateInfertilitySummaryReport(
   }
 
   doc.autoPrint();
-  const pdfUrl = URL.createObjectURL(doc.output("blob"));
-  window.open(pdfUrl, "_blank");
-  window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
+  return doc;
 }

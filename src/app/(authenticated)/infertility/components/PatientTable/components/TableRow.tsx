@@ -7,6 +7,8 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useUpdateInfertilityPatientStatus } from "../../../hooks";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
+import { useNotification } from "@/hooks/useNotification";
 import InvestigationPrintDropdown from "./InvestigationPrintDropdown";
 
 interface TableRowProps {
@@ -36,6 +38,7 @@ const TableRow: React.FC<TableRowProps> = ({
   const [showStatusConfirm, setShowStatusConfirm] = useState(false);
   const { updateStatus, isUpdating } = useUpdateInfertilityPatientStatus();
   const { user } = useAuth();
+  const { showNotification } = useNotification();
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
   const SECOND_COL_WIDTH = "w-[120px] min-w-[120px]";
@@ -59,7 +62,9 @@ const TableRow: React.FC<TableRowProps> = ({
 
   const handlePrint = (e: React.MouseEvent) => {
     e.stopPropagation();
-    generateInfertilityReport(row, user?.fullName || "Staff");
+    void generateInfertilityReport(row, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const isCompleted = row.status?.toLowerCase() === "completed";

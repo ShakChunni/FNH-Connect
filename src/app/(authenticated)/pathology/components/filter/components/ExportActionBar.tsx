@@ -13,6 +13,7 @@ import { exportPathologyToCSV, exportPathologyToExcel } from "../../../utils/exp
 import { useFetchPathologyReportData } from "../../../hooks/useFetchPathologyReportData";
 import { transformPathologyPatients } from "../../../utils/dataTransformers";
 import { useNotification } from "@/hooks/useNotification";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
 
 interface ExportActionBarProps {
@@ -56,6 +57,11 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
 
   const handlePdfExport = useCallback(
     async (type: "summary" | "detailed") => {
+      const preview = openPrintPreview("Pathology report");
+      if (!preview) {
+        showNotification(PRINT_POPUP_BLOCKED, "error");
+        return;
+      }
       setIsGenerating(true);
       let loadingId = showNotification(
         "Fetching all data for report",
@@ -65,6 +71,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
         const { allData } = await fetchAllDataForReport();
 
         if (allData.length === 0) {
+          preview.fail("No records match the selected filters.");
           hideNotification(loadingId);
           showNotification("No data found for the current filters", "error");
           return;
@@ -80,7 +87,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
           orderedById: filters.orderedById,
           doneById: filters.doneById,
           testNames: filters.testNames,
-        });
+        }, preview);
         hideNotification(loadingId);
         showNotification(
           `${
@@ -89,6 +96,7 @@ export const ExportActionBar: React.FC<ExportActionBarProps> = ({ data }) => {
           "success",
         );
       } catch (error) {
+        preview.fail();
         hideNotification(loadingId);
         showNotification("Failed to generate report", "error");
         console.error("Report generation failed:", error);

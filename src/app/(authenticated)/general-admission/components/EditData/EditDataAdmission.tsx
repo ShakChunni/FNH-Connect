@@ -29,6 +29,7 @@ import {
 import { useAdmissionScrollSpy } from "../../hooks";
 import { useEditAdmissionData } from "../../hooks/useEditAdmissionData";
 import { useNotification } from "@/hooks/useNotification";
+import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { isAdminRole, isReceptionistRole } from "@/lib/roles";
 import { AdmissionPatientData } from "../../types";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
@@ -111,7 +112,9 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
   }, [isOpen]);
 
   // Mutation with auto-print on success
+  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Admission invoice");
   const { editAdmission, isLoading: isSubmitting } = useEditAdmissionData({
+    onError: dismissPreview,
     onSuccess: (savedAdmission) => {
       // Auto-print invoice after successful update
       const staffName = user?.fullName || "Staff";
@@ -123,14 +126,10 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
         lastModifiedByName: staffName,
       };
 
-      // Dynamically import and generate invoice
-      import("../../utils/generateReceipt").then(
-        ({ generateAdmissionInvoice }) => {
-          setTimeout(() => {
-            generateAdmissionInvoice(invoiceData, staffName);
-          }, 300);
-        }
-      );
+      printSaved(async (preview) => {
+        const { generateAdmissionInvoice } = await import("../../utils/generateReceipt");
+        await generateAdmissionInvoice(invoiceData, staffName, preview);
+      });
 
       onClose();
     },
@@ -220,6 +219,7 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
       return;
     }
 
+    startPreview();
     editAdmission({
       id: initialPatientData.id,
       patient: {
@@ -276,6 +276,7 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
     financialData,
     medicineChargeItems,
     editAdmission,
+    startPreview,
     initialPatientData.id,
     initialPatientData.patientId,
     initialPatientData.medicineBillingEnabled,

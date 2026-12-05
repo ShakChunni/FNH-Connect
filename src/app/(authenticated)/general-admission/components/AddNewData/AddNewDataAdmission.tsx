@@ -37,14 +37,14 @@ import {
 import { useAdmissionScrollSpy } from "../../hooks";
 import { useAddAdmissionData } from "../../hooks/useAddAdmissionData";
 import { useNotification } from "@/hooks/useNotification";
-import { AdmissionPatientData } from "../../types";
+import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
+import { useAuth } from "@/app/AuthContext";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
 import { DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED } from "@/lib/admissionMedicineBilling";
 
 interface AddNewDataProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: (data: AdmissionPatientData) => void;
 }
 
 const SECTION_IDS = [
@@ -84,8 +84,8 @@ const getTabColors = (color: string, isActive: boolean) => {
 const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
   isOpen,
   onClose,
-  onSuccess,
 }) => {
+  const { user } = useAuth();
   const popupRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -115,10 +115,19 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     };
   }, [isOpen]);
 
+  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Admission receipt");
   const { addAdmission, isLoading: isSubmitting } = useAddAdmissionData({
+    onError: dismissPreview,
     onSuccess: (data) => {
+      const staffName = user?.fullName || "Staff";
+      printSaved(async (preview) => {
+        const { generateAdmissionReceipt } = await import("../../utils/generateReceipt");
+        await generateAdmissionReceipt({
+          ...data,
+          createdByName: data.createdByName || staffName,
+        }, staffName, preview);
+      });
       onClose();
-      onSuccess?.(data);
     },
   });
 
@@ -219,6 +228,7 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
       return;
     }
 
+    startPreview();
     addAdmission({
       hospital: {
         id: 1,
@@ -279,6 +289,7 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     departmentData,
     doctorData,
     addAdmission,
+    startPreview,
     admissionInfo,
     financialData,
     medicineChargeItems,

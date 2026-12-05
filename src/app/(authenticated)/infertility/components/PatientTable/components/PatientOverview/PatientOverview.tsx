@@ -22,6 +22,8 @@ import { useInfertilityActions } from "../../../../stores";
 import { generateInfertilityReport } from "../../../../utils/generateReport";
 import { useFetchInfertilityTests } from "../../../../hooks";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
+import { useNotification } from "@/hooks/useNotification";
 import type { InfertilityTestData } from "../../../../types";
 import { formatBDT } from "@/lib/timezone";
 
@@ -46,6 +48,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
 }) => {
   const { openEditModal } = useInfertilityActions();
   const { user } = useAuth();
+  const { showNotification } = useNotification();
 
   // Fetch investigations for this patient
   const { data: testsData } = useFetchInfertilityTests({
@@ -77,7 +80,9 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   };
 
   const handlePrint = () => {
-    generateInfertilityReport(patient, user?.fullName || "Staff");
+    void generateInfertilityReport(patient, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const handleOrderInvestigation = () => {

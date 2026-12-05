@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useCallback, useMemo } from "react";
+import React, { useRef, useState, useMemo } from "react";
 import { FileText, BarChart3, Loader2 } from "lucide-react";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { useNotification } from "@/hooks/useNotification";
@@ -11,6 +11,7 @@ import { normalizePatientData } from "@/components/form-sections/utils/dataUtils
 import { useAuth } from "@/app/AuthContext";
 import { useFilterValues } from "../../stores";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 
 interface ReportTriggerButtonProps {
   disabled?: boolean;
@@ -28,13 +29,8 @@ export const ReportTriggerButton: React.FC<ReportTriggerButtonProps> = ({
   const { user } = useAuth();
   const { showNotification, hideNotification } = useNotification();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const loadingNotificationId = useRef<number | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [shouldFetch, setShouldFetch] = useState(false);
-  const [reportType, setReportType] = useState<"summary" | "detailed" | null>(
-    null
-  );
   const patientFilterValues = useFilterValues();
 
   const patientReportFilters = useMemo(
@@ -55,153 +51,52 @@ export const ReportTriggerButton: React.FC<ReportTriggerButtonProps> = ({
     [patientFilterValues]
   );
 
-  // Fetch all data when needed for report
-  const {
-    data: reportData,
-    isLoading: isLoadingData,
-    isError,
-  } = useFetchInfertilityReportData({
-    filters: patientReportFilters,
-    enabled: shouldFetch,
-  });
+  const { refetch } = useFetchInfertilityReportData({ filters: patientReportFilters });
 
-  // Generate report when data is loaded
-  React.useEffect(() => {
-    if (!shouldFetch) return;
-
-    if (isError) {
-      if (loadingNotificationId.current !== null) {
-        hideNotification(loadingNotificationId.current);
-        loadingNotificationId.current = null;
-      }
-      showNotification("Failed to fetch patient data for report", "error");
-      setIsGenerating(false);
-      setShouldFetch(false);
-      setReportType(null);
-      return;
-    }
-
-    if (!reportData || isLoadingData) return;
-
-    const normalizedData = normalizePatientData(reportData);
-
-    if (normalizedData.length === 0) {
-      if (loadingNotificationId.current !== null) {
-        hideNotification(loadingNotificationId.current);
-        loadingNotificationId.current = null;
-      }
-      showNotification("No data found for the selected filters", "error");
-      setIsGenerating(false);
-      setShouldFetch(false);
-      setReportType(null);
-      return;
-    }
-
-    const generateReport = async () => {
-      try {
-        if (reportType === "summary") {
-          await generateInfertilitySummaryReport(
-            normalizedData,
-            user?.fullName || "Staff",
-            false,
-            {
-              dateRange: patientFilterValues.dateRange,
-              startDate: patientFilterValues.startDate,
-              endDate: patientFilterValues.endDate,
-            },
-          );
-          if (loadingNotificationId.current !== null) {
-            hideNotification(loadingNotificationId.current);
-            loadingNotificationId.current = null;
-          }
-          showNotification("Summary report generated successfully", "success");
-        } else if (reportType === "detailed") {
-          if (normalizedData.length === 1) {
-            await generateInfertilityReport(
-              normalizedData[0],
-              user?.fullName || "Staff",
-            );
-          } else {
-            await generateInfertilitySummaryReport(
-              normalizedData,
-              user?.fullName || "Staff",
-              true,
-              {
-                dateRange: patientFilterValues.dateRange,
-                startDate: patientFilterValues.startDate,
-                endDate: patientFilterValues.endDate,
-              },
-            );
-          }
-          if (loadingNotificationId.current !== null) {
-            hideNotification(loadingNotificationId.current);
-            loadingNotificationId.current = null;
-          }
-          showNotification("Detailed report generated successfully", "success");
-        }
-      } catch (error) {
-        if (loadingNotificationId.current !== null) {
-          hideNotification(loadingNotificationId.current);
-          loadingNotificationId.current = null;
-        }
-        showNotification(
-          reportType === "summary"
-            ? "Failed to generate summary report"
-            : "Failed to generate detailed report",
-          "error",
-        );
-        console.error(error);
-      } finally {
-        setIsGenerating(false);
-        setShouldFetch(false);
-        setReportType(null);
-      }
-    };
-
-    void generateReport();
-  }, [
-    shouldFetch,
-    reportData,
-    isLoadingData,
-    isError,
-    reportType,
-    user?.fullName,
-    patientFilterValues,
-    hideNotification,
-    showNotification,
-  ]);
-
-  const handleSummaryReport = useCallback(() => {
+  const generateReport = async (type: "summary" | "detailed") => {
     if (recordCount === 0) {
       showNotification("No records to export", "error");
       return;
     }
-    setIsGenerating(true);
-    loadingNotificationId.current = showNotification(
-      "Fetching filtered patient data for report",
-      "loading",
-    );
-    setReportType("summary");
-    setShouldFetch(true);
-    setIsOpen(false);
-  }, [recordCount, showNotification]);
-
-  const handleDetailedReport = useCallback(() => {
-    if (recordCount === 0) {
-      showNotification("No records to export", "error");
+    const preview = openPrintPreview(type === "summary" ? "HSI patient summary" : "Detailed HSI patient report");
+    if (!preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
       return;
     }
-    setIsGenerating(true);
-    loadingNotificationId.current = showNotification(
-      "Fetching filtered patient data for report",
-      "loading",
-    );
-    setReportType("detailed");
-    setShouldFetch(true);
     setIsOpen(false);
-  }, [recordCount, showNotification]);
+    setIsGenerating(true);
+    const loadingId = showNotification("Fetching filtered patient data for report", "loading");
+    try {
+      const result = await refetch({ throwOnError: true });
+      const records = normalizePatientData(result.data ?? []);
+      if (records.length === 0) {
+        preview.fail("No records match the selected filters.");
+        showNotification("No data found for the selected filters", "error");
+        return;
+      }
 
-  const isLoading = isGenerating || isLoadingData;
+      const staffName = user?.fullName || "Staff";
+      if (type === "detailed" && records.length === 1) {
+        await generateInfertilityReport(records[0], staffName, preview);
+      } else {
+        await generateInfertilitySummaryReport(records, staffName, type === "detailed", {
+          dateRange: patientFilterValues.dateRange,
+          startDate: patientFilterValues.startDate,
+          endDate: patientFilterValues.endDate,
+        }, preview);
+      }
+      showNotification("Report generated successfully", "success");
+    } catch (error) {
+      preview.fail();
+      console.error("HSI patient report failed:", error);
+      showNotification("Failed to generate patient report", "error");
+    } finally {
+      hideNotification(loadingId);
+      setIsGenerating(false);
+    }
+  };
+
+  const isLoading = isGenerating;
 
   return (
     <>
@@ -238,7 +133,7 @@ export const ReportTriggerButton: React.FC<ReportTriggerButtonProps> = ({
           </div>
 
           <button
-            onClick={handleSummaryReport}
+            onClick={() => void generateReport("summary")}
             disabled={recordCount === 0}
             className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 
               hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -253,7 +148,7 @@ export const ReportTriggerButton: React.FC<ReportTriggerButtonProps> = ({
           </button>
 
           <button
-            onClick={handleDetailedReport}
+            onClick={() => void generateReport("detailed")}
             disabled={recordCount === 0}
             className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 
               hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"

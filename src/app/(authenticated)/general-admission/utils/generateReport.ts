@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable, { type Table } from "jspdf-autotable";
 import { AdmissionPatientData } from "../types";
@@ -137,7 +138,7 @@ const drawMetricBox = (
   doc.text(value, x + 5, y + 18);
 };
 
-export const generateAdmissionsReport = async (
+export function generateAdmissionsReport(
   data: AdmissionPatientData[],
   type: "summary" | "detailed",
   filters?: {
@@ -147,8 +148,24 @@ export const generateAdmissionsReport = async (
     department?: string;
     doctor?: string;
     status?: string;
-  }
-) => {
+  },
+  preview?: PrintPreview,
+) {
+  return printPdf("Admissions report", () => buildAdmissionsReport(data, type, filters), preview);
+}
+
+async function buildAdmissionsReport(
+  data: AdmissionPatientData[],
+  type: "summary" | "detailed",
+  filters?: {
+    dateRange?: string;
+    startDate?: Date | null;
+    endDate?: Date | null;
+    department?: string;
+    doctor?: string;
+    status?: string;
+  },
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const margin = 15;
@@ -624,7 +641,5 @@ export const generateAdmissionsReport = async (
     );
   }
 
-  const pdfBlob = doc.output("blob");
-  const url = URL.createObjectURL(pdfBlob);
-  window.open(url, "_blank");
-};
+  return doc;
+}

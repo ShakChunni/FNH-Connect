@@ -4,6 +4,7 @@ import { Printer, ChevronDown, Loader2, FileText, Users, UserRound } from "lucid
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { api } from "@/lib/axios";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -73,8 +74,9 @@ const InvestigationPrintDropdown: React.FC<InvestigationPrintDropdownProps> = ({
   ) => {
     e.stopPropagation();
     setIsOpen(false);
-    generateInfertilityTestReceipt(investigation, user?.fullName || "Staff");
-    showNotification("Generating investigation receipt...", "success");
+    void generateInfertilityTestReceipt(investigation, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const handlePrintAll = async (event: React.MouseEvent<HTMLButtonElement>) => {

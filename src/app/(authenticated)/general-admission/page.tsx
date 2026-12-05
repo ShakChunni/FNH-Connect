@@ -11,8 +11,6 @@ import EditDataAdmission from "./components/EditData/EditDataAdmission";
 import { AdmissionTable } from "./components/PatientTable";
 import AdmissionSearch from "./components/AdmissionSearch";
 import { Filters, ExportActionBar } from "./components/filter";
-import { generateAdmissionReceipt } from "./utils/generateReceipt";
-import { useAuth } from "@/app/AuthContext";
 
 // Types and Hooks
 import {
@@ -61,7 +59,6 @@ const GeneralAdmissionPage = React.memo(() => {
   // Ref for scrolling table container on pagination
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
-  const { user } = useAuth();
 
   // Zustand store selectors
   const modals = useModalState();
@@ -124,24 +121,6 @@ const GeneralAdmissionPage = React.memo(() => {
     },
     [initializeFormForEdit, openEditModal]
   );
-
-  const handleAddSuccess = useCallback((data: AdmissionPatientData) => {
-    // Generate admission receipt after successful add
-    setTimeout(async () => {
-      try {
-        const staffName = user?.fullName || "Staff";
-        await generateAdmissionReceipt(
-          {
-            ...data,
-            createdByName: data.createdByName || staffName,
-          },
-          staffName,
-        );
-      } catch (error) {
-        console.error("Failed to generate admission receipt:", error);
-      }
-    }, 500);
-  }, [user]);
 
   const handleCloseEdit = useCallback(() => {
     closeEditModal();
@@ -252,7 +231,6 @@ const GeneralAdmissionPage = React.memo(() => {
         <AddNewDataAdmission
           isOpen={modals.isAddModalOpen}
           onClose={handleCloseAdd}
-          onSuccess={handleAddSuccess}
         />
       </ClientPortal>
 

@@ -3,6 +3,7 @@
  * Uses jsPDF for consistent receipt generation with PAID/DUE watermark
  */
 
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF, { GState } from "jspdf";
 import autoTable, { type Table } from "jspdf-autotable";
 import { AdmissionPatientData } from "../types";
@@ -147,10 +148,18 @@ const drawStatusStamp = (doc: jsPDF, isPaid: boolean) => {
  * Generate Admission Receipt (Simple - just admission fee)
  * This is a single-page form with prescription area
  */
-export const generateAdmissionReceipt = async (
+export function generateAdmissionReceipt(
   data: AdmissionPatientData,
   printedBy: string = "Staff",
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf("Admission receipt", () => buildAdmissionReceipt(data, printedBy), preview);
+}
+
+async function buildAdmissionReceipt(
+  data: AdmissionPatientData,
+  printedBy: string = "Staff",
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -448,21 +457,26 @@ export const generateAdmissionReceipt = async (
     { align: "center" },
   );
 
-  // Auto Print & Preview
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
-};
+  return doc;
+}
 
 /**
  * Generate Full Invoice (all charges) with PAID/DUE watermark
  * Supports multi-page with continuation
  */
-export const generateAdmissionInvoice = async (
+export function generateAdmissionInvoice(
   data: AdmissionPatientData,
   printedBy: string = "Staff",
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf("Admission invoice", () => buildAdmissionInvoice(data, printedBy), preview);
+}
+
+async function buildAdmissionInvoice(
+  data: AdmissionPatientData,
+  printedBy: string = "Staff",
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -1096,7 +1110,5 @@ export const generateAdmissionInvoice = async (
   }
 
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
-};
+  return doc;
+}

@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF, { GState } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { InfertilityTestData } from "../types";
@@ -126,11 +127,18 @@ const drawAuditFooter = (
   );
 };
 
-export const generateInfertilityTestReceipt = async (
+export function generateInfertilityTestReceipt(
   data: InfertilityTestData,
   printedBy: string = "Staff",
-  targetWindow?: Window | null,
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf("HSI investigation receipt", () => buildInfertilityTestReceipt(data, printedBy), preview);
+}
+
+async function buildInfertilityTestReceipt(
+  data: InfertilityTestData,
+  printedBy: string = "Staff",
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -507,11 +515,5 @@ export const generateInfertilityTestReceipt = async (
   }
 
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  if (targetWindow && !targetWindow.closed) {
-    targetWindow.location.href = pdfUrl;
-  } else {
-    window.open(pdfUrl, "_blank");
-  }
-};
+  return doc;
+}

@@ -9,6 +9,7 @@ import { useAuth } from "@/app/AuthContext";
 import { useNotification } from "@/hooks/useNotification";
 import { canAccessApplicationPath, canAccessPortal, isAdminRole } from "@/lib/roles";
 import { api } from "@/lib/axios";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { formatBDT, getInclusiveEndDateFromExclusiveUTC } from "@/lib/timezone";
 import { createSessionCashStore } from "../../store/useSessionCashStore";
 import { sessionCashParams, useSessionCashData } from "../../hooks/useSessionCashData";
@@ -56,12 +57,11 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
   async function printReport(detailed: boolean) {
     if (!data || printing || isFetching) return;
     // Reserve a print window during the click, before the detailed request or logo fetch.
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      showNotification("Allow pop-ups for this site, then print the report again.", "error");
+    const preview = openPrintPreview(`${ledgerLabel} cash report`);
+    if (!preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
       return;
     }
-    if (printWindow.document.body) printWindow.document.body.textContent = `Preparing ${ledgerLabel} cash report…`;
     setPrinting(true);
     const loadingId = showNotification("Preparing cash report…", "loading");
     try {
@@ -95,11 +95,11 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         departmentBreakdown: snapshot.departmentBreakdown,
         shifts: snapshot.shifts,
       };
-      if (detailedData) await generateDetailedCashReport({ ...report, shifts: detailedData.shifts }, printWindow);
-      else await generateSessionCashReport(report, printWindow);
+      if (detailedData) await generateDetailedCashReport({ ...report, shifts: detailedData.shifts }, preview);
+      else await generateSessionCashReport(report, preview);
       showNotification(`${ledgerLabel} cash report generated`, "success");
     } catch (error) {
-      printWindow.close();
+      preview.fail();
       showNotification(error instanceof Error ? error.message : "Could not generate the cash report.", "error");
     } finally {
       hideNotification(loadingId);

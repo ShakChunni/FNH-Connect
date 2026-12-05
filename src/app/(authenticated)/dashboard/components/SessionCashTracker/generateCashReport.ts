@@ -3,6 +3,7 @@
  * Professional PDF report matching FNH brand standards
  */
 
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF, { GState } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { CashReportBranding, SessionCashReportData } from "./types";
@@ -84,10 +85,16 @@ const drawLogoWatermark = async (doc: jsPDF, logoPath: string) => {
 /**
  * Generate Cash Collection Report PDF
  */
-export const generateSessionCashReport = async (
+export function generateSessionCashReport(
   data: SessionCashReportData,
-  targetWindow?: Window,
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf(data.branding?.name === "HSI Center" ? "HSI cash report" : "Cash report", () => buildSessionCashReport(data), preview);
+}
+
+async function buildSessionCashReport(
+  data: SessionCashReportData,
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -470,11 +477,6 @@ export const generateSessionCashReport = async (
     { align: "center" },
   );
 
-  // Output
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  if (targetWindow?.closed) throw new Error("The print window was closed. Open the report again to print.");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  if (targetWindow) targetWindow.location.href = pdfUrl;
-  else window.open(pdfUrl, "_blank");
-};
+  return doc;
+}

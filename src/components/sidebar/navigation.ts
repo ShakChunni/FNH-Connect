@@ -19,7 +19,6 @@ import {
   isReceptionistInfertilityRole,
 } from "@/lib/roles";
 import type { PortalType } from "@/types/auth";
-import { canAccessApplicationPath } from "@/lib/roles";
 
 // Receptionist allowed routes for sidebar filtering
 const RECEPTIONIST_SIDEBAR_ROUTES = [
@@ -114,16 +113,7 @@ export const infertilityNavigationItems: NavigationItem[] = [
  * Get navigation items filtered by user role and portal
  * Uses the existing roles.ts utility functions
  */
-export function getNavigationItems(userRole?: string, portal?: PortalType | null): NavigationItem[] {
-  const scope = portal ?? "general";
-  const items = getPortalNavigation(userRole, portal);
-  if (userRole && canAccessApplicationPath(userRole, scope, "/cash-handover")) {
-    return [...items, { label: "Cash Handover", href: `/cash-handover?portal=${scope}`, icon: Wallet }];
-  }
-  return items;
-}
-
-function getPortalNavigation(
+export function getNavigationItems(
   userRole?: string,
   portal?: PortalType | null
 ): NavigationItem[] {

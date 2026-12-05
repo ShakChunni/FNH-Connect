@@ -6,6 +6,7 @@ import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { useNotification } from "@/hooks/useNotification";
 import { useFetchInfertilityTestReport } from "../../../hooks/useFetchInfertilityTestReport";
 import { generateInfertilityInvestigationReport } from "../../../utils/generateInvestigationReport";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { exportInvestigationsToCSV, exportInvestigationsToExcel } from "../../../utils/exportToCSV";
 import { useAuth } from "@/app/AuthContext";
 import { useInfertilityTestFilterStore } from "../../../stores/testFilterStore";
@@ -41,6 +42,12 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
       return;
     }
 
+    const isPdf = type !== "csv" && type !== "excel";
+    const preview = isPdf ? openPrintPreview("HSI investigation report") : null;
+    if (isPdf && !preview) {
+      showNotification(PRINT_POPUP_BLOCKED, "error");
+      return;
+    }
     setIsOpen(false);
     setIsGenerating(true);
     const loadingId = showNotification(`Preparing ${type} report`, "loading");
@@ -57,6 +64,7 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
       const data = await fetchReportData(scope);
 
       if (!data || data.length === 0) {
+        preview?.fail("No records match the selected filters.");
         hideNotification(loadingId);
         showNotification("No data found for the selected filters", "error");
         return;
@@ -75,7 +83,8 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
             endDate: filters.endDate,
             dateRange: filters.dateRange,
           },
-          user?.fullName || "Staff"
+          user?.fullName || "Staff",
+          preview ?? undefined,
         );
       }
 
@@ -87,6 +96,7 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
         "success",
       );
     } catch (error) {
+      preview?.fail();
       console.error("Report generation failed:", error);
       hideNotification(loadingId);
       showNotification("Failed to generate report. Please try again.", "error");

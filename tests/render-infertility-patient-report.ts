@@ -1,8 +1,15 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import type { InfertilityPatientData } from "../src/app/(authenticated)/infertility/types";
 import type { PathologyPatientData } from "../src/app/(authenticated)/pathology/types";
+import type { PrintPreview } from "../src/lib/printPreview";
 
 const generatedBlobs: Blob[] = [];
+const preview: PrintPreview = {
+  isOpen: () => true,
+  show: (blob) => { generatedBlobs.push(blob); },
+  fail: () => undefined,
+  close: () => undefined,
+};
 
 class MissingImage {
   onload: (() => void) | null = null;
@@ -21,17 +28,6 @@ Object.assign(globalThis, {
     open: () => null,
     setTimeout: () => 0,
   },
-});
-Object.defineProperty(URL, "createObjectURL", {
-  configurable: true,
-  value: (blob: Blob) => {
-    generatedBlobs.push(blob);
-    return `blob:qa-${generatedBlobs.length}`;
-  },
-});
-Object.defineProperty(URL, "revokeObjectURL", {
-  configurable: true,
-  value: () => undefined,
 });
 
 async function main(): Promise<void> {
@@ -123,12 +119,12 @@ async function main(): Promise<void> {
   await generateInfertilitySummaryReport(patients, "PDF QA", false, {
     startDate: new Date(2026, 6, 1),
     endDate: new Date(2026, 6, 20),
-  });
+  }, preview);
   await generateInfertilitySummaryReport(patients, "PDF QA", true, {
     startDate: new Date(2026, 6, 1),
     endDate: new Date(2026, 6, 20),
-  });
-  await generateInfertilityReport(patients[0], "PDF QA");
+  }, preview);
+  await generateInfertilityReport(patients[0], "PDF QA", preview);
 
   const pathologyRows = Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
@@ -150,7 +146,7 @@ async function main(): Promise<void> {
   await generatePathologyReport(pathologyRows, "summary", {
     startDate: new Date(2026, 6, 1),
     endDate: new Date(2026, 6, 12),
-  });
+  }, preview);
 
   await mkdir("tmp/pdfs", { recursive: true });
   const outputNames = [

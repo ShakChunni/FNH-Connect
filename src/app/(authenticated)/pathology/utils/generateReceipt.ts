@@ -1,3 +1,4 @@
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF, { GState } from "jspdf";
 import autoTable, { type Table } from "jspdf-autotable";
 import { PathologyPatientData } from "../types";
@@ -143,10 +144,18 @@ const drawStatusStamp = (doc: jsPDF, isPaid: boolean) => {
   doc.restoreGraphicsState();
 };
 
-export const generatePathologyReceipt = async (
+export function generatePathologyReceipt(
   data: PathologyPatientData,
   printedBy: string = "Staff",
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf("Pathology receipt", () => buildPathologyReceipt(data, printedBy), preview);
+}
+
+async function buildPathologyReceipt(
+  data: PathologyPatientData,
+  printedBy: string = "Staff",
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -619,7 +628,5 @@ export const generatePathologyReceipt = async (
   }
 
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
-};
+  return doc;
+}

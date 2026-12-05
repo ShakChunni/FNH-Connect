@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
 import { useNotification } from "@/hooks/useNotification";
+import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
 import { isAdminRole } from "@/lib/roles";
 import { useFetchMedicineStats, useFetchMedicineGroups, useFetchMedicineReport } from "./hooks";
 import {
@@ -405,6 +406,11 @@ const MedicineInventoryPage = () => {
 
   const handleGenerateReport = useCallback(
     async (mode: MedicineReportMode, target: MedicineReportTarget) => {
+      const preview = openPrintPreview("Medicine inventory report");
+      if (!preview) {
+        showNotification(PRINT_POPUP_BLOCKED, "error");
+        return;
+      }
       setIsGeneratingReport(true);
       const targetLabel = MEDICINE_REPORT_TARGET_LABELS[target];
       const loadingId = showNotification(
@@ -424,9 +430,9 @@ const MedicineInventoryPage = () => {
         const reportInput = buildReportInput(result.data, target);
 
         if (mode === "summary") {
-          await generateMedicineInventoryReport(reportInput);
+          await generateMedicineInventoryReport(reportInput, preview);
         } else {
-          await generateDetailedMedicineInventoryReport(reportInput);
+          await generateDetailedMedicineInventoryReport(reportInput, preview);
         }
 
         hideNotification(loadingId);
@@ -435,6 +441,7 @@ const MedicineInventoryPage = () => {
           "success",
         );
       } catch (error) {
+        preview.fail();
         console.error("Error generating medicine inventory report:", error);
         hideNotification(loadingId);
         showNotification("Failed to generate report", "error");

@@ -17,6 +17,7 @@ import { InfertilityTestData } from "../../../../../types";
 import { INFERTILITY_TESTS } from "../../../../../constants/infertilityTests";
 import { generateInfertilityTestReceipt } from "../../../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 
 interface InvestigationDetailsProps {
@@ -109,8 +110,9 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
     event: React.MouseEvent<HTMLButtonElement>,
   ) => {
     event.stopPropagation();
-    generateInfertilityTestReceipt(test, user?.fullName || "Staff");
-    showNotification("Generating receipt document...", "success");
+    void generateInfertilityTestReceipt(test, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const toggleGroup = (groupKey: string) => {

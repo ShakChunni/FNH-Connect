@@ -2,6 +2,8 @@
 
 import { FileText, Printer, Stethoscope, X } from "lucide-react";
 import { ModalShell } from "@/components/ui";
+import { useNotification } from "@/hooks/useNotification";
+import { printErrorMessage } from "@/lib/printPreview";
 import type { DoctorChamberVisitRecord } from "../types";
 import {
   generateDoctorChamberForm,
@@ -27,7 +29,9 @@ export default function DoctorChamberOverview({
   onClose,
   printedBy,
 }: DoctorChamberOverviewProps) {
+  const { showNotification } = useNotification();
   if (!visit) return null;
+  const onPrintError = (error: unknown) => showNotification(printErrorMessage(error), "error");
 
   const charges = [
     ...visit.tests.map((test) => ({
@@ -70,8 +74,8 @@ export default function DoctorChamberOverview({
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
-        <button type="button" onClick={() => void generateDoctorChamberForm(visit, printedBy)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"><FileText className="h-4 w-4" /> Print form</button>
-        <button type="button" onClick={() => void generateDoctorChamberReceipt(visit, printedBy)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"><Printer className="h-4 w-4" /> Print receipt</button>
+        <button type="button" onClick={() => void generateDoctorChamberForm(visit, printedBy).catch(onPrintError)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"><FileText className="h-4 w-4" /> Print form</button>
+        <button type="button" onClick={() => void generateDoctorChamberReceipt(visit, printedBy).catch(onPrintError)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"><Printer className="h-4 w-4" /> Print receipt</button>
       </div>
     </ModalShell>
   );

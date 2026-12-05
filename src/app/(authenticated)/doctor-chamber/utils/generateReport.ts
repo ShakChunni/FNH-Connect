@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import type { DoctorChamberVisitRecord } from "../types";
 
 const money = (value: number) =>
@@ -36,7 +37,16 @@ async function drawReportHeader(doc: jsPDF, title: string, period: string) {
   return 65;
 }
 
-export async function generateDoctorChamberReport(
+export function generateDoctorChamberReport(
+  data: DoctorChamberVisitRecord[],
+  type: "summary" | "detailed",
+  period: string,
+  preview?: PrintPreview,
+) {
+  return printPdf("Doctor chamber report", () => buildDoctorChamberReport(data, type, period), preview);
+}
+
+async function buildDoctorChamberReport(
   data: DoctorChamberVisitRecord[],
   type: "summary" | "detailed",
   period: string,
@@ -129,5 +139,6 @@ export async function generateDoctorChamberReport(
     });
   }
 
-  doc.save(`dr-sufia-khatun-chamber-${type}-report.pdf`);
+  doc.setProperties({ title: `Dr Sufia Khatun — ${type} report` });
+  return doc;
 }

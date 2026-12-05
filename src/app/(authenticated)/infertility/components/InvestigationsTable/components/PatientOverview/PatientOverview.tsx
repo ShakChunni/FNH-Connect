@@ -10,6 +10,7 @@ import { TestDetails } from "./components/TestDetails";
 import { ClinicalRemarks } from "./components/ClinicalRemarks";
 import { generateInfertilityTestReceipt } from "../../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 
@@ -49,8 +50,9 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   };
 
   const handlePrint = () => {
-    generateInfertilityTestReceipt(patient, user?.fullName || "Staff");
-    showNotification("Generating receipt document...", "success");
+    void generateInfertilityTestReceipt(patient, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   return (

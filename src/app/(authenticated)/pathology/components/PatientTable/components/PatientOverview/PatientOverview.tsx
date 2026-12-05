@@ -11,6 +11,7 @@ import { ClinicalRemarks } from "./components/ClinicalRemarks";
 import { usePathologyActions } from "../../../../stores";
 import { generatePathologyReceipt } from "../../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 import { TONE_BADGE } from "@/lib/statusStyles";
@@ -52,8 +53,9 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   };
 
   const handlePrint = () => {
-    generatePathologyReceipt(patient, user?.fullName || "Staff");
-    showNotification("Generating receipt document...", "success");
+    void generatePathologyReceipt(patient, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   return (

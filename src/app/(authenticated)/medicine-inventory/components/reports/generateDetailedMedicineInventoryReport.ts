@@ -3,6 +3,7 @@
  * Professional PDF report with full medicine, purchase, and patient details
  */
 
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { MedicineReportInput, MedicineReportTarget } from "./types";
@@ -467,15 +468,16 @@ export const buildDetailedMedicineInventoryReportDocument = async (
   return doc;
 };
 
-export const generateDetailedMedicineInventoryReport = async (
+export function generateDetailedMedicineInventoryReport(
   input: MedicineReportInput,
-) => {
-  const doc = await buildDetailedMedicineInventoryReportDocument(input);
-  doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  window.open(pdfUrl, "_blank");
-};
+  preview?: PrintPreview,
+) {
+  return printPdf("Detailed medicine inventory report", async () => {
+    const doc = await buildDetailedMedicineInventoryReportDocument(input);
+    doc.autoPrint();
+    return doc;
+  }, preview);
+}
 
 // === Helpers ===
 

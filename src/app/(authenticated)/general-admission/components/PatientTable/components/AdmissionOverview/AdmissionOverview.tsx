@@ -17,6 +17,7 @@ import {
   generateAdmissionInvoice,
 } from "../../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 
@@ -58,13 +59,15 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
   };
 
   const handlePrintReceipt = () => {
-    generateAdmissionReceipt(patient, user?.fullName || "Staff");
-    showNotification("Generating Admission Form...", "success");
+    void generateAdmissionReceipt(patient, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const handlePrintInvoice = () => {
-    generateAdmissionInvoice(patient, user?.fullName || "Staff");
-    showNotification("Generating Patient Invoice...", "success");
+    void generateAdmissionInvoice(patient, user?.fullName || "Staff").catch((error) => {
+      showNotification(printErrorMessage(error), "error");
+    });
   };
 
   const statusOption = ADMISSION_STATUS_OPTIONS.find(

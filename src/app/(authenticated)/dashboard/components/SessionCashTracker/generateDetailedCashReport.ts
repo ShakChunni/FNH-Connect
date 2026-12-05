@@ -3,6 +3,7 @@
  * Professional PDF report with full payment breakdown including patient names
  */
 
+import { printPdf, type PrintPreview } from "@/lib/printPreview";
 import jsPDF, { GState } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { CashReportBranding, DetailedCashReportData } from "./types";
@@ -97,10 +98,16 @@ const drawLogoWatermark = async (doc: jsPDF, logoPath: string) => {
 /**
  * Generate Detailed Cash Collection Report PDF
  */
-export const generateDetailedCashReport = async (
+export function generateDetailedCashReport(
   data: DetailedCashReportData,
-  targetWindow?: Window,
-) => {
+  preview?: PrintPreview,
+) {
+  return printPdf(data.branding?.name === "HSI Center" ? "Detailed HSI cash report" : "Detailed cash report", () => buildDetailedCashReport(data), preview);
+}
+
+async function buildDetailedCashReport(
+  data: DetailedCashReportData,
+) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -540,11 +547,6 @@ export const generateDetailedCashReport = async (
     );
   }
 
-  // Output
   doc.autoPrint();
-  const pdfBlob = doc.output("blob");
-  if (targetWindow?.closed) throw new Error("The print window was closed. Open the report again to print.");
-  const pdfUrl = URL.createObjectURL(pdfBlob);
-  if (targetWindow) targetWindow.location.href = pdfUrl;
-  else window.open(pdfUrl, "_blank");
-};
+  return doc;
+}

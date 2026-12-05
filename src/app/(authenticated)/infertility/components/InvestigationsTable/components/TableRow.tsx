@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useEditInfertilityTest } from "../../../hooks";
 import { generateInfertilityTestReceipt } from "../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
+import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 
@@ -127,8 +128,9 @@ const TableRow: React.FC<TableRowProps> = ({
       <button
         type="button"
         onClick={() => {
-          generateInfertilityTestReceipt(row, user?.fullName || "Staff");
-          showNotification("Generating receipt document...", "success");
+          void generateInfertilityTestReceipt(row, user?.fullName || "Staff").catch((error) => {
+            showNotification(printErrorMessage(error), "error");
+          });
         }}
         aria-label="Download receipt"
         title="Download Receipt"
