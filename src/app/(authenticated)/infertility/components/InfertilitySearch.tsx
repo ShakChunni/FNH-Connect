@@ -84,21 +84,22 @@ export const InfertilitySearch: React.FC<InfertilitySearchProps> = ({
 
   const searchInput = (mobile: boolean) => (
     <div
-      className={`relative flex w-full flex-1 items-center rounded-full border bg-white shadow-sm transition duration-200 ${
-        mobile ? "h-11" : "h-14"
+      className={`relative flex w-full min-w-0 items-center rounded-full border bg-white shadow-sm transition duration-200 ${
+        mobile ? "h-11 min-h-11 flex-none" : "h-14 flex-1"
       } ${
         isFocused
-          ? "border-emerald-600"
+          ? "border-clinic"
           : "border-slate-200 hover:border-slate-300 "
       } ${disabled ? "pointer-events-none opacity-60" : ""}`}
     >
       <Search
         className={`pointer-events-none absolute ${
           mobile ? "left-3 h-4 w-4" : "left-4 h-5 w-5"
-        } ${isFocused ? "text-emerald-700" : "text-slate-500"}`}
+        } ${isFocused ? "text-clinic-ink" : "text-slate-500"}`}
       />
       <input
         type="text"
+        aria-label={activeTab === "patients" ? "Search HSI patients" : "Search HSI investigations"}
         value={searchValue}
         onChange={(event) => setSearchValue(event.target.value)}
         onFocus={() => setIsFocused(true)}
@@ -129,7 +130,7 @@ export const InfertilitySearch: React.FC<InfertilitySearchProps> = ({
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="w-full min-w-0">
       <div className="flex flex-col gap-3 sm:hidden">
         {searchInput(true)}
         <div className="flex w-full gap-2">

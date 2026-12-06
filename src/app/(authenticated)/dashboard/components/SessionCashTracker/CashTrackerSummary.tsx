@@ -35,7 +35,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
   return (
     <>
       {/* Net Cash Display */}
-      <div className={`p-3.5 sm:p-4 rounded-2xl mb-2.5 shrink-0 ${ledger === "hsi" ? "bg-emerald-950" : "bg-fnh-navy"}`}>
+      <div className={`p-3.5 sm:p-4 rounded-2xl mb-2.5 shrink-0 ${ledger === "hsi" ? "bg-[var(--clinic-hsi-deep)]" : "bg-fnh-navy"}`}>
         <p className="text-2xs sm:text-xs text-white/70 font-medium mb-0.5">
           {ledger === "hsi" ? "HSI net collection" : "General net collection"}
         </p>

@@ -150,7 +150,10 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[80%] md:max-w-[70%] lg:max-w-[60%] h-[90%] flex flex-col overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit Investigation"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-4xl"
             onClick={(e) => e.stopPropagation()}
             variants={modalVariants}
             initial="hidden"
@@ -159,14 +162,14 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
           >
             <ModalHeader
               icon={Beaker}
-              iconColor="green"
+              iconColor="portal"
               title="Edit Investigation"
               subtitle={`Update details for investigation #${investigationData.testNumber}`}
               onClose={handleClose}
               isDisabled={isSubmitting}
             />
 
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
+            <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6">
               <div className="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-100">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div>
@@ -199,7 +202,7 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
               submitText="Save Changes"
               loadingText="Saving..."
               submitIcon={Save}
-              theme="green"
+              theme="portal"
             />
           </motion.div>
         </motion.div>

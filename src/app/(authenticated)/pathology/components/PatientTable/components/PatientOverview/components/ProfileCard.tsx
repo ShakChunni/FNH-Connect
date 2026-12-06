@@ -71,7 +71,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ patient }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div className="clinic-profile-card">
       <div className="flex flex-col lg:flex-row">
         {/* === PATIENT SECTION === */}
         <div className="flex-1 p-4 sm:p-6 flex flex-col">

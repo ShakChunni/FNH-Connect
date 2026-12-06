@@ -3,7 +3,7 @@ import React from "react";
 import { Edit, Activity, Clock, Printer, X } from "lucide-react";
 import { PathologyPatientData } from "../../../../types";
 import { ModalHeader } from "@/components/ui/ModalHeader";
-import { ModalShell } from "@/components/ui/ModalShell";
+import { ClinicalOverviewShell } from "@/components/ui/ClinicalOverviewShell";
 import { ProfileCard } from "./components/ProfileCard";
 import { FinancialOverview } from "./components/FinancialOverview";
 import { TestDetails } from "./components/TestDetails";
@@ -15,6 +15,7 @@ import { printErrorMessage } from "@/lib/printPreview";
 import { useNotification } from "@/hooks/useNotification";
 import { formatBDT } from "@/lib/timezone";
 import { TONE_BADGE } from "@/lib/statusStyles";
+import MoveToHsi from "../../MoveToHsi";
 
 interface PatientOverviewProps {
   isOpen: boolean;
@@ -30,9 +31,13 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   const { openEditModal } = usePathologyActions();
   const { user } = useAuth();
   const { showNotification } = useNotification();
+  const [transferBusy, setTransferBusy] = React.useState(false);
+  const [transferredId, setTransferredId] = React.useState<number | null>(null);
+  const closeOverview = () => { if (!transferBusy) onClose(); };
 
   if (!patient && !isOpen) return null;
   if (!patient) return null;
+  const archived = transferredId === patient.id;
 
   const formatDateWithTime = (dateStr: string) => {
     return {
@@ -59,17 +64,18 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   };
 
   return (
-    <ModalShell
+    <ClinicalOverviewShell
       isOpen={isOpen}
-      onClose={onClose}
-      className="w-full max-w-[90%] md:max-w-[85%] lg:max-w-[80%] h-[80vh] sm:h-[90vh] rounded-3xl overflow-hidden flex flex-col"
+      onClose={closeOverview}
+      label="Pathology Overview"
     >
       <ModalHeader
         icon={Activity}
-        iconColor="teal"
+        iconColor="portal"
         title="Pathology Overview"
         subtitle="Complete test details and financial breakdown."
-        onClose={onClose}
+        onClose={closeOverview}
+        isDisabled={transferBusy}
         extra={
           <div className="flex flex-col items-end gap-0.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl shadow-xs">
             <span className="text-2xs font-black text-slate-500 uppercase tracking-widest">
@@ -120,11 +126,11 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
               • {formatCompactMetadataDateTime(patient.createdAt)}
             </span>
           </div>
-          <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-indigo-50 border border-indigo-100 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-indigo-700 uppercase shrink-0">
+          <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md min-w-0">
+            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase shrink-0">
               Edited
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-indigo-700 truncate max-w-[170px]">
+            <span className="text-2xs sm:text-2xs font-semibold text-clinic-ink truncate max-w-[170px]">
               {patient.lastModifiedByName || "Unknown"}
             </span>
             <span className="text-2xs sm:text-2xs text-indigo-600 truncate max-w-[140px]">
@@ -135,8 +141,8 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </ModalHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6 lg:p-8">
-        <div className="space-y-6 lg:space-y-8 pb-8">
+      <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6">
+        <div className="space-y-4 pb-3 lg:space-y-6">
           {/* Profile Section */}
           <ProfileCard patient={patient} />
 
@@ -154,16 +160,18 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
               <ClinicalRemarks remarks={patient.remarks} />
             </div>
           </div>
+          <MoveToHsi key={patient.id} id={patient.id} onBusyChange={setTransferBusy} onTransferred={() => setTransferredId(patient.id)} />
         </div>
       </div>
 
       {/* Custom Footer with Print Button */}
-      <div className="border-t border-slate-200 bg-slate-50 px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print Button */}
           <button
             type="button"
             onClick={handlePrint}
+            disabled={transferBusy || archived}
             aria-label="Print receipt"
             className="inline-flex h-9 items-center justify-center gap-2 px-3 sm:px-4 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
           >
@@ -175,7 +183,8 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={closeOverview}
+              disabled={transferBusy}
               aria-label="Close"
               className="inline-flex h-9 items-center justify-center gap-1.5 px-3 sm:px-4 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
@@ -185,8 +194,9 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             <button
               type="button"
               onClick={handleEdit}
+              disabled={transferBusy || archived}
               aria-label="Edit patient"
-              className="inline-flex h-9 items-center justify-center gap-1.5 px-3 sm:px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-xs sm:text-sm font-medium cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 px-3 sm:px-4 bg-clinic hover:bg-clinic-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <Edit className="w-4 h-4" />
               <span className="hidden sm:inline">Edit</span>
@@ -194,7 +204,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
           </div>
         </div>
       </div>
-    </ModalShell>
+    </ClinicalOverviewShell>
   );
 };
 

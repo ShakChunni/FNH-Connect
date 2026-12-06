@@ -120,9 +120,17 @@ async function main() {
   assert.equal(cash.transfers[0].amount, 300);
 
   const dashboardPath = "/api/dashboard/session-cash";
+  const hsiDepartment = await db.department.findUniqueOrThrow({ where: { name: "HSI Center" } });
+  const infertilityDepartment = await db.department.upsert({ where: { name: "Infertility" }, create: { name: "Infertility" }, update: {} });
   const generalCash = (await expect(await g(dashboardPath + "?ledger=general&staffId=" + actor.staffId), 200)).data;
   const hsiCash = (await expect(await g(dashboardPath + "?ledger=hsi&staffId=" + actor.staffId), 200)).data;
   assert.equal(generalCash.netCash, 80);
+  assert.ok(generalCash.departments.some(department => department.name === "Pathology"));
+  for (const department of [hsiDepartment, infertilityDepartment]) {
+    assert.ok(!generalCash.departments.some(option => option.id === department.id));
+    await expect(await g(dashboardPath + "?departmentId=" + department.id), 400);
+    await expect(await g(dashboardPath + "/detailed?departmentId=" + department.id), 400);
+  }
   assert.equal(hsiCash.netCash, 420);
   assert.equal(hsiCash.transferNet, 300);
   assert.equal(hsiCash.transactionCount, 3, "linked cash movements must not count a second time");

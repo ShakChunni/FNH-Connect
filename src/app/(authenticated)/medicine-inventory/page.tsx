@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { WorkspaceAction } from "@/components/ui/WorkspaceControls";
+import iconMotion from "@/components/ui/icon-motion.module.css";
 import {
   Pill,
   Search,
@@ -500,13 +502,15 @@ const MedicineInventoryPage = () => {
       <div className="mx-auto w-full max-w-full px-3 sm:px-4 lg:px-6 pt-16 sm:pt-12 lg:pt-2">
         <div className="space-y-4 sm:space-y-5 lg:space-y-6 w-full">
           {/* Page Header */}
-          <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
+          <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="Medicine Inventory"
+              eyebrow="Pharmacy"
+              icon={Pill}
               subtitle="Track medicine purchases, sales, and stock levels."
               actions={
-                <div className="w-full flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center sm:w-auto sm:items-center">
-                  <div className="w-full sm:w-[260px]">
+                <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:flex-wrap sm:items-center">
+                  <div className="col-span-2 w-full sm:w-[225px]">
                     <DateRangePicker
                       value={{
                         from: startDate || undefined,
@@ -525,20 +529,8 @@ const MedicineInventoryPage = () => {
                     />
                   </div>
 
-                  <button
-                    onClick={() => openModal("addPurchase")}
-                    className="flex h-10 items-center justify-center gap-2 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
-                  >
-                    <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span>Add Purchase</span>
-                  </button>
-                  <button
-                    onClick={() => openModal("addSale")}
-                    className="flex h-10 items-center justify-center gap-2 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
-                  >
-                    <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span>Record Sale</span>
-                  </button>
+                  <WorkspaceAction icon={TrendingUp} variant="secondary" onClick={() => openModal("addPurchase")}>Add Purchase</WorkspaceAction>
+                  <WorkspaceAction icon={ShoppingCart} onClick={() => openModal("addSale")}>Record Sale</WorkspaceAction>
 
                   <MedicineReportHeader
                     disabled={isGeneratingReport}
@@ -593,13 +585,13 @@ const MedicineInventoryPage = () => {
 
           {/* Enhanced Stats Grid - Mobile First */}
           <div className="px-1 sm:px-2 lg:px-4">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
               {/* Total Stock Value */}
-              <div className="col-span-1 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm sm:p-5">
+              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-clinic-line bg-clinic-soft p-3 shadow-xs sm:p-4`}>
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <Package className="w-4 h-4 text-emerald-700" />
+                      <Package aria-hidden className={`${iconMotion.icon} size-4 text-clinic-ink`} />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wide text-emerald-900">
                       Stock Value
@@ -619,11 +611,11 @@ const MedicineInventoryPage = () => {
               </div>
 
               {/* Low Stock Items */}
-              <div className="col-span-1 rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm sm:p-5">
+              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-xs sm:p-4`}>
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <AlertTriangle className="w-4 h-4 text-amber-700" />
+                      <AlertTriangle aria-hidden className={`${iconMotion.icon} size-4 text-amber-700`} />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wide text-amber-900">
                       Low Stock
@@ -643,11 +635,11 @@ const MedicineInventoryPage = () => {
               </div>
 
               {/* Today's Sales */}
-              <div className="col-span-1 rounded-2xl border border-blue-100 bg-blue-50 p-4 shadow-sm sm:p-5">
+              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-blue-100 bg-blue-50/80 p-3 shadow-xs sm:p-4`}>
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <TrendingDown className="w-4 h-4 text-blue-700" />
+                      <TrendingDown aria-hidden className={`${iconMotion.icon} size-4 text-blue-700`} />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wide text-blue-900">
                       Total Sales
@@ -667,11 +659,11 @@ const MedicineInventoryPage = () => {
               </div>
 
               {/* Total Purchases */}
-              <div className="col-span-1 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5">
+              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4`}>
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <TrendingUp className="w-4 h-4 text-slate-600" />
+                      <TrendingUp aria-hidden className={`${iconMotion.icon} size-4 text-slate-600`} />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                       Total Purchases
@@ -711,16 +703,18 @@ const MedicineInventoryPage = () => {
                 className="overflow-x-auto scrollbar-hide"
                 style={{ scrollbarWidth: "none" }}
               >
-                <div className="inline-flex gap-1 p-1 bg-white rounded-xl border border-slate-100 shadow-sm min-w-max">
+                <div role="group" aria-label="Inventory views" className="inline-flex min-w-max gap-1 rounded-xl border border-clinic-line bg-white p-1 shadow-xs">
                   {tabConfig.map((tab) => (
                     <button
                       key={tab.id}
+                      type="button"
+                      aria-pressed={activeTab === tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
                         "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap",
                         activeTab === tab.id
-                          ? "bg-fnh-navy text-white shadow-sm"
-                          : "text-slate-600 hover:bg-slate-50",
+                          ? "bg-clinic text-white shadow-xs"
+                          : "text-slate-700 hover:bg-clinic-soft",
                       )}
                     >
                       <tab.icon className="w-4 h-4" />

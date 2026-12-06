@@ -88,7 +88,7 @@ export const PatientFilters: React.FC = () => {
                     >
                       Patient Filters
                     </h2>
-                    <p className="text-xs font-medium text-emerald-100">
+                    <p className="text-xs font-medium text-clinic-ink">
                       Choose the patient report period
                     </p>
                     {activeCount > 0 && (

@@ -133,8 +133,8 @@ export function LoginForm({
     hasError: boolean,
   ) => {
     const focusRingColor = portal === "infertility"
-      ? "focus:ring-emerald-500/20 focus:border-emerald-500"
-      : "focus:ring-blue-500/20 focus:border-blue-500";
+      ? "focus:ring-clinic-hsi/25 focus:border-clinic-hsi"
+      : "focus:ring-teal-600/20 focus:border-teal-600";
 
     // Solid white background with dark text for maximum readability
     const base =
@@ -211,8 +211,8 @@ export function LoginForm({
           disabled={isLoading}
           className={`w-full h-12 px-4 text-white font-bold rounded-xl focus:ring-4 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer select-none ${
             portal === "infertility"
-              ? "bg-emerald-700 hover:bg-emerald-800 focus:ring-emerald-500/20"
-              : "bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/20"
+              ? "bg-clinic-hsi hover:bg-clinic-hsi-hover focus:ring-clinic-hsi/25"
+              : "bg-teal-700 hover:bg-teal-800 focus:ring-teal-300/50"
           }`}
         >
           {isLoading ? <LoginLoading message="Signing in..." /> : "Sign In"}

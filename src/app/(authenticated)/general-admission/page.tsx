@@ -5,6 +5,8 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Building2, Plus } from "lucide-react";
+import { WorkspaceAction } from "@/components/ui/WorkspaceControls";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataAdmission from "./components/AddNewData/AddNewDataAdmission";
 import EditDataAdmission from "./components/EditData/EditDataAdmission";
@@ -28,31 +30,8 @@ import {
 } from "./stores";
 import { buildBDTQueryDateRange } from "@/lib/timezone";
 
-// New Patient Button Component - Full width centered on mobile
-const NewPatientButton: React.FC<{
-  onClick: () => void;
-  disabled?: boolean;
-}> = ({ onClick, disabled }) => (
-  <button
-    onClick={onClick}
-    disabled={disabled}
-    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 sm:px-6 h-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-  >
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 4v16m8-8H4"
-      />
-    </svg>
-    <span>New Admission</span>
-  </button>
+const NewPatientButton = ({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) => (
+  <WorkspaceAction icon={Plus} onClick={onClick} disabled={disabled}>New Admission</WorkspaceAction>
 );
 
 const GeneralAdmissionPage = React.memo(() => {
@@ -149,10 +128,12 @@ const GeneralAdmissionPage = React.memo(() => {
       <div className="mx-auto w-full max-w-full px-3 sm:px-4 lg:px-6 pt-16 sm:pt-12 lg:pt-2">
         <div className="space-y-4 sm:space-y-5 lg:space-y-6 w-full">
           {/* Page Header with Title and New Admission Button */}
-          <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
+          <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="General Admission"
-              subtitle="Manage patient admissions and billing"
+              eyebrow="Admission desk"
+              icon={Building2}
+              subtitle="Record admissions, review patient stays, and manage billing."
               actions={
                 <NewPatientButton onClick={openAddModal} disabled={isLoading} />
               }
@@ -168,7 +149,7 @@ const GeneralAdmissionPage = React.memo(() => {
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="bg-white rounded-xl sm:rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-4 sm:mb-8"
+              className="clinic-panel overflow-hidden"
             >
               {error ? (
                 <div role="alert" className="p-8 text-center">

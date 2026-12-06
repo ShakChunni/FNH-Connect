@@ -47,7 +47,7 @@ const TestItem = memo(
             disabled
               ? "cursor-not-allowed opacity-50"
               : isSelected
-              ? "bg-emerald-50 border border-emerald-300 shadow-sm"
+              ? "bg-clinic-soft border border-clinic-line shadow-sm"
               : "hover:bg-blue-50 hover:border-blue-200 border border-transparent"
           }`}
         >
@@ -56,7 +56,7 @@ const TestItem = memo(
             <div
               className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors duration-200 ${
                 isSelected
-                  ? "bg-emerald-600 border-emerald-600 shadow-sm"
+                  ? "bg-clinic border-clinic shadow-sm"
                   : "border-slate-300 bg-white group-hover:border-blue-400"
               }`}
             >
@@ -66,7 +66,7 @@ const TestItem = memo(
             </div>
             <span
               className={`text-sm flex-1 truncate transition-colors duration-200 ${
-                isSelected ? "font-semibold text-emerald-800" : "text-slate-700"
+                isSelected ? "font-semibold text-clinic-ink" : "text-slate-700"
               }`}
             >
               {testName}
@@ -75,7 +75,7 @@ const TestItem = memo(
           <span
             className={`text-xs font-bold ml-2 px-2.5 py-1 rounded-md shrink-0 transition-colors duration-200 ${
               isSelected
-                ? "bg-emerald-100 text-emerald-700 shadow-sm"
+                ? "bg-clinic-tint text-clinic-ink shadow-sm"
                 : "bg-slate-100 text-slate-600"
             }`}
           >
@@ -263,8 +263,8 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
           disabled
             ? "bg-slate-200 border-slate-300 cursor-not-allowed"
             : selectedTests.length > 0
-            ? "bg-white border-emerald-600 cursor-pointer focus:ring-2 focus:ring-emerald-100 shadow-sm "
-            : "bg-white border-slate-300 cursor-pointer focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 hover:border-slate-400"
+            ? "bg-white border-clinic cursor-pointer focus:ring-2 focus:ring-clinic-line shadow-sm "
+            : "bg-white border-slate-300 cursor-pointer focus:border-clinic focus:ring-2 focus:ring-clinic-line hover:border-slate-400"
         }`}
       >
         <div className="flex-1 text-left">
@@ -279,7 +279,7 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
                 selected
               </span>
               <span className="text-slate-300">•</span>
-              <span className="text-sm font-bold text-emerald-700">
+              <span className="text-sm font-bold text-clinic-ink">
                 ৳{totalPrice.toLocaleString()}
               </span>
             </div>
@@ -312,10 +312,10 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
             return (
               <div
                 key={testName}
-                className="group inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-xs font-medium pl-3 pr-1.5 py-1.5 rounded-lg border border-emerald-200 hover:border-emerald-300 transition-colors duration-150"
+                className="group inline-flex items-center gap-1.5 bg-clinic-soft text-clinic-ink text-xs font-medium pl-3 pr-1.5 py-1.5 rounded-lg border border-clinic-line hover:border-clinic-line transition-colors duration-150"
               >
                 <span className="truncate max-w-[180px]">{testName}</span>
-                <span className="text-emerald-700 font-semibold">
+                <span className="text-clinic-ink font-semibold">
                   ৳{test.Price.toLocaleString()}
                 </span>
                 {!disabled && (
@@ -351,13 +351,13 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
                 placeholder="Search tests..."
                 value={searchTerm}
                 onChange={handleSearchChange}
-                className="pathology-test-search-input w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-200 focus:outline-none text-sm bg-white transition-colors duration-150 placeholder:text-slate-400"
+                className="pathology-test-search-input w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-clinic focus:ring-1 focus:ring-clinic-line focus:outline-none text-sm bg-white transition-colors duration-150 placeholder:text-slate-400"
               />
             </div>
             <div className="mt-2 text-xs text-slate-500 flex items-center justify-between">
               <span>{filteredTests.length} tests</span>
               {selectedTests.length > 0 && (
-                <span className="text-emerald-700 font-medium">
+                <span className="text-clinic-ink font-medium">
                   {selectedTests.length} selected
                 </span>
               )}
@@ -385,7 +385,7 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
               <p className="text-sm text-slate-500 mb-2">No tests found</p>
               <button
                 onClick={() => setSearchTerm("")}
-                className="text-emerald-700 hover:text-emerald-700 text-sm font-medium hover:underline transition-colors"
+                className="text-clinic-ink hover:text-clinic-ink text-sm font-medium hover:underline transition-colors"
                 type="button"
               >
                 Clear search

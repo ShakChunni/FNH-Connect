@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { PatientData } from "../../types";
 import { ModalHeader } from "@/components/ui/ModalHeader";
-import { ModalShell } from "@/components/ui/ModalShell";
+import { ClinicalOverviewShell } from "@/components/ui/ClinicalOverviewShell";
 import { cn } from "@/lib/utils";
 
 interface PatientOverviewProps {
@@ -37,7 +37,7 @@ const InfoRow = ({
   const variantStyles = {
     default: "bg-slate-50 text-slate-700",
     success: "bg-emerald-50 text-emerald-700",
-    primary: "bg-indigo-50 text-indigo-700",
+    primary: "bg-indigo-50 text-clinic-ink",
   };
 
   const iconStyles = {
@@ -121,14 +121,15 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   const isFemale = patient.gender === "Female";
 
   return (
-    <ModalShell
+    <ClinicalOverviewShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[95%] sm:max-w-[85%] md:max-w-[70%] lg:max-w-[55%] xl:max-w-[45%] h-fit max-h-[92vh] rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col"
+      label="Patient Profile"
+      compact
     >
       <ModalHeader
         icon={User}
-        iconColor={isFemale ? "red" : "blue"}
+        iconColor="portal"
         title="Patient Profile"
         subtitle="Patient and guardian information"
         onClose={onClose}
@@ -163,14 +164,14 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
               • {formatDateTimeCompactBDT(patient.createdAt)}
             </span>
           </div>
-          <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-indigo-50 border border-indigo-100 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-indigo-700 uppercase shrink-0">
+          <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md min-w-0">
+            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase shrink-0">
               Edited
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-indigo-700 truncate max-w-[180px]">
+            <span className="text-2xs sm:text-2xs font-semibold text-clinic-ink truncate max-w-[180px]">
               {patient.lastEditedByName || "—"}
             </span>
-            <span className="text-2xs sm:text-2xs text-indigo-700 truncate max-w-[150px]">
+            <span className="text-2xs sm:text-2xs text-clinic-ink truncate max-w-[150px]">
               •{" "}
               {formatDateTimeCompactBDT(
                 patient.lastEditedAt || patient.updatedAt,
@@ -180,10 +181,10 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
         </div>
       </ModalHeader>
 
-      <div className="flex-1 overflow-y-auto bg-slate-50/50 p-3 sm:p-4 lg:p-6">
+      <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6">
         <div className="space-y-4 sm:space-y-6">
           {/* Profile Header Card */}
-          <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/50">
+          <div className="clinic-profile-card p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:gap-6">
               {/* Avatar and Name - Stack on mobile */}
               <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
@@ -309,7 +310,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </div>
 
       {/* Footer - Mobile-first responsive */}
-      <div className="border-t border-slate-200 bg-white p-3 sm:p-4 lg:px-8 lg:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
+      <div className="clinic-modal-footer p-3 sm:p-4 lg:px-8 lg:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500 order-2 sm:order-1">
           <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           <span className="text-2xs sm:text-2xs font-bold uppercase tracking-widest">
@@ -327,14 +328,14 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
           <button
             type="button"
             onClick={handleEdit}
-            className="flex-1 sm:flex-none flex h-9 items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 bg-blue-600 text-white rounded-lg sm:rounded-xl hover:bg-blue-700 transition-colors text-xs sm:text-sm font-semibold cursor-pointer"
+            className="flex-1 sm:flex-none flex h-9 items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 bg-clinic text-white rounded-lg sm:rounded-xl hover:bg-clinic-hover transition-colors text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Edit</span>
           </button>
         </div>
       </div>
-    </ModalShell>
+    </ClinicalOverviewShell>
   );
 };
 

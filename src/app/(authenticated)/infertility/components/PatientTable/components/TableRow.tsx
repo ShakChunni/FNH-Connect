@@ -116,7 +116,7 @@ const TableRow: React.FC<TableRowProps> = ({
         }}
         aria-label="Order investigation"
         title="Order Investigation"
-        className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700 hover:bg-teal-200 transition-colors cursor-pointer"
+        className="flex h-9 w-9 items-center justify-center rounded-lg bg-clinic-soft text-clinic-ink transition-colors hover:bg-clinic-tint cursor-pointer"
       >
         <Beaker size={16} />
       </button>
@@ -178,7 +178,7 @@ const TableRow: React.FC<TableRowProps> = ({
   const renderCellContent = (header: TableHeader) => {
     switch (header.key) {
       case "id":
-        return <span className="font-semibold tabular-nums text-emerald-900">{index}</span>;
+        return <span className="font-semibold tabular-nums text-clinic-ink">{index}</span>;
 
       case "actions":
         return renderActions();
@@ -189,7 +189,7 @@ const TableRow: React.FC<TableRowProps> = ({
             className="font-medium cursor-pointer group/name"
             onClick={onClick}
           >
-            <div className="text-slate-900 group-hover/name:text-emerald-700 transition-colors flex items-center gap-2">
+            <div className="text-slate-900 group-hover/name:text-clinic-ink transition-colors flex items-center gap-2">
               {row.patientFullName}
             </div>
             <div className="text-2xs text-slate-500 leading-none mt-0.5">
@@ -198,7 +198,7 @@ const TableRow: React.FC<TableRowProps> = ({
               {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
             </div>
             {(row.testCount ?? 0) > 0 ? (
-              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">
+              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-2xs font-semibold text-clinic-ink">
                 <Beaker size={10} />
                 {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
               </div>
@@ -328,7 +328,7 @@ const TableRow: React.FC<TableRowProps> = ({
             {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
           </span>
           {hasTests ? (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-2xs font-semibold text-clinic-ink">
               <Beaker size={10} />
               {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
             </span>

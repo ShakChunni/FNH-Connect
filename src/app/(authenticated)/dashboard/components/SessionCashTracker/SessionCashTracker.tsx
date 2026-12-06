@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowRightLeft, Baby, Building2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowRightLeft } from "lucide-react";
 import { isAxiosError } from "axios";
 import { useStore } from "zustand";
 import { useAuth } from "@/app/AuthContext";
@@ -14,6 +14,8 @@ import { formatBDT, getInclusiveEndDateFromExclusiveUTC } from "@/lib/timezone";
 import { createSessionCashStore } from "../../store/useSessionCashStore";
 import { sessionCashParams, useSessionCashData } from "../../hooks/useSessionCashData";
 import { CashTrackerHeader } from "./CashTrackerHeader";
+import { CashLedgerSwitcher } from "./CashLedgerSwitcher";
+import { CashTrackerSkeleton } from "./CashTrackerSkeleton";
 import { CashTrackerFilters } from "./CashTrackerFilters";
 import { CashTrackerSummary } from "./CashTrackerSummary";
 import { CashTrackerBreakdown } from "./CashTrackerBreakdown";
@@ -23,15 +25,11 @@ import { generateSessionCashReport } from "./generateCashReport";
 import { generateDetailedCashReport } from "./generateDetailedCashReport";
 import { HSI_CASH_REPORT_BRANDING } from "./branding";
 import type { CashLedger, DetailedCashReportData, SessionCashReportData } from "./types";
+import motion from "./cash-tracker-motion.module.css";
 
 interface SessionCashTrackerProps {
   isLoading?: boolean;
 }
-
-const switches = [
-  { value: "general", name: "General", icon: Building2 },
-  { value: "hsi", name: "HSI Cash", icon: Baby },
-] as const;
 
 export function SessionCashTracker({ isLoading: dashboardLoading = false }: SessionCashTrackerProps) {
   const { user } = useAuth();
@@ -49,7 +47,8 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
     ledger, datePreset: filters.datePreset, departmentId: filters.departmentId,
     staffId: canSelectStaff ? filters.staffId : null, customDateRange: filters.customDateRange,
   };
-  const { data, isFetching, isLoading, isError, error, refetch } = useSessionCashData(options, user);
+  const { data, isFetching, isError, error, refetch } = useSessionCashData(options, user);
+  const showSkeleton = dashboardLoading || (isFetching && !data);
   const isReceptionOverview = canSelectStaff && data?.canSelectStaff && data.selectedStaffId === null;
   const errorMessage = isAxiosError(error) && typeof error.response?.data?.error === "string"
     ? error.response.data.error : "Could not load this ledger. Try again.";
@@ -110,7 +109,6 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
   return (
     <section aria-label="Dashboard Cash Tracker" className="flex h-full min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <CashTrackerHeader
-        key={ledger}
         ledgerLabel={ledgerLabel}
         adminOverview={canSelectStaff}
         periodLabel={data?.periodLabel ?? "Cash ledger"}
@@ -123,18 +121,13 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         onRefresh={() => void refetch()}
       />
 
-      {canViewHsi && <div className={`mb-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 ${canSelectStaff ? "sm:max-w-72" : ""}`} role="group" aria-label="Cash ledger">
-        {switches.map(({ value, name, icon: Icon }) =>
-          <button key={value} type="button" aria-pressed={ledger === value}
-            onClick={() => { filters.setDeptDropdownOpen(false); selectLedger(value); }}
-            className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-sm ${
-              ledger !== value ? "text-slate-600 hover:bg-white/75 hover:text-slate-900"
-                : value === "hsi" ? "bg-emerald-950 text-white shadow-sm" : "bg-slate-900 text-white shadow-sm"
-            }`}>
-            <Icon aria-hidden size={15} className="shrink-0" />{name}
-          </button>,
-        )}
-      </div>}
+      {canViewHsi && (
+        <CashLedgerSwitcher ledger={ledger} compact={canSelectStaff} onSelect={value => {
+          if (value === ledger) return;
+          filters.setDeptDropdownOpen(false);
+          selectLedger(value);
+        }} />
+      )}
 
       <CashTrackerFilters
         datePreset={filters.datePreset}
@@ -167,15 +160,15 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         </button>
       )}
 
-      {dashboardLoading || (isLoading && !data) ? (
-        <div role="status" className="mb-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-7 text-center text-xs text-slate-600">Loading {ledgerLabel} cash…</div>
+      {showSkeleton ? (
+        <CashTrackerSkeleton ledger={ledger} admin={canSelectStaff} team={canSelectStaff && options.staffId === null} />
       ) : !data ? (
         <div role={isError ? "alert" : "status"} className={`mb-3 rounded-2xl px-4 py-5 text-sm ${isError ? "bg-amber-50 text-amber-950" : "bg-slate-50 text-slate-600"}`}>
           {isError ? errorMessage : "Choose a date range to view collections."}
           {isError && <button type="button" onClick={() => void refetch()} className="ml-2 font-semibold underline">Retry</button>}
         </div>
       ) : (
-        <>
+        <div key={ledger} className={motion.reveal}>
           {canSelectStaff ? <AdminCashTotals data={data} /> : <CashTrackerSummary
             ledger={ledger}
             netCash={data.netCash}
@@ -184,7 +177,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
             transactionCount={data.transactionCount}
           />}
           {!!data.transferNet && isHsi && (
-            <div className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-950">
+            <div className="mb-3 flex items-start gap-2 rounded-xl border border-clinic-hsi-line bg-clinic-hsi-soft px-3 py-2.5 text-xs text-clinic-hsi-ink">
               <ArrowRightLeft aria-hidden size={15} className="mt-0.5 shrink-0" />
               <p><strong>৳{data.transferNet.toLocaleString("en-BD", { maximumFractionDigits: 2 })} net moved from General.</strong> Already reflected above.</p>
             </div>
@@ -198,7 +191,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
             <CashTrackerShifts key={`${ledger}-${data.selectedStaffId}`} shifts={data.shifts} />
           )}
           {!isHsi && <CashTrackerBreakdown departmentBreakdown={data.departmentBreakdown} />}
-        </>
+        </div>
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-x-4">

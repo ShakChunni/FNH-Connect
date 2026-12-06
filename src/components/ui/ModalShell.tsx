@@ -14,6 +14,7 @@ interface ModalShellProps {
   isOpen: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  ariaLabel?: string;
   className?: string; // To allow custom width/height/rounding if needed
 }
 
@@ -21,6 +22,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   isOpen,
   onClose,
   children,
+  ariaLabel,
   className = "w-full max-w-5xl h-[92dvh] sm:h-[90%] rounded-2xl sm:rounded-3xl",
 }) => {
   useEffect(() => {
@@ -63,6 +65,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           <motion.div
             role="dialog"
             aria-modal="true"
+            aria-label={ariaLabel}
             className={`relative bg-white shadow-xl flex flex-col overflow-hidden ${className}`}
             onClick={(e) => e.stopPropagation()}
             variants={modalVariants}

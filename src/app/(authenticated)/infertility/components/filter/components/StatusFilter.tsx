@@ -33,7 +33,7 @@ export const StatusFilter: React.FC = () => {
               aria-pressed={isSelected}
               className={`flex items-center justify-center gap-2 py-2.5 px-2 rounded-xl border transition-colors cursor-pointer ${
                 isSelected
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                  ? "border-clinic bg-clinic-soft text-clinic-ink"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >

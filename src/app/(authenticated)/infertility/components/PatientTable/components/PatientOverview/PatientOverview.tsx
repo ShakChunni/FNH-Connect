@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { InfertilityPatientData } from "../../../../types";
 import { ModalHeader } from "@/components/ui/ModalHeader";
-import { ModalShell } from "@/components/ui/ModalShell";
+import { ClinicalOverviewShell } from "@/components/ui/ClinicalOverviewShell";
 import { ProfileCard } from "./components/ProfileCard";
 import { MedicalDetails } from "./components/MedicalDetails";
 import { HistorySection } from "./components/HistorySection";
@@ -99,14 +99,14 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
   const isAlreadyAdmitted = patient.status?.toLowerCase() === "admitted";
 
   return (
-    <ModalShell
+    <ClinicalOverviewShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[90%] md:max-w-[85%] lg:max-w-[80%] h-[80vh] sm:h-[90vh] rounded-3xl overflow-hidden flex flex-col"
+      label="Case Overview"
     >
       <ModalHeader
         icon={Stethoscope}
-        iconColor="indigo"
+        iconColor="portal"
         title="Case Overview"
         subtitle="Comprehensive breakdown of HSI Center management details."
         onClose={onClose}
@@ -122,11 +122,11 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
         }
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2 sm:py-1 bg-indigo-50 border border-indigo-100 rounded-md">
-            <span className="text-2xs sm:text-2xs font-bold text-indigo-700 uppercase">
+          <div className="flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md">
+            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase">
               Case ID
             </span>
-            <span className="text-2xs sm:text-2xs font-bold text-indigo-700 font-mono">
+            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink font-mono">
               #{patient.caseNumber || `INF-${patient.id}`}
             </span>
           </div>
@@ -146,8 +146,8 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </ModalHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6 lg:p-8">
-        <div className="space-y-6 lg:space-y-8 pb-8">
+      <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6">
+        <div className="space-y-4 pb-3 lg:space-y-6">
           {/* Top Section: Profile & Dashboard Overview */}
           <ProfileCard patient={patient} />
 
@@ -233,13 +233,14 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </div>
 
       {/* Custom Footer with Print Button */}
-      <div className="border-t border-slate-200 bg-slate-50 px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print + Workflow Actions */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
+              aria-label="Print case report"
               className="inline-flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 bg-white border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer shadow-sm"
             >
               <Printer className="w-4 h-4" />
@@ -248,7 +249,8 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             <button
               type="button"
               onClick={handleOrderInvestigation}
-              className="inline-flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer"
+              aria-label="Order investigation"
+              className="inline-flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 bg-clinic hover:bg-clinic-hover text-white rounded-lg transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer"
             >
               <Beaker className="w-4 h-4" />
               <span className="hidden sm:inline">Order Investigation</span>
@@ -256,11 +258,12 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             <button
               type="button"
               onClick={handleSetAdmitted}
+              aria-label={isAlreadyAdmitted ? "Already admitted" : "Mark as admitted"}
               disabled={isAlreadyAdmitted || isStatusUpdating}
               className={`inline-flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 rounded-lg transition-colors duration-200 text-xs sm:text-sm font-medium ${
                 isAlreadyAdmitted
                   ? "bg-blue-100 text-blue-700 cursor-not-allowed"
-                  : "bg-fnh-blue hover:bg-fnh-blue-dark text-white cursor-pointer"
+                  : "bg-clinic hover:bg-clinic-hover text-white cursor-pointer"
               } ${isStatusUpdating ? "opacity-60" : ""}`}
             >
               <UserCheck className="w-4 h-4" />
@@ -275,6 +278,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             <button
               type="button"
               onClick={onClose}
+              aria-label="Close"
               className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer"
             >
               <X className="w-4 h-4 sm:hidden" />
@@ -283,7 +287,8 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             <button
               type="button"
               onClick={handleEdit}
-              className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 bg-fnh-blue hover:bg-fnh-blue-dark text-white rounded-lg transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer"
+              aria-label="Edit patient"
+              className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 bg-clinic hover:bg-clinic-hover text-white rounded-lg transition-colors duration-200 text-xs sm:text-sm font-medium cursor-pointer"
             >
               <Edit className="w-4 h-4" />
               <span className="hidden sm:inline">Edit</span>
@@ -291,7 +296,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
           </div>
         </div>
       </div>
-    </ModalShell>
+    </ClinicalOverviewShell>
   );
 };
 

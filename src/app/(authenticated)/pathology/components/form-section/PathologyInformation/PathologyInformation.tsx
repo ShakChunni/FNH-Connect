@@ -1,3 +1,4 @@
+import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import React, { useMemo, useEffect, useState } from "react";
 import { Beaker } from "lucide-react";
 import {
@@ -124,22 +125,7 @@ const PathologyInformation: React.FC = () => {
 
   return (
     <div id="pathology" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
-      {/* Header */}
-      <div className="bg-emerald-50 border-emerald-200 rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-sm border transition-colors">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <Beaker className="text-emerald-700" size={28} />
-          </div>
-          <div className="flex flex-col">
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
-              Pathology Test Information
-            </h3>
-            <p className="text-emerald-700 text-2xs sm:text-xs font-medium leading-tight">
-              Select tests and configure payment details
-            </p>
-          </div>
-        </div>
-      </div>
+      <ClinicalSectionHeading icon={Beaker} title="Pathology Test Information" description="Select tests and configure payment details" />
 
       {/* Ordered By Doctor - At the top */}
       <div className="mb-6">

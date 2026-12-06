@@ -13,12 +13,6 @@ import { useEndShift } from "@/hooks/useEndShift";
 import { canAccessApplicationPath, getDefaultRouteForRole } from "@/lib/roles";
 import type { PortalType } from "@/types/auth";
 
-const SIDEBAR_BG = "var(--fnh-navy-dark)";
-const CONTAINER_BG = "var(--fnh-navy)";
-const ACTIVE_BG = "var(--fnh-navy-light)";
-const HOVER_BG = "rgba(255, 255, 255, 0.06)";
-const ACTIVE_INDICATOR = "var(--sidebar-accent)";
-
 interface UserProfileSectionProps {
   user: {
     email?: string;
@@ -70,8 +64,7 @@ function UserProfileSection({
       />
 
       <div
-        className="rounded-3xl px-4 py-3"
-        style={{ background: CONTAINER_BG }}
+        className="clinic-rail-panel rounded-2xl px-2 py-2.5"
       >
         <button
           type="button"
@@ -82,7 +75,7 @@ function UserProfileSection({
           }`}
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
-          <div className="flex h-12 w-12 min-w-12 items-center justify-center rounded-full bg-white/15 text-base font-semibold text-white shrink-0 overflow-hidden">
+          <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/15 text-sm font-semibold text-white">
             {user.photoUrl ? (
               <img
                 src={user.photoUrl}
@@ -245,29 +238,27 @@ export default function DesktopSidebar({
       <aside
         ref={asideRef}
         aria-label="Main navigation"
-        className={`hidden lg:flex fixed top-0 left-0 h-screen flex-col overflow-hidden rounded-3xl transition-[width,box-shadow] duration-200 ease-standard ${
+        className={`clinic-rail fixed inset-y-3 left-2 hidden flex-col overflow-hidden rounded-[1.65rem] transition-[width,box-shadow] duration-200 ease-standard motion-reduce:transition-none lg:flex ${
           isExpanded
             ? "w-(--sidebar-expanded-width)"
             : "w-(--sidebar-collapsed-width)"
-        } ${isExpanded && !isPinned ? "shadow-2xl shadow-black/40" : ""}`}
+        } ${isExpanded && !isPinned ? "shadow-xl shadow-slate-900/25" : ""}`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
         onBlur={handleBlur}
         style={{
-          background: SIDEBAR_BG,
           zIndex: isPinned ? 70 : 60,
         }}
       >
         <div
-          className={`flex flex-1 flex-col gap-5 pb-6 pt-3 text-white transition-[padding] duration-200 ease-standard ${
-            isExpanded ? "px-2" : "px-4"
+          className={`flex min-h-0 flex-1 flex-col gap-3 py-3 text-white transition-[padding] duration-200 ease-standard motion-reduce:transition-none ${
+            isExpanded ? "px-3" : "px-2"
           }`}
         >
           {/* First Container: Logo, Text, Pin Button, and Navigation */}
           <div
-            className="relative rounded-3xl p-4 overflow-hidden"
-            style={{ background: CONTAINER_BG }}
+            className="clinic-rail-panel relative flex min-h-0 flex-col overflow-hidden rounded-2xl p-2.5"
           >
             <div
               className={`flex items-start gap-3 mb-3 relative z-10 ${
@@ -322,7 +313,7 @@ export default function DesktopSidebar({
                       />
                     )}
                     <div className="flex items-center gap-1 leading-tight min-w-0">
-                      <span className="text-sm font-bold uppercase tracking-[0.25em] text-white/80 whitespace-nowrap">
+                      <span className="whitespace-nowrap text-sm font-semibold tracking-wide text-white">
                         {portal === "infertility" ? "HSI Center" : "FNH Connect"}
                       </span>
                     </div>
@@ -343,15 +334,9 @@ export default function DesktopSidebar({
               )}
             </div>
 
-            {/* Navigation inside first container - Scrollable with fixed height */}
-            <nav
-              className="overflow-y-auto sidebar-scrollbar pr-1"
-              style={{
-                maxHeight: "calc(100vh - 280px)", // Accounts for logo, user section, and padding
-                minHeight: "200px", // Ensures at least some navigation is visible
-              }}
-            >
-              <ul className="space-y-3">
+            {isExpanded && <p className="px-2 pt-1 pb-2 text-[11px] font-semibold tracking-wider text-slate-300 uppercase">Workspace</p>}
+            <nav className="sidebar-scrollbar min-h-0 overflow-y-auto pr-0.5">
+              <ul className="space-y-1.5">
                 {getNavigationItems(user?.role, portal).map((item) => {
                   const isActive = pathname === item.href.split("?")[0];
                   const Icon = item.icon;
@@ -363,39 +348,15 @@ export default function DesktopSidebar({
                         aria-label={item.label}
                         aria-current={isActive ? "page" : undefined}
                         title={isExpanded ? undefined : item.label}
-                        className={`group flex items-center rounded-2xl px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
-                          isActive
-                            ? "text-white shadow-lg"
-                            : "text-white/70 hover:text-white"
-                        } ${isExpanded ? "gap-3" : "justify-center"}`}
-                        style={{
-                          background: isActive ? ACTIVE_BG : "transparent",
-                          borderLeft: isActive
-                            ? `4px solid ${ACTIVE_INDICATOR}`
-                            : "4px solid transparent",
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!isActive) {
-                            e.currentTarget.style.background = HOVER_BG;
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!isActive) {
-                            e.currentTarget.style.background = "transparent";
-                          }
-                        }}
+                        className={`clinic-rail-link group relative flex min-h-11 items-center rounded-xl px-2 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${isExpanded ? "gap-2.5" : "justify-center"}`}
                       >
                         <span
-                          className={`flex h-9 w-9 min-w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 ${
-                            isActive
-                              ? "text-white"
-                              : "text-white/60 group-hover:text-white"
-                          }`}
+                          className="clinic-rail-icon grid size-8 shrink-0 place-items-center rounded-lg transition-colors"
                         >
-                          <Icon className="h-5 w-5" />
+                          <Icon aria-hidden className="size-[18px]" />
                         </span>
                         {isExpanded && (
-                          <span className="overflow-hidden whitespace-nowrap text-sm font-medium">
+                          <span className="min-w-0 truncate text-sm font-medium">
                             {item.label}
                           </span>
                         )}

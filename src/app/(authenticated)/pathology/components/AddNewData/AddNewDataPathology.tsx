@@ -12,8 +12,8 @@ import {
   preserveUnlockBodyScroll,
 } from "@/components/ui/modal-animations";
 import { ModalHeader } from "@/components/ui/ModalHeader";
+import { ClinicalSectionNav } from "@/components/ui/ClinicalFormPieces";
 import { ModalFooter } from "@/components/ui/ModalFooter";
-import { getTabColors } from "./utils/modalUtils";
 import PathologyPatientInformation from "../form-section/PatientInformation/PathologyPatientInformation";
 import PathologyInformation from "../form-section/PathologyInformation/PathologyInformation";
 import {
@@ -299,7 +299,10 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[80%] lg:max-w-[75%] xl:max-w-[75%] h-[95%] sm:h-[90%] flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add New Pathology Patient"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-6xl"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -312,44 +315,24 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
           >
             <ModalHeader
               icon={Beaker}
-              iconColor="green"
+              iconColor="portal"
               title="Add New Pathology Patient"
               subtitle="Enter all required details to register a new pathology test."
               onClose={handleClose}
               isDisabled={isSubmitting}
             >
-              <div className="flex flex-wrap gap-2 sm:gap-4">
-                {sections.map((section) => {
-                  const Icon = section.icon;
-                  const isActive = activeSection === section.id;
-                  return (
-                    <button
-                      key={section.id}
-                      onClick={() => scrollToSection(section.id)}
-                      className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 py-2 sm:py-2.5 md:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer ${getTabColors(
-                        section.color,
-                        isActive,
-                      )}`}
-                    >
-                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-[18px] md:h-[18px] shrink-0" />
-                      <span className="hidden sm:inline whitespace-nowrap">
-                        {section.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ClinicalSectionNav sections={sections} current={activeSection} onSelect={scrollToSection} />
             </ModalHeader>
 
             <div
               ref={scrollContainerRef}
-              className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6"
+              className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6"
             >
-              <div className="space-y-6 sm:space-y-8 md:space-y-10">
-                <div id="patient">
+              <div className="space-y-3 sm:space-y-5">
+                <div id="patient" className="clinic-form-group">
                   <PathologyPatientInformation />
                 </div>
-                <div id="pathology">
+                <div id="pathology" className="clinic-form-group">
                   <PathologyInformation />
                 </div>
               </div>
@@ -364,7 +347,7 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
               submitText="Register Pathology Test"
               loadingText="Saving..."
               submitIcon={Save}
-              theme="blue"
+              theme="portal"
             />
           </motion.div>
         </motion.div>

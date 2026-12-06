@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./clinic-workspace.css";
 
 /* No dark theme yet; keep `dark:` tied to a class so OS dark mode never flips styles */
 @custom-variant dark (&:is(.dark *));
@@ -62,6 +63,20 @@
   --color-fnh-grey-dark: var(--fnh-grey-dark);
   --color-fnh-black: var(--fnh-black);
   --color-fnh-rich-black: var(--fnh-rich-black);
+  --color-clinic: var(--clinic-accent);
+  --color-clinic-hover: var(--clinic-accent-hover);
+  --color-clinic-ink: var(--clinic-accent-ink);
+  --color-clinic-soft: var(--clinic-soft);
+  --color-clinic-tint: var(--clinic-tint);
+  --color-clinic-line: var(--clinic-line);
+  --color-clinic-canvas: var(--clinic-canvas);
+  --color-clinic-hsi: var(--clinic-hsi);
+  --color-clinic-hsi-hover: var(--clinic-hsi-hover);
+  --color-clinic-hsi-ink: var(--clinic-hsi-ink);
+  --color-clinic-hsi-soft: var(--clinic-hsi-soft);
+  --color-clinic-hsi-tint: var(--clinic-hsi-tint);
+  --color-clinic-hsi-line: var(--clinic-hsi-line);
+  --color-clinic-hsi-on-frame: var(--clinic-hsi-on-frame);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -319,14 +334,14 @@
    on the AppShell wrapper
    ======================================== */
 
-.infertility-theme {
-  --fnh-navy: #011c16;
-  --fnh-navy-dark: #010f0a;
-  --fnh-navy-light: #022c22;
-  --fnh-blue: #047857;
-  --fnh-blue-light: #059669;
-  --fnh-blue-dark: #065f46;
-  --fnh-porcelain: #f8fafc;
+.infertility-theme, html.infertility-portal {
+  --fnh-navy: var(--clinic-hsi-deep);
+  --fnh-navy-dark: var(--clinic-hsi-frame);
+  --fnh-navy-light: #60515f;
+  --fnh-blue: var(--clinic-hsi);
+  --fnh-blue-light: #8c7183;
+  --fnh-blue-dark: var(--clinic-hsi-hover);
+  --fnh-porcelain: var(--clinic-canvas);
   --fnh-grey: #64748b;
   --fnh-grey-dark: #475569;
 
@@ -350,7 +365,7 @@
 /* Overscroll background when in infertility portal */
 html.infertility-portal,
 body.infertility-portal {
-  background-color: #010f0a;
+  background-color: var(--clinic-frame);
 }
 
 /* Custom scrollbar for sidebar navigation */

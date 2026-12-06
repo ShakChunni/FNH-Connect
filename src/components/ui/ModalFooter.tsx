@@ -21,7 +21,7 @@ interface ModalFooterProps {
   /** Optional icon for submit button */
   submitIcon?: React.ElementType;
   /** Button color theme */
-  theme?: "blue" | "indigo" | "purple" | "green" | "red";
+  theme?: "blue" | "indigo" | "purple" | "green" | "red" | "portal";
 }
 
 // Save/submit is blue across the app; green confirms money/completion; red destroys.
@@ -31,6 +31,7 @@ const buttonColors = {
   purple: "bg-blue-600 hover:bg-blue-700",
   green: "bg-emerald-600 hover:bg-emerald-700",
   red: "bg-red-600 hover:bg-red-700",
+  portal: "bg-clinic hover:bg-clinic-hover",
 };
 
 export function ModalFooter({
@@ -47,14 +48,14 @@ export function ModalFooter({
   const isButtonDisabled = isSubmitting || isDisabled;
 
   return (
-    <div className="border-t border-slate-200 bg-slate-50 px-4 sm:px-6 py-3 sm:py-4 rounded-b-[inherit]">
-      <div className="flex justify-end gap-2 sm:gap-3">
+    <div className="clinic-modal-footer rounded-b-[inherit] px-4 py-3 sm:px-6 sm:py-4">
+      <div className="flex flex-wrap justify-end gap-2 sm:gap-3">
         {/* Cancel button */}
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="h-10 px-4 md:px-6 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-100 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium cursor-pointer"
+          className="min-h-10 flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-colors hover:border-clinic-line hover:bg-clinic-soft disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-5"
         >
           {cancelText}
         </button>
@@ -64,11 +65,11 @@ export function ModalFooter({
           type="button"
           onClick={onSubmit}
           disabled={isButtonDisabled}
-          className={`h-10 px-4 md:px-6 ${buttonColors[theme]} text-white rounded-lg transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-medium cursor-pointer`}
+          className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-5 ${buttonColors[theme]}`}
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               <span>{loadingText}</span>
             </>
           ) : (

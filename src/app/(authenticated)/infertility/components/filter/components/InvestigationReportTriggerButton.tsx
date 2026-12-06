@@ -114,7 +114,7 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
         className="relative flex items-center justify-center gap-2 h-full w-full sm:w-auto px-4 sm:px-5 
           bg-white border border-slate-200 rounded-full
           text-slate-600 text-sm font-medium
-          hover:bg-slate-50 hover:border-emerald-600 hover:text-emerald-700
+          hover:bg-slate-50 hover:border-clinic hover:text-clinic-ink
           transition-colors duration-200 
           disabled:opacity-50 disabled:cursor-not-allowed
           cursor-pointer shadow-sm "
@@ -153,7 +153,7 @@ export const InvestigationReportTriggerButton: React.FC<ReportTriggerButtonProps
             onClick={() => handleGenerateReport("financial")}
             className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <DollarSign className="w-4 h-4 text-emerald-500" />
+            <DollarSign className="w-4 h-4 text-clinic-ink" />
             <div className="text-left">
               <div className="font-medium">Financial Report</div>
               <div className="text-xs text-slate-500">Revenue & collection stats</div>

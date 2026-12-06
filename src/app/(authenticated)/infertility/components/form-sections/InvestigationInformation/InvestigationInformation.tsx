@@ -184,16 +184,16 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
   return (
     <div id="pathology" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
       {/* Header */}
-      <div className="bg-emerald-50 border-emerald-200 rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-sm border transition-colors duration-200">
+      <div className="bg-clinic-soft border-clinic-line rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-xs border">
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <Beaker className="text-emerald-700" size={28} />
+            <Beaker className="text-clinic-ink" size={28} />
           </div>
           <div className="flex flex-col">
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
               Investigation Information
             </h3>
-            <p className="text-emerald-700 text-2xs sm:text-xs font-medium leading-tight">
+            <p className="text-clinic-ink text-2xs sm:text-xs font-medium leading-tight">
               Select tests and configure payment details
             </p>
           </div>
@@ -368,7 +368,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
                   onClick={() => handleDiscountTypeChange("percentage")}
                   className={`px-3 sm:px-4 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                     testInfo.discountType === "percentage"
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-clinic text-white"
                       : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
@@ -379,7 +379,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
                   onClick={() => handleDiscountTypeChange("value")}
                   className={`px-3 sm:px-4 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                     testInfo.discountType === "value"
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-clinic text-white"
                       : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >

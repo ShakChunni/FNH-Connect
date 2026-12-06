@@ -1,0 +1,64 @@
+.switcher {
+  position: relative;
+  isolation: isolate;
+}
+
+.thumb {
+  position: absolute;
+  z-index: -1;
+  inset-block: .25rem;
+  inset-inline-start: .25rem;
+  inline-size: calc(50% - .375rem);
+  border: 1px solid #e2e8f0;
+  border-radius: .5rem;
+  background: white;
+  box-shadow: 0 1px 3px #0f172a12;
+  pointer-events: none;
+}
+
+.switcher[data-ledger="hsi"] .thumb {
+  translate: calc(100% + .25rem) 0;
+  background: var(--clinic-hsi-tint);
+  border-color: var(--clinic-hsi-line);
+}
+
+.switcher:dir(rtl)[data-ledger="hsi"] .thumb {
+  translate: calc(-100% - .25rem) 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb {
+    transition:
+      translate 240ms cubic-bezier(.22, .85, .32, 1),
+      background-color 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  .reveal {
+    animation: reveal 200ms ease-out both;
+  }
+
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(100deg, transparent 25%, #ffffff80 50%, transparent 75%);
+    pointer-events: none;
+    animation: shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

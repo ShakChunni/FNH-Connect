@@ -6,7 +6,7 @@ export default function LoginLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div id="auth-layout-wrapper" className="min-h-dvh lg:min-h-screen bg-[#020617] flex items-center justify-center p-4 lg:p-8 transition-colors duration-200 overflow-hidden relative">
+    <div className="clinic-auth-frame relative flex min-h-dvh items-center justify-center overflow-hidden lg:p-6">
       <div className="w-full max-w-[1400px] relative z-10 flex items-center justify-center">
         {children}
       </div>

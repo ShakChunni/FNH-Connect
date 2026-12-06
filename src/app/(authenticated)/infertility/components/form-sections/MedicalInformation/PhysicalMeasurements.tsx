@@ -137,7 +137,7 @@ const PhysicalMeasurements: React.FC = () => {
             {/* Unit Switcher */}
             <div className="relative flex bg-slate-100 rounded-full p-0.5 shadow-inner">
               <div
-                className={`absolute top-0.5 h-[calc(100%-4px)] rounded-full bg-purple-500 shadow-sm transition duration-200 ease-out ${
+                className={`absolute top-0.5 h-[calc(100%-4px)] rounded-full bg-clinic shadow-sm transition duration-200 ease-out ${
                   heightUnit === "cm"
                     ? "left-0.5 w-[calc(50%-2px)]"
                     : "left-[50%] w-[calc(50%-2px)]"

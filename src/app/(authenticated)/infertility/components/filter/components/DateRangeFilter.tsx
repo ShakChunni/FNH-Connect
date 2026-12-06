@@ -143,13 +143,13 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           if (showCalendar) setShowCalendar(false);
           else setIsOpen((current) => !current);
         }}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition hover:border-emerald-600 hover:bg-slate-50 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/10"
+        className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition hover:border-clinic hover:bg-slate-50 focus:border-clinic focus:outline-none focus:ring-2 focus:ring-clinic/10"
       >
         <span
           className={
             filters.dateRange === "all"
               ? "text-slate-500"
-              : "font-semibold text-emerald-700"
+              : "font-semibold text-clinic-ink"
           }
         >
           {displayText}
@@ -196,14 +196,14 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
               setShowCalendar(false);
               setTempRange({ from: undefined, to: undefined });
             }}
-            className="flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-emerald-700"
+            className="flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-clinic-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Back to presets
           </button>
 
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
-            <p className="text-2xs font-black uppercase tracking-widest text-emerald-700">
+          <div className="rounded-xl border border-clinic-line bg-clinic-soft/60 p-3">
+            <p className="text-2xs font-black uppercase tracking-widest text-clinic-ink">
               {tempRange.from ? "Select end date" : "Select start date"}
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2 text-xs">

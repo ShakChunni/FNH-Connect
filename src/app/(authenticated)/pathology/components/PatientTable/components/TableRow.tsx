@@ -1,6 +1,5 @@
 import React from "react";
-import MoveToHsi from "../MoveToHsi";
-import { Edit2, Printer, CheckCircle, XCircle } from "lucide-react";
+import { ArrowUpRight, Edit2, Printer, CheckCircle, XCircle } from "lucide-react";
 import { PathologyPatientData } from "../../../types";
 import {
   TableHeader,
@@ -69,12 +68,11 @@ const TableRow: React.FC<TableRowProps> = ({
       case "patientFullName":
         return (
           <div
-            className="font-medium cursor-pointer group/name"
-            onClick={() => onPatientClick?.(row)}
+            className="font-medium"
           >
-            <div className="text-slate-900 group-hover/name:text-fnh-blue transition-colors flex items-center gap-2">
-              {row.patientFullName}
-            </div>
+            <button type="button" onClick={() => onPatientClick?.(row)} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-left font-semibold text-slate-900 hover:text-clinic-ink hover:underline">
+              {row.patientFullName} <ArrowUpRight aria-hidden size={13} className="shrink-0 text-clinic-ink" />
+            </button>
             {row.guardianName && (
               <div className="text-2xs text-slate-500 leading-none mt-0.5">
                 Guardian: {row.guardianName}
@@ -150,7 +148,6 @@ const TableRow: React.FC<TableRowProps> = ({
             </button>
 
             {/* Status Toggle Button */}
-            <MoveToHsi id={row.id} />
             <button
               type="button"
               onClick={openStatusConfirm}

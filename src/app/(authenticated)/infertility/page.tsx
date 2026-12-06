@@ -5,6 +5,7 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
+import { HeartPulse, ClipboardList, FlaskConical } from "lucide-react";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataInfertility from "./components/AddNewData/AddNewDataInfertility";
 import EditDataInfertility from "./components/EditData/EditDataInfertility";
@@ -213,12 +214,14 @@ const InfertilityManagement = React.memo(() => {
       <div className="mx-auto w-full max-w-full px-3 sm:px-4 lg:px-6 pt-16 sm:pt-12 lg:pt-2">
         <div className="space-y-4 sm:space-y-5 lg:space-y-6 w-full">
           {/* Page Header */}
-          <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
+          <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="HSI Center Patients"
-              subtitle="Manage and track HSI Center patient records"
+              eyebrow="HSI clinical records"
+              icon={HeartPulse}
+              subtitle="Manage patient cases, partner details, and investigations."
               actions={
-                <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:items-end">
+                <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
                   <InfertilityCashTrackerWidget />
                   <NewPatientButton
                     onClick={actions.openAddModal}
@@ -231,26 +234,30 @@ const InfertilityManagement = React.memo(() => {
 
           {/* Tabs */}
           <div className="px-1 sm:px-2 lg:px-4 pb-2">
-            <div className="flex space-x-6 border-b border-slate-200">
+            <div role="group" aria-label="HSI records" className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-clinic-line bg-white p-1">
               <button
-                className={`pb-3 text-sm font-medium transition-colors ${
+                type="button"
+                aria-pressed={activeTab === "patients"}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors ${
                   activeTab === "patients" 
-                    ? "border-b-2 border-emerald-600 text-emerald-700" 
-                    : "text-slate-500 hover:text-slate-700"
+                    ? "bg-clinic text-white"
+                    : "text-clinic-ink hover:bg-clinic-soft"
                 }`}
                 onClick={() => handleTabChange("patients")}
               >
-                Patients
+                <ClipboardList aria-hidden size={16} /> Patients
               </button>
               <button
-                className={`pb-3 text-sm font-medium transition-colors ${
+                type="button"
+                aria-pressed={activeTab === "investigations"}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors ${
                   activeTab === "investigations" 
-                    ? "border-b-2 border-emerald-600 text-emerald-700" 
-                    : "text-slate-500 hover:text-slate-700"
+                    ? "bg-clinic text-white"
+                    : "text-clinic-ink hover:bg-clinic-soft"
                 }`}
                 onClick={() => handleTabChange("investigations")}
               >
-                Investigations
+                <FlaskConical aria-hidden size={16} /> Investigations
               </button>
             </div>
           </div>
@@ -268,7 +275,7 @@ const InfertilityManagement = React.memo(() => {
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="bg-white rounded-xl sm:rounded-3xl shadow-sm border border-slate-100 overflow-hidden mb-4 sm:mb-8"
+              className="clinic-panel overflow-hidden"
             >
               {activeTab === "patients" ? (
                 isPatientsError ? (

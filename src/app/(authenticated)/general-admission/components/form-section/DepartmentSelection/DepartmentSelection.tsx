@@ -1,4 +1,5 @@
 "use client";
+import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import React, { useMemo } from "react";
 import { Stethoscope } from "lucide-react";
 import {
@@ -72,26 +73,7 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
   return (
     <div id="department" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
-      {/* Header */}
-      <div
-        className={`bg-purple-50 border-purple-200 rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-sm border transition-colors`}
-      >
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <Stethoscope className={"text-purple-600"} size={28} />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center">
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
-                Department & Doctor
-              </h3>
-            </div>
-            <p className="text-purple-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
-              {getDescription()}
-            </p>
-          </div>
-        </div>
-      </div>
+      <ClinicalSectionHeading icon={Stethoscope} title="Department & Doctor" description={getDescription()} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Department Dropdown */}

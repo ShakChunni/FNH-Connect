@@ -28,8 +28,6 @@ const PORTAL_META: Record<
     title: string;
     description: string;
     accentText: string;
-    accentBg: string;
-    accentRing: string;
     accentBorder: string;
     icon: React.ComponentType<{ className?: string }>;
     pills: Array<{ icon: React.ComponentType<{ className?: string }>; label: string }>;
@@ -40,10 +38,8 @@ const PORTAL_META: Record<
     title: "General Admissions & Pathology",
     description:
       "Access the central system for general patient admissions, pathology records, and hospital operations.",
-    accentText: "text-blue-400",
-    accentBg: "bg-blue-500",
-    accentRing: "ring-blue-500/40",
-    accentBorder: "border-blue-500/40",
+    accentText: "text-teal-300",
+    accentBorder: "border-teal-300/20",
     icon: Building2,
     pills: [
       { icon: Stethoscope, label: "Admissions" },
@@ -56,10 +52,8 @@ const PORTAL_META: Record<
     title: "HSI Center Specialty",
     description:
       "Access the dedicated portal for HSI treatments, related diagnostics, and specialized patient management.",
-    accentText: "text-emerald-400",
-    accentBg: "bg-emerald-500",
-    accentRing: "ring-emerald-500/40",
-    accentBorder: "border-emerald-500/40",
+    accentText: "text-clinic-hsi-on-frame",
+    accentBorder: "border-clinic-hsi-on-frame/20",
     icon: Microscope,
     pills: [
       { icon: Microscope, label: "Diagnostics" },
@@ -127,7 +121,7 @@ export function MobileLogin() {
   const PortalIcon = meta.icon;
 
   return (
-    <div className="min-h-dvh w-full bg-[#020617] text-white relative overflow-x-hidden">
+    <div data-mobile-login data-portal={selectedPortal} className="relative min-h-dvh w-full overflow-x-hidden text-white">
       {/* ── Safe-area aware header ── */}
       <header
         className="px-5 pb-3 flex items-center justify-between"
@@ -170,7 +164,7 @@ export function MobileLogin() {
             <span
               aria-hidden="true"
               data-portal={selectedPortal}
-              className={cn(styles.tabIndicator, selectedPortal === "infertility" ? "bg-emerald-700" : "bg-blue-600")}
+              className={cn(styles.tabIndicator, selectedPortal === "infertility" ? "bg-clinic-hsi" : "bg-teal-700")}
             />
             {(Object.keys(PORTAL_META) as PortalType[]).map((portal) => {
               const isActive = selectedPortal === portal;
@@ -190,15 +184,10 @@ export function MobileLogin() {
                     "relative h-12 px-3 rounded-xl text-xs font-black uppercase tracking-wider",
                     "flex items-center justify-center gap-2",
                     "transition-colors duration-200 cursor-pointer select-none",
-                    "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#020617]",
+                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/80",
                     isActive
-                      ? cn(
-                          "text-white",
-                          portal === "infertility"
-                            ? "focus:ring-emerald-500"
-                            : "focus:ring-blue-500",
-                        )
-                      : "text-white/60 hover:text-white hover:bg-white/5 focus:ring-white/20",
+                      ? "text-white"
+                      : "text-white/70 hover:text-white hover:bg-white/5",
                   )}
                 >
                   <Icon className="w-4 h-4" />
@@ -258,8 +247,10 @@ export function MobileLogin() {
           </div>
 
           <div
+            data-portal={selectedPortal}
             className={cn(
-              "relative overflow-hidden rounded-2xl border bg-slate-900",
+              styles.formCard,
+              "relative overflow-hidden rounded-2xl border",
               meta.accentBorder,
             )}
           >

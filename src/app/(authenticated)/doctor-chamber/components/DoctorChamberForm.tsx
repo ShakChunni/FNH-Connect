@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/modal-animations";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { ModalHeader } from "@/components/ui/ModalHeader";
+import { ClinicalSectionHeading, ClinicalSectionNav } from "@/components/ui/ClinicalFormPieces";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useNotification } from "@/hooks/useNotification";
@@ -93,26 +94,6 @@ const filledInputClassName = (value: string) =>
 const labelClassName =
   "mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm";
 
-const sectionHeaderClassNames: Record<
-  ChamberSection,
-  { wrapper: string; icon: string; text: string }
-> = {
-  patient: {
-    wrapper: "bg-indigo-50 border-indigo-200",
-    icon: "text-indigo-600",
-    text: "text-indigo-700",
-  },
-  doctor: {
-    wrapper: "bg-purple-50 border-purple-200",
-    icon: "text-purple-600",
-    text: "text-purple-700",
-  },
-  billing: {
-    wrapper: "bg-green-50 border-green-200",
-    icon: "text-emerald-700",
-    text: "text-green-700",
-  },
-};
 
 function patientFromVisit(visit: DoctorChamberVisitRecord): DoctorChamberPatientInput {
   return {
@@ -160,7 +141,6 @@ function dateAsInputValue(value: Date | null): string | null {
 }
 
 function SectionHeader({ section }: { section: ChamberSection }) {
-  const config = sectionHeaderClassNames[section];
   const Icon = section === "patient" ? User : section === "doctor" ? Stethoscope : Wallet;
   const title = section === "patient" ? "Patient Information" : section === "doctor" ? "Consulting Doctor" : "Chamber Billing";
   const description = section === "patient"
@@ -169,17 +149,7 @@ function SectionHeader({ section }: { section: ChamberSection }) {
       ? "The consulting doctor is fixed for this private chamber."
       : "Select one or more investigations. The chamber visit charge is fixed at BDT 800.";
 
-  return (
-    <div className={`mb-4 rounded-lg border p-4 shadow-sm transition-colors duration-200 sm:mb-5 sm:rounded-xl sm:p-5 md:mb-6 md:p-6 ${config.wrapper}`}>
-      <div className="flex items-center gap-3 sm:gap-4">
-        <div className="shrink-0 rounded-lg bg-white p-2 shadow-sm sm:rounded-xl sm:p-3"><Icon className={config.icon} size={28} /></div>
-        <div className="flex flex-col">
-          <h3 className="text-base font-bold leading-tight text-slate-800 sm:text-lg md:text-xl">{title}</h3>
-          <p className={`mt-1 text-xs font-medium leading-tight ${config.text}`}>{description}</p>
-        </div>
-      </div>
-    </div>
-  );
+  return <ClinicalSectionHeading icon={Icon} title={title} description={description} />;
 }
 
 export default function DoctorChamberForm({
@@ -475,7 +445,10 @@ export default function DoctorChamberForm({
           style={{ isolation: "isolate", willChange: "opacity", backfaceVisibility: "hidden", perspective: 1000 }}
         >
           <motion.div
-            className=" flex h-[95%] w-full max-w-[95%] flex-col rounded-3xl bg-white shadow-lg sm:h-[90%] sm:max-w-[90%] md:max-w-[85%] lg:max-w-[80%] xl:max-w-[80%]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chamber visit form"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-6xl"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -484,34 +457,18 @@ export default function DoctorChamberForm({
           >
             <ModalHeader
               icon={isEditing ? Activity : Stethoscope}
-              iconColor={isEditing ? "blue" : "green"}
+              iconColor="portal"
               title={isEditing ? `Edit Chamber Visit: ${editingVisit?.visitNumber ?? ""}` : "New Patient Chamber Visit"}
               subtitle={isEditing ? `Patient: ${editingVisit?.patientFullName ?? ""}` : "Enter patient and private chamber billing details"}
               onClose={onClose}
               isDisabled={isBusy}
             >
-              <div className="flex flex-wrap gap-2 sm:gap-3">
-                {sections.map((section) => {
-                  const Icon = section.icon;
-                  const isActive = activeSection === section.id;
-                  return (
-                    <button
-                      key={section.id}
-                      type="button"
-                      onClick={() => scrollToSection(section.id)}
-                      className={`flex h-9 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors sm:h-10 sm:gap-2 sm:rounded-xl sm:px-3 sm:text-sm ${isActive ? "bg-blue-600 text-white" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                      <span className="hidden whitespace-nowrap sm:inline">{section.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ClinicalSectionNav sections={sections} current={activeSection} onSelect={scrollToSection} />
             </ModalHeader>
 
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6">
-              <div className="space-y-6 sm:space-y-8 md:space-y-10">
-                <section id="doctor-chamber-patient" className="scroll-mt-4">
+            <div ref={scrollContainerRef} className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6">
+              <div className="space-y-3 sm:space-y-5">
+                <section id="doctor-chamber-patient" className="clinic-form-group scroll-mt-4">
                   <SectionHeader section="patient" />
                   <div className="space-y-4 sm:space-y-5">
                     <div className="relative">
@@ -648,7 +605,7 @@ export default function DoctorChamberForm({
                   </div>
                 </section>
 
-                <section id="doctor-chamber-doctor" className="scroll-mt-4">
+                <section id="doctor-chamber-doctor" className="clinic-form-group scroll-mt-4">
                   <SectionHeader section="doctor" />
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div><label className={labelClassName}>Consulting Doctor</label><input className={`${inputClassName} border-2 border-purple-200 bg-purple-50 text-purple-900`} value={DOCTOR_CHAMBER_CONFIG.doctorDisplayName} readOnly /></div>
@@ -656,7 +613,7 @@ export default function DoctorChamberForm({
                   </div>
                 </section>
 
-                <section id="doctor-chamber-billing" className="scroll-mt-4">
+                <section id="doctor-chamber-billing" className="clinic-form-group scroll-mt-4">
                   <SectionHeader section="billing" />
                   <div className="space-y-4 sm:space-y-5">
                     <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-3 sm:p-4">
@@ -767,7 +724,7 @@ export default function DoctorChamberForm({
               submitText={isEditing ? "Save Changes" : "Save Chamber Visit"}
               loadingText="Saving..."
               submitIcon={isEditing ? Save : Check}
-              theme={isEditing ? "blue" : "green"}
+              theme="portal"
             />
           </motion.div>
         </motion.div>

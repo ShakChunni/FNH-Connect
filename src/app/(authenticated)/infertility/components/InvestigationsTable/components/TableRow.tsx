@@ -160,7 +160,7 @@ const TableRow: React.FC<TableRowProps> = ({
   const renderCellContent = (header: TableHeader): React.ReactNode => {
     switch (header.key) {
       case "id":
-        return <span className="font-semibold tabular-nums text-emerald-900">{index}</span>;
+        return <span className="font-semibold tabular-nums text-clinic-ink">{index}</span>;
 
       case "patientFullName":
         return (
@@ -168,7 +168,7 @@ const TableRow: React.FC<TableRowProps> = ({
             className="font-medium cursor-pointer group/name"
             onClick={() => onPatientClick?.(row)}
           >
-            <div className="text-slate-900 group-hover/name:text-emerald-700 transition-colors flex items-center gap-2">
+            <div className="text-slate-900 group-hover/name:text-clinic-ink transition-colors flex items-center gap-2">
               <span>{row.patientFullName}</span>
               <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-slate-700">
                 {row.subjectLabel}
@@ -188,7 +188,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "testNumber":
         return (
-          <span className="font-mono text-emerald-900">{row.testNumber}</span>
+          <span className="font-mono text-clinic-ink">{row.testNumber}</span>
         );
 
       case "testDate":

@@ -38,7 +38,7 @@ export function PasswordInput({
   const getInputClassName = () => {
     const focusRingColor = portal === "infertility"
       ? "focus:ring-emerald-500/20 focus:border-emerald-500"
-      : "focus:ring-blue-500/20 focus:border-blue-500";
+      : "focus:ring-teal-600/20 focus:border-teal-600";
 
     // Solid white background with dark text for maximum readability
     const base =
@@ -84,7 +84,7 @@ export function PasswordInput({
           className={`absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg transition-colors ${
             error
               ? "text-red-600 hover:text-red-700 hover:bg-red-100"
-              : "text-slate-500 hover:text-fnh-blue hover:bg-blue-50"
+              : "text-slate-500 hover:text-teal-800 hover:bg-teal-50"
           } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
           aria-label={showPassword ? "Hide password" : "Show password"}
         >

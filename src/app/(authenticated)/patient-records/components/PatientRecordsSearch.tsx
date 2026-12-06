@@ -46,7 +46,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
 
   return (
     <div
-      className="w-full max-w-4xl mx-auto"
+      className="w-full min-w-0"
       style={{ pointerEvents: disabled ? "none" : "auto" }}
     >
       {/* Mobile Layout */}

@@ -1,0 +1,150 @@
+:root {
+  --clinic-general-frame: #152337;
+  --clinic-general-frame-panel: #24364b;
+  --clinic-hsi-frame: #282430;
+  --clinic-hsi-frame-panel: #38313e;
+  --clinic-hsi-deep: #473944;
+  --clinic-hsi: #6c5364;
+  --clinic-hsi-hover: #594351;
+  --clinic-hsi-ink: #594251;
+  --clinic-hsi-soft: #f5f0f3;
+  --clinic-hsi-tint: #ece3e9;
+  --clinic-hsi-line: #e2d7df;
+  --clinic-hsi-on-frame: #e7cedd;
+  --clinic-canvas: #f5f8f7;
+  --clinic-frame: var(--clinic-general-frame);
+  --clinic-accent: #15675e;
+  --clinic-accent-hover: #0f554e;
+  --clinic-accent-ink: #164d48;
+  --clinic-soft: #edf7f3;
+  --clinic-tint: #dcefe8;
+  --clinic-line: #cce4dc;
+  --clinic-cream: #fffdf8;
+  --clinic-rail-panel: var(--clinic-general-frame-panel);
+  --clinic-rail-active: #344760;
+  --clinic-rail-accent: #f1c878;
+}
+
+.infertility-theme,
+html.infertility-portal {
+  --clinic-canvas: #f8f7f8;
+  --clinic-frame: var(--clinic-hsi-frame);
+  --clinic-accent: var(--clinic-hsi);
+  --clinic-accent-hover: var(--clinic-hsi-hover);
+  --clinic-accent-ink: var(--clinic-hsi-ink);
+  --clinic-soft: var(--clinic-hsi-soft);
+  --clinic-tint: var(--clinic-hsi-tint);
+  --clinic-line: var(--clinic-hsi-line);
+  --clinic-cream: #fdfbfc;
+  --clinic-rail-panel: var(--clinic-hsi-frame-panel);
+  --clinic-rail-active: #4a3e50;
+  --clinic-rail-accent: #d3acbf;
+}
+
+html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
+.clinic-ui { --fnh-porcelain: var(--clinic-canvas); }
+
+:is(html, body):has(.clinic-auth-frame),
+.clinic-auth-frame { background: var(--clinic-general-frame); }
+
+/* Match Tailwind's lg breakpoint so the hidden chooser cannot theme the page. */
+@media (width >= 64rem) {
+  :is(html, body, .clinic-auth-frame):has([data-login-stage][data-portal="infertility"]) {
+    background: var(--clinic-hsi-frame);
+  }
+}
+
+@media (width < 64rem) {
+  :is(html, body, .clinic-auth-frame):has([data-mobile-login][data-portal="infertility"]) {
+    background: var(--clinic-hsi-frame);
+  }
+}
+
+.clinic-page-heading {
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--clinic-tint), transparent 66%),
+    linear-gradient(112deg, var(--clinic-cream), white);
+}
+
+.clinic-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 1.375rem;
+  background: white;
+  box-shadow: 0 1px 3px #28394f08;
+}
+
+.clinic-modal-header {
+  background: linear-gradient(110deg, white 40%, var(--clinic-soft));
+}
+
+.clinic-dialog {
+  overflow: hidden;
+  border: 1px solid var(--clinic-line);
+  box-shadow: 0 20px 55px #10182840;
+}
+
+.clinic-dialog-body {
+  min-height: 0;
+  background: var(--clinic-canvas);
+  overscroll-behavior-y: contain;
+}
+
+.clinic-modal-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--clinic-line);
+  background: white;
+}
+
+.clinic-form-group {
+  min-width: 0;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border: 1px solid #e2e8f0;
+  border-radius: 1.125rem;
+  background: white;
+}
+
+.clinic-profile-card {
+  border: 1px solid var(--clinic-line);
+  border-radius: 1.125rem;
+  background: linear-gradient(120deg, var(--clinic-soft), white 56%);
+  overflow: hidden;
+}
+
+.clinic-rail { background: var(--clinic-frame); }
+.clinic-rail-panel { background: var(--clinic-rail-panel); border: 1px solid #ffffff0d; }
+.clinic-rail-link { color: #e5ecf5; }
+.clinic-rail-link:hover { color: white; background: #ffffff13; }
+.clinic-rail-link[aria-current="page"] {
+  color: white;
+  background: var(--clinic-rail-active);
+  box-shadow: inset 3px 0 0 var(--clinic-rail-accent);
+}
+.clinic-rail-link[aria-current="page"]:focus-visible { outline-color: var(--clinic-rail-accent); }
+
+@layer base {
+  :where(.clinic-ui) :where(button, a[href], summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--clinic-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Only small control icons move. Preserve sorting indicators and loading spinners. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.clinic-ui) :where(button, a[href], summary) :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+    transition: translate 190ms var(--ease-standard), rotate 220ms var(--ease-standard), scale 220ms var(--ease-standard);
+  }
+
+  :where(.clinic-ui) :where(button:not(:disabled), a[href], summary):focus-visible :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+    translate: 0 var(--clinic-icon-y, -2px);
+    rotate: var(--clinic-icon-tilt, -7deg);
+    scale: var(--clinic-icon-scale, 1.08);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(.clinic-ui) :where(button:not(:disabled), a[href], summary):hover :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+      translate: 0 var(--clinic-icon-y, -2px);
+      rotate: var(--clinic-icon-tilt, -7deg);
+      scale: var(--clinic-icon-scale, 1.08);
+    }
+  }
+}

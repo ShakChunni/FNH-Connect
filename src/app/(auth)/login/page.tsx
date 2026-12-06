@@ -39,7 +39,7 @@ const PORTAL_LOGOS: Record<
     alt: "Feroza Nursing Home logo",
     width: 433,
     height: 496,
-    wrapperClassName: "border-blue-400/40 bg-blue-950/40",
+    wrapperClassName: "border-teal-300/25 bg-teal-950/30",
     imageClassName: "scale-125",
   },
   infertility: {
@@ -47,7 +47,7 @@ const PORTAL_LOGOS: Record<
     alt: "HSI Center logo",
     width: 500,
     height: 500,
-    wrapperClassName: "border-emerald-300/30 bg-emerald-950/25",
+    wrapperClassName: "border-clinic-hsi-on-frame/30 bg-[var(--clinic-hsi-frame)]/25",
     imageClassName: "scale-125",
   },
 };
@@ -94,8 +94,8 @@ function VersionBadge({ portal }: { portal?: PortalType }) {
       className={cn(
         "inline-flex h-8 items-center rounded-full border px-3 text-2xs font-black uppercase tracking-[0.22em]",
         portal === "infertility"
-          ? "border-emerald-300/20 bg-emerald-950/40 text-emerald-100/70"
-          : "border-blue-300/20 bg-slate-950/35 text-blue-100/70",
+          ? "border-clinic-hsi-on-frame/20 bg-[var(--clinic-hsi-frame)]/40 text-clinic-hsi-on-frame/70"
+          : "border-teal-300/20 bg-slate-950/35 text-teal-100/80",
       )}
     >
       {APP_VERSION}
@@ -187,13 +187,13 @@ function FeatureIconRow({
           key={`${portal}-feature-${index}`}
           className={cn(
             "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border bg-white/[0.055]",
-            portal === "infertility" ? "border-emerald-300/10" : "border-blue-300/10",
+            portal === "infertility" ? "border-clinic-hsi-on-frame/10" : "border-teal-300/10",
           )}
         >
           <Icon
             className={cn(
               "h-5 w-5",
-              portal === "infertility" ? "text-emerald-300" : "text-blue-300",
+              portal === "infertility" ? "text-clinic-hsi-on-frame" : "text-teal-300",
             )}
           />
         </div>
@@ -206,7 +206,7 @@ export default function LoginPage() {
   return (
     <>
       {/* Mobile (< lg): segmented-control layout */}
-      <div className="lg:hidden">
+      <div className="w-full lg:hidden">
         <MobileLogin />
       </div>
       {/* Desktop (lg+): two-panel split-screen layout */}
@@ -228,26 +228,6 @@ function LoginPageDesktop() {
     if (!nextFocusId.current) return;
     document.getElementById(nextFocusId.current)?.focus({ preventScroll: true });
     nextFocusId.current = null;
-  }, [selectedPortal]);
-
-  // Sync body background and layout wrapper with selected portal
-  React.useEffect(() => {
-    const wrapper = document.getElementById("auth-layout-wrapper");
-
-    if (selectedPortal === "infertility") {
-      document.documentElement.style.backgroundColor = "#022c22";
-      document.body.style.backgroundColor = "#022c22";
-      if (wrapper) wrapper.style.backgroundColor = "#022c22";
-    } else {
-      document.documentElement.style.backgroundColor = "#020617";
-      document.body.style.backgroundColor = "#020617";
-      if (wrapper) wrapper.style.backgroundColor = "#020617";
-    }
-    return () => {
-      document.documentElement.style.backgroundColor = "";
-      document.body.style.backgroundColor = "";
-      if (wrapper) wrapper.style.backgroundColor = "";
-    };
   }, [selectedPortal]);
 
   const handleLogin = useCallback(
@@ -321,7 +301,7 @@ function LoginPageDesktop() {
                 type="button"
                 aria-label="Open General portal"
                 onClick={(event) => handlePortalClick("general", event.detail === 0)}
-                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue-300"
+                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-teal-300"
               />
             )}
 
@@ -338,9 +318,9 @@ function LoginPageDesktop() {
                 <PortalLogo portal="general" />
                 <div>
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
-                    FNH <span className="text-blue-500">Connect</span>
+                    FNH <span className="text-teal-300">Connect</span>
                   </h1>
-                  <p className="text-2xs font-bold text-blue-400/60 uppercase tracking-[0.3em]">
+                  <p className="text-2xs font-bold text-teal-100/70 uppercase tracking-[0.3em]">
                     Hospital Management
                   </p>
                 </div>
@@ -362,11 +342,11 @@ function LoginPageDesktop() {
                             General Admissions <br />
                             & Pathology.
                           </h2>
-                          <p className="text-blue-200/60 text-sm font-medium leading-relaxed">
+                          <p className="text-teal-100/75 text-sm font-medium leading-relaxed">
                             Access the central system for general patient admissions, pathology records, and hospital operations.
                           </p>
                         </div>
-                        <div className="rounded-2xl border border-blue-500/20 bg-[#0f172a] p-6 lg:p-8">
+                        <div className={cn(styles.formCard, "rounded-2xl border border-teal-300/20 p-6 lg:p-8")}>
                           <LoginForm
                             onSubmit={handleLogin}
                             isLoading={isLoading}
@@ -385,12 +365,12 @@ function LoginPageDesktop() {
                       <PortalGhostLogo portal="general" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
                         <div className="max-w-md">
-                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-blue-300">
+                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-teal-200">
                             <Building2 className="w-3 h-3" /> System Primary
                           </div>
                           <h2 className="mb-8 text-5xl font-black leading-[0.9] tracking-tighter text-white lg:text-7xl">
                             General <br />
-                            <span className="text-blue-500">Operations.</span>
+                            <span className="text-teal-300">Operations.</span>
                           </h2>
                           <p className="text-lg font-medium leading-relaxed text-slate-400">
                             Manage admissions, pathology, and hospital-wide patient records in one unified interface.
@@ -418,7 +398,7 @@ function LoginPageDesktop() {
                 type="button"
                 aria-label="Open HSI Center portal"
                 onClick={(event) => handlePortalClick("infertility", event.detail === 0)}
-                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-emerald-300"
+                className="absolute inset-0 z-20 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-clinic-hsi-on-frame"
               />
             )}
 
@@ -435,9 +415,9 @@ function LoginPageDesktop() {
                 <PortalLogo portal="infertility" />
                 <div className="text-right">
                   <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
-                     HSI <span className="text-emerald-500">Center</span>
+                     HSI <span className="text-clinic-hsi-on-frame">Center</span>
                   </h1>
-                  <p className="text-2xs font-bold text-emerald-400/60 uppercase tracking-[0.3em]">
+                  <p className="text-2xs font-bold text-clinic-hsi-on-frame/75 uppercase tracking-[0.3em]">
                      Infertility Portal
                   </p>
                 </div>
@@ -459,11 +439,11 @@ function LoginPageDesktop() {
                              HSI Center <br />
                              Specialty.
                            </h2>
-                           <p className="text-emerald-200/60 text-sm font-medium leading-relaxed">
+                           <p className="text-clinic-hsi-on-frame/80 text-sm font-medium leading-relaxed">
                              Access the dedicated portal for HSI treatments, related diagnostics, and specialized patient management.
                            </p>
                         </div>
-                        <div className="rounded-2xl border border-emerald-500/20 bg-[#022c22] p-6 lg:p-8">
+                        <div data-portal="infertility" className={cn(styles.formCard, "rounded-2xl border border-clinic-hsi-on-frame/20 p-6 lg:p-8")}>
                           <LoginForm
                             onSubmit={handleLogin}
                             isLoading={isLoading}
@@ -482,12 +462,12 @@ function LoginPageDesktop() {
                       <PortalGhostLogo portal="infertility" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
                         <div className="max-w-md">
-                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-emerald-300">
+                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-clinic-hsi-on-frame/20 bg-clinic-hsi-on-frame/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-clinic-hsi-on-frame">
                             <Microscope className="w-3 h-3" /> Infertility Care
                           </div>
                            <h2 className="mb-8 text-5xl font-black leading-[0.9] tracking-tighter text-white lg:text-7xl">
                              HSI Center <br />
-                             <span className="text-emerald-500">Unit.</span>
+                             <span className="text-clinic-hsi-on-frame">Unit.</span>
                            </h2>
                            <p className="text-lg font-medium leading-relaxed text-slate-400">
                              Dedicated tools for HSI diagnostics, treatment planning, and specialized management.

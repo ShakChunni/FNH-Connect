@@ -82,7 +82,7 @@ const ShiftTable: React.FC<ShiftTableProps> = ({
       {shifts.length > 0 && <div className="hidden w-full overflow-x-auto @[52rem]:block">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="bg-[#eaf3f0] text-slate-800">
+            <tr className="bg-fnh-navy text-white">
               <th
                 className={cn(
                   "px-4 py-3 text-xs font-semibold uppercase tracking-wide",

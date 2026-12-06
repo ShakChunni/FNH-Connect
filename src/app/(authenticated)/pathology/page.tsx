@@ -5,6 +5,7 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Microscope } from "lucide-react";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataPathology from "./components/AddNewData/AddNewDataPathology";
 import EditDataPathology from "./components/EditData/EditDataPathology";
@@ -171,10 +172,12 @@ const PathologyManagement = React.memo(() => {
       <div className="mx-auto w-full max-w-full px-3 sm:px-4 lg:px-6 pt-16 sm:pt-12 lg:pt-2">
         <div className="space-y-4 sm:space-y-5 lg:space-y-6 w-full">
           {/* Page Header with Title and New Patient Button */}
-          <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
+          <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="Pathology Patients"
-              subtitle="Manage pathology tests, track payments, and monitor test results"
+              eyebrow="Laboratory"
+              icon={Microscope}
+              subtitle="Record test orders, check results, and review receipts."
               actions={
                 <NewPatientButton
                   onClick={actions.openAddModal}
@@ -193,7 +196,7 @@ const PathologyManagement = React.memo(() => {
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
+              className="clinic-panel overflow-hidden"
             >
               {showLoadError ? (
                 <div role="alert" className="p-8 text-center">
@@ -209,11 +212,17 @@ const PathologyManagement = React.memo(() => {
                   </button>
                 </div>
               ) : (
-                <PatientTable
-                  tableData={tableData}
-                  isLoading={isLoading}
-                  onEdit={handleOpenEditPopup}
-                />
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-3 py-2.5 sm:px-4">
+                    <h2 className="text-sm font-semibold text-slate-900">Patient records</h2>
+                    <p className="text-xs text-slate-600">Select a patient’s name to open their overview.</p>
+                  </div>
+                  <PatientTable
+                    tableData={tableData}
+                    isLoading={isLoading}
+                    onEdit={handleOpenEditPopup}
+                  />
+                </>
               )}
             </div>
 

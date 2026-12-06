@@ -108,8 +108,8 @@ const InfertilityCashTrackingPage = () => {
 
           {/* Filters */}
           <div className="px-1 sm:px-2 lg:px-4">
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 items-center">
-              <div className="flex-1 min-w-[240px] relative">
+            <div className="flex flex-col items-stretch gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-center">
+              <div className="relative w-full min-w-0 flex-1 md:w-auto md:min-w-48">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"

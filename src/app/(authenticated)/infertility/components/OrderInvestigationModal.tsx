@@ -244,19 +244,20 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
     <ModalShell
       isOpen={isOpen}
       onClose={handleClose}
-      className="w-full max-w-[95%] sm:max-w-[80%] md:max-w-[70%] lg:max-w-[60%] h-[90%] rounded-3xl overflow-hidden flex flex-col"
+      ariaLabel="Order Investigation"
+      className="clinic-dialog h-[min(92dvh,54rem)] w-full max-w-4xl rounded-2xl sm:rounded-3xl"
     >
       <div ref={popupRef} className="flex h-full flex-col">
         <ModalHeader
           icon={Beaker}
-          iconColor="green"
+          iconColor="portal"
           title="Order Investigation"
           subtitle={`Create investigation order for ${patient.patientFullName}`}
           onClose={handleClose}
           isDisabled={isSubmitting}
         />
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
+        <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6">
           <div className="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
@@ -421,7 +422,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
           submitText={checkout.receipt ? "Reprint receipt" : checkout.unconfirmed ? "Retry same save" : "Save & Print"}
           loadingText="Ordering..."
           submitIcon={Save}
-          theme="green"
+          theme="portal"
         />
       </div>
     </ModalShell>

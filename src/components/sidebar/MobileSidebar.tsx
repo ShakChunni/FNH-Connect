@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Settings } from "lucide-react";
+import { LogOut, Menu, Settings, X } from "lucide-react";
 import Image from "next/image";
 import { getNavigationItems } from "./navigation";
 import { useAuth } from "@/app/AuthContext";
@@ -12,14 +12,13 @@ import { useEndShift } from "@/hooks/useEndShift";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { canAccessApplicationPath, getDefaultRouteForRole } from "@/lib/roles";
 
-const SIDEBAR_BG = "var(--fnh-black)"; // FNH Black
-const CONTAINER_BG = "var(--sidebar)"; // Dark navy
-
 export default function MobileSidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const pathname = usePathname();
   const overlayRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
   const {
     user,
@@ -55,6 +54,18 @@ export default function MobileSidebar() {
   const handleClose = useCallback(() => {
     setIsOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    drawerCloseRef.current?.focus({ preventScroll: true });
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      handleClose();
+      toggleRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [isOpen, handleClose]);
 
   const handleOverlayClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -131,22 +142,24 @@ export default function MobileSidebar() {
     <>
       {/* ... header ... (omitted for brevity in replacement, but kept logic same) */}
       <header
-        className="lg:hidden fixed top-0 left-0 right-0 z-40 flex h-16 items-center gap-3 px-2 text-fnh-navy bg-white border-b border-slate-200"
+        className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b border-clinic-line bg-white px-3 text-slate-900 lg:hidden"
       >
         <button
+          ref={toggleRef}
           onClick={handleToggle}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-xl transition-colors text-slate-900 hover:bg-slate-100 active:bg-slate-200"
+          className="grid size-10 place-items-center rounded-xl bg-clinic-soft text-clinic-ink transition-colors hover:bg-clinic-tint"
           aria-label="Toggle navigation"
           aria-expanded={isOpen}
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <Link href={homeRoute} className="flex flex-1 flex-col">
+        <Link href={homeRoute} className="flex min-w-0 flex-1 flex-col">
           <span className="text-base font-semibold text-slate-900">
             {portal === "infertility" ? "HSI Center" : "FNH Connect"}
           </span>
         </Link>
+        <span className="rounded-full bg-clinic-soft px-2 py-1 text-[11px] font-semibold text-clinic-ink">{portal === "infertility" ? "HSI portal" : "General"}</span>
       </header>
 
       {isOpen && (
@@ -158,16 +171,16 @@ export default function MobileSidebar() {
       )}
 
       <aside
-        className={`lg:hidden fixed left-0 top-0 z-40 h-dvh w-full max-w-[20rem] transform bg-sidebar text-sidebar-foreground transition-transform duration-250 ease-standard ${
+        aria-label="Mobile navigation"
+        inert={!isOpen}
+        className={`clinic-rail fixed top-0 left-0 z-40 h-dvh w-full max-w-[20rem] transform text-white shadow-xl transition-transform duration-250 ease-standard motion-reduce:transition-none lg:hidden ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
-        style={{ background: SIDEBAR_BG }}
       >
         <nav className="flex h-full flex-col gap-3 px-3 pb-4 pt-4 overflow-y-auto">
           {/* First Container: Logo, Text, and Navigation */}
           <div
-            className="rounded-2xl p-3 shrink-0"
-            style={{ background: CONTAINER_BG }}
+            className="clinic-rail-panel shrink-0 rounded-2xl p-3"
           >
             <div className="flex items-center justify-between gap-2 mb-2 px-1">
               <div className="flex items-center gap-2">
@@ -193,11 +206,12 @@ export default function MobileSidebar() {
                 </div>
               </div>
               <button
-                onClick={handleClose}
+                ref={drawerCloseRef}
+                onClick={() => { handleClose(); toggleRef.current?.focus({ preventScroll: true }); }}
                 className="inline-flex h-8 w-8 items-center justify-center text-white/70 transition-colors hover:text-white shrink-0"
                 aria-label="Close navigation"
               >
-                <Menu className="h-4 w-4" />
+                <X aria-hidden className="size-4" />
               </button>
             </div>
             {/* Navigation inside first container - Scrollable */}
@@ -218,20 +232,13 @@ export default function MobileSidebar() {
                       <Link
                         href={item.href}
                         onClick={handleClose}
-                        className={`group flex items-center rounded-xl px-2 py-2 text-xs font-medium transition-colors duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
-                          isActive
-                            ? "bg-white/15 text-white border-r-4 border-yellow-400"
-                            : "text-white/85 hover:bg-white/10 hover:text-white"
-                        } gap-2`}
+                        aria-current={isActive ? "page" : undefined}
+                        className="clinic-rail-link flex min-h-11 items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-medium transition-colors"
                       >
                         <span
-                          className={`flex h-7 w-7 min-w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
-                            isActive
-                              ? "bg-white/15 text-white"
-                              : "text-white/70 group-hover:text-white"
-                          }`}
+                          className="clinic-rail-icon grid size-8 shrink-0 place-items-center rounded-lg"
                         >
-                          <Icon className="h-4 w-4" />
+                          <Icon aria-hidden className="size-4" />
                         </span>
                         <span className="whitespace-nowrap">{item.label}</span>
                       </Link>
@@ -260,8 +267,7 @@ export default function MobileSidebar() {
               />
 
               <div
-                className="rounded-2xl px-3 py-2"
-                style={{ background: CONTAINER_BG }}
+                className="clinic-rail-panel rounded-2xl px-3 py-2"
               >
                 <div
                   className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"

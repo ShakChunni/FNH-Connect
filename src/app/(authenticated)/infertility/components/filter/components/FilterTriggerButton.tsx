@@ -84,7 +84,7 @@ export const FilterTriggerButton: React.FC<FilterTriggerButtonProps> = ({
         transition duration-200 ease-out
         ${
           activeCount > 0
-            ? "border-emerald-600 bg-emerald-50"
+            ? "border-clinic bg-clinic-soft"
             : "border-slate-200 shadow-sm hover:border-slate-300 "
         }
         ${disabled ? "opacity-50 pointer-events-none" : "cursor-pointer"}
@@ -93,12 +93,12 @@ export const FilterTriggerButton: React.FC<FilterTriggerButtonProps> = ({
     >
       <SlidersHorizontal
         className={`w-4 h-4 transition-colors duration-200 ${
-          activeCount > 0 ? "text-emerald-700" : "text-slate-500 group-hover:text-slate-600"
+          activeCount > 0 ? "text-clinic-ink" : "text-slate-500 group-hover:text-slate-600"
         }`}
       />
       <span
         className={`text-sm font-medium transition-colors duration-200 ${
-          activeCount > 0 ? "text-emerald-700" : "text-slate-600 group-hover:text-slate-900"
+          activeCount > 0 ? "text-clinic-ink" : "text-slate-600 group-hover:text-slate-900"
         }`}
       >
         Filters
@@ -108,7 +108,7 @@ export const FilterTriggerButton: React.FC<FilterTriggerButtonProps> = ({
         <span
           className="absolute -top-1.5 -right-1.5 flex items-center justify-center
             min-w-[20px] h-5 px-1.5 rounded-full
-            bg-emerald-600 text-white text-2xs font-bold
+            bg-clinic text-white text-2xs font-bold
             animate-in fade-in duration-150"
         >
           {activeCount}

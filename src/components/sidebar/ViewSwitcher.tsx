@@ -186,7 +186,7 @@ export default function ViewSwitcher({
                         <div
                           className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center ${
                             view.id === "infertility"
-                              ? "bg-emerald-500/20 text-emerald-300"
+                              ? "bg-violet-500/20 text-violet-300"
                               : "bg-blue-500/20 text-blue-300"
                           }`}
                         >

@@ -138,7 +138,7 @@ export default function DoctorChamberSearch({
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl" style={{ pointerEvents: disabled ? "none" : "auto" }}>
+    <div className="w-full min-w-0" style={{ pointerEvents: disabled ? "none" : "auto" }}>
       <div className="flex flex-col gap-3 sm:hidden">
         <div
           className={`flex h-11 w-full items-center rounded-full border bg-white transition-colors duration-200 ${

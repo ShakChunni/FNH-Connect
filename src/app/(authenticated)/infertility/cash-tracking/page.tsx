@@ -91,11 +91,11 @@ const StatCard: React.FC<StatCardProps> = ({
       subtitle: "text-rose-700",
     },
     violet: {
-      bg: "bg-violet-50",
-      border: "border-violet-100",
-      icon: "text-violet-600",
-      title: "text-violet-800",
-      subtitle: "text-violet-700",
+      bg: "bg-clinic-soft",
+      border: "border-clinic-line",
+      icon: "text-clinic",
+      title: "text-clinic-ink",
+      subtitle: "text-clinic-ink",
     },
     amber: {
       bg: "bg-amber-50",

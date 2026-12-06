@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
 import { getSessionCashUTCDateRange } from "@/lib/timezone";
 import { GENERAL_TO_INFERTILITY_TRANSFER_MARKER } from "@/lib/infertilityTransfer";
-import { isGeneralAdmissionDepartment } from "@/lib/dashboardCashDepartments";
+import { isGeneralAdmissionDepartment, isGeneralCashDepartment } from "@/lib/dashboardCashDepartments";
 import {
   parseSessionCashStaffId,
   resolveSessionCashStaffContext,
@@ -112,13 +112,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, data: await getDashboardHsiCash(staffContext, { startDate, endDate, periodLabel }, false) });
     }
 
-    // Every active department is available individually. The separate
-    // "admission" mode groups only General Admission departments.
-    const departments = await prisma.department.findMany({
+    // HSI has its own ledger. Filtering choices do not change existing
+    // General ledger totals when "All General Departments" is selected.
+    const departments = (await prisma.department.findMany({
       where: { isActive: true },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
-    });
+    })).filter(department => isGeneralCashDepartment(department.name));
     const allowedDepartmentIds = new Set(
       departments.map((department) => department.id),
     );

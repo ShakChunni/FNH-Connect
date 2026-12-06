@@ -1,3 +1,4 @@
+import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   User,
@@ -76,27 +77,8 @@ const AdmissionPatientInformation: React.FC<
   };
 
   return (
-    <div id="patient" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
-      {/* Header */}
-      <div
-        className={`bg-indigo-50 border-indigo-200 rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-sm border transition-colors`}
-      >
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <User className={"text-indigo-600"} size={28} />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center">
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
-                Patient Information
-              </h3>
-            </div>
-            <p className="text-indigo-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
-              {getDescription()}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div>
+      <ClinicalSectionHeading icon={User} title="Patient Information" description={getDescription()} />
 
       {/* Patient Form Content */}
       <div className="space-y-4">

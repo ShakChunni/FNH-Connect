@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Printer, RefreshCw, FileText, List } from "lucide-react";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import motion from "@/components/ui/icon-motion.module.css";
@@ -35,6 +35,8 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const printButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setIsDropdownOpen(false), [ledgerLabel]);
 
   const handleSummaryReport = () => {
     onGenerateReport();
@@ -134,7 +136,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
         >
           <RefreshCw
             className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-              isFetching ? "animate-spin" : ""
+              isFetching ? "motion-safe:animate-spin" : ""
             }`}
           />
         </button>

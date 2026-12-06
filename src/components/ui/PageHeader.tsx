@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Layers3 } from "lucide-react";
 
 export interface PageHeaderProps {
   /** Main title of the page */
@@ -11,6 +12,8 @@ export interface PageHeaderProps {
   actions?: React.ReactNode;
   /** Additional CSS classes for the container */
   className?: string;
+  eyebrow?: string;
+  icon?: React.ElementType;
 }
 
 /**
@@ -23,18 +26,23 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   subtitle,
   actions,
   className = "",
+  eyebrow,
+  icon: Icon = Layers3,
 }) => {
   return (
-    <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 ${className}`}
-    >
+    <header className={`clinic-page-heading flex min-w-0 flex-col gap-3.5 rounded-[1.55rem] border border-clinic-line p-4 shadow-xs sm:p-5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:px-6 ${className}`}>
       {/* Left: Title and Subtitle */}
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-fnh-navy-dark tracking-tight">
+        {eyebrow && (
+          <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold tracking-wider text-clinic-ink uppercase">
+            <Icon aria-hidden size={14} />{eyebrow}
+          </p>
+        )}
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-0.5 sm:mt-1 text-sm sm:text-base text-slate-500 font-normal">
+          <p className="mt-1 max-w-[58ch] text-sm text-slate-600">
             {subtitle}
           </p>
         )}
@@ -42,11 +50,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
       {/* Right: Actions */}
       {actions && (
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
           {actions}
         </div>
       )}
-    </div>
+    </header>
   );
 };
 

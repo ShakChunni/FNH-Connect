@@ -23,7 +23,7 @@ export const ExportActionBar: React.FC<{ recordCount?: number }> = ({ recordCoun
     >
       <div className="flex items-center gap-3 bg-white border border-slate-200 px-4 py-3 rounded-2xl shadow-lg">
         <div className="flex items-center gap-2 pr-4 border-r border-slate-100">
-          <div className="flex items-center justify-center w-6 h-6 bg-emerald-600 text-white text-2xs font-bold rounded-full">
+          <div className="flex items-center justify-center w-6 h-6 bg-clinic text-white text-2xs font-bold rounded-full">
             {activeCount}
           </div>
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -36,7 +36,7 @@ export const ExportActionBar: React.FC<{ recordCount?: number }> = ({ recordCoun
           
           <button
             onClick={clearAllFilters}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-500 hover:text-emerald-700 transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-500 hover:text-clinic-ink transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Clear filters

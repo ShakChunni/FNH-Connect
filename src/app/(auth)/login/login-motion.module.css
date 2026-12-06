@@ -4,7 +4,7 @@
   --portal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   grid-template-columns: var(--portal-split) minmax(0, 1fr);
   isolation: isolate;
-  background: linear-gradient(140deg, #111827, #064e3b 52%, #022c22);
+  background: linear-gradient(140deg, var(--clinic-hsi-frame-panel), var(--clinic-hsi-frame) 72%);
 }
 
 .stage[data-portal="general"] {
@@ -21,7 +21,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(130deg, #1e293b, #0f172a 60%, #020617);
+  background: linear-gradient(130deg, var(--clinic-general-frame-panel), var(--clinic-general-frame) 76%);
   border-inline-end: 1px solid rgb(255 255 255 / 8%);
   transform: translate3d(calc(var(--portal-split) - 100%), 0, 0);
   transition: transform 440ms var(--portal-ease);
@@ -50,6 +50,9 @@
   --rise: 4px;
   animation-duration: 260ms;
 }
+
+.formCard { background: var(--clinic-general-frame-panel); }
+.formCard[data-portal="infertility"] { background: var(--clinic-hsi-frame-panel); }
 
 .tabIndicator {
   position: absolute;

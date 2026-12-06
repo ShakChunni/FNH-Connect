@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRightLeft, CircleAlert } from "lucide-react";
+import { ArrowRightLeft, ChevronDown, CircleAlert } from "lucide-react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
-import { ModalShell } from "@/components/ui/ModalShell";
-import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
+import { WorkspaceAction } from "@/components/ui/WorkspaceControls";
 import { useAuth } from "@/app/AuthContext";
 import { useNotification } from "@/hooks/useNotification";
 import { api } from "@/lib/axios";
@@ -16,7 +15,7 @@ import type { reviewOrTransferPathology } from "@/services/pathologyHsiTransfer"
 type Result = Awaited<ReturnType<typeof reviewOrTransferPathology>>;
 const currency = (value: string) => `৳${Number(value).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
-export default function MoveToHsi({ id }: { id: number }) {
+export default function MoveToHsi({ id, onBusyChange, onTransferred }: { id: number; onBusyChange: (busy: boolean) => void; onTransferred: () => void }) {
   const { user } = useAuth();
   const { showNotification } = useNotification();
   const client = useQueryClient();
@@ -33,18 +32,20 @@ export default function MoveToHsi({ id }: { id: number }) {
   }
 
   async function preview() {
-    setOpen(true); setBusy(true); setError(null); setData(null); setChecked(false);
+    if (busy) return;
+    setOpen(true); setBusy(true); onBusyChange?.(true); setError(null); setData(null); setChecked(false);
     try { setData((await api.get<{ data: Result }>(path, { timeout: 30000 })).data.data); }
     catch (error) { setError(failure(error)); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusyChange?.(false); }
   }
 
   async function confirm() {
     if (data?.status !== "preview" || busy) return;
-    setBusy(true); setError(null);
+    setBusy(true); onBusyChange?.(true); setError(null);
     try {
       const { data: response } = await api.post<{ data: Result }>(path, { revision: data.revision, confirmClosedShifts: checked }, { timeout: 30000 });
       if (response.data.status !== "preview") {
+        onTransferred();
         showNotification(`Pathology archived. HSI case ${response.data.hsiCase}, receipt ${response.data.hsiInvestigation}.`, "success");
         for (const key of ["pathologyPatients", "infertilityPatients", "infertilityTestPatients", "cash-handover", "session-cash", "dashboard", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "admin-shifts", "admin-shift-details"]) {
           void client.invalidateQueries({ queryKey: [key] });
@@ -52,18 +53,25 @@ export default function MoveToHsi({ id }: { id: number }) {
       }
       setData(response.data);
     } catch (error) { setError(failure(error)); setData(null); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusyChange?.(false); }
   }
 
   if (!user || !isAdminRole(user.role)) return null;
   const review = data?.status === "preview" ? data : null;
-  return <>
-    <button type="button" onClick={() => void preview()} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-50 px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">
-      <ArrowRightLeft size={15} aria-hidden />Move to HSI
-    </button>
-    <ModalShell isOpen={open} onClose={() => { if (!busy) setOpen(false); }} className="w-[min(94vw,600px)] max-h-[90dvh] rounded-3xl overflow-hidden flex flex-col">
-      <ModalHeader icon={ArrowRightLeft} iconColor="green" title="Move to HSI" subtitle="Review the case and cash impact before confirming." onClose={() => setOpen(false)} isDisabled={busy} />
-      <div className="overflow-y-auto px-5 py-4 text-sm text-slate-700 space-y-4">
+  return (
+    <details className="clinic-panel group overflow-hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-slate-800 hover:bg-clinic-soft [&::-webkit-details-marker]:hidden">
+        <span className="inline-flex items-center gap-2"><ArrowRightLeft aria-hidden size={16} className="text-clinic-ink" /> Transfer options</span>
+        <ChevronDown aria-hidden size={16} className="motion-safe:transition-transform group-open:rotate-180" />
+      </summary>
+      {!open ? (
+        <div className="space-y-3 border-t border-slate-100 p-4">
+          <p className="text-sm text-slate-600">Move a receipt entered in the wrong portal. Review the destination and linked cash before confirming.</p>
+          <WorkspaceAction variant="secondary" icon={ArrowRightLeft} onClick={() => void preview()}>Move to HSI</WorkspaceAction>
+        </div>
+      ) : (
+       <>
+        <div className="space-y-4 border-t border-slate-100 p-4 text-sm text-slate-700">
         {busy && !data && <p role="status">Checking the receipt and linked cash…</p>}
         {error && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">{error}</p>}
         {review && <>
@@ -78,9 +86,15 @@ export default function MoveToHsi({ id }: { id: number }) {
           {review.closedShiftIds.length > 0 && <label className="flex items-start gap-2 rounded-xl bg-amber-50 p-3"><input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)} /> <span>I reviewed the closed shifts. Keep their physical closing counts and update the recorded variance.</span></label>}
         </>}
         {data && data.status !== "preview" && <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">Available in HSI case <strong>{data.hsiCase}</strong> as receipt <strong>{data.hsiInvestigation}</strong>. The original number remains reserved.</p>}
-      </div>
-      {!data && error && !busy && <button type="button" className="m-4 rounded-lg border border-teal-200 px-4 py-2 text-left text-teal-800" onClick={() => void preview()}><CircleAlert className="inline mr-2" size={16} /> Refresh preview</button>}
-      {review && <ModalFooter onCancel={() => setOpen(false)} onSubmit={() => void confirm()} isSubmitting={busy} isDisabled={!!review.closedShiftIds.length && !checked} submitText="Confirm move" loadingText="Moving…" theme="green" />}
-    </ModalShell>
-  </>;
+        </div>
+        {!data && error && !busy && (
+          <div className="mx-4 mb-4">
+            <WorkspaceAction variant="secondary" icon={CircleAlert} onClick={() => void preview()}>Refresh preview</WorkspaceAction>
+          </div>
+        )}
+        {review && <ModalFooter onCancel={() => setOpen(false)} onSubmit={() => void confirm()} isSubmitting={busy} isDisabled={!!review.closedShiftIds.length && !checked} submitText="Confirm move" loadingText="Moving…" theme="portal" />}
+       </>
+      )}
+    </details>
+  );
 }

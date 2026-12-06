@@ -50,7 +50,7 @@ const DoctorItem = memo(
           disabled
             ? "cursor-not-allowed text-slate-500"
             : isSelected
-              ? "bg-emerald-100 border-l-4 border-emerald-600"
+              ? "bg-clinic-tint border-l-4 border-clinic"
               : "hover:bg-blue-900 hover:text-white"
         }`}
       >
@@ -197,7 +197,7 @@ const OrderingDoctorDropdown: React.FC<OrderingDoctorDropdownProps> = ({
           ) : selectedDoctorName ? (
             <>
               {selfEntry && value === selfEntry.id ? (
-                <UserCircle2 size={16} className="text-emerald-700" />
+                <UserCircle2 size={16} className="text-clinic-ink" />
               ) : (
                 <Stethoscope size={16} className="text-blue-600" />
               )}

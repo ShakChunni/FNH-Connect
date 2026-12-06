@@ -126,8 +126,8 @@ const InvestigationSubjectSelector: React.FC<
         />
       </div>
 
-      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 px-4 py-3">
-        <p className="text-xs font-semibold text-emerald-900">
+      <div className="rounded-2xl border border-clinic-line bg-clinic-soft/70 px-4 py-3">
+        <p className="text-xs font-semibold text-clinic-ink">
           If both people need tests today, save one investigation for the patient
           and add a second investigation for the spouse under the same case.
         </p>

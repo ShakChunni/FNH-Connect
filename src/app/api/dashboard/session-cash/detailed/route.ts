@@ -14,7 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
 import { GENERAL_TO_INFERTILITY_TRANSFER_MARKER } from "@/lib/infertilityTransfer";
-import { isGeneralAdmissionDepartment } from "@/lib/dashboardCashDepartments";
+import { isGeneralAdmissionDepartment, isGeneralCashDepartment } from "@/lib/dashboardCashDepartments";
 import { getDepartmentCode, getTwoDigitYear } from "@/lib/registrationNumber";
 import { formatBDT, getSessionCashUTCDateRange } from "@/lib/timezone";
 import {
@@ -140,12 +140,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, data: await getDashboardHsiCash(staffContext, { startDate, endDate, periodLabel }, true) });
     }
 
-    // Every active department is available individually. The separate
-    // "admission" mode groups only General Admission departments.
-    const departments = await prisma.department.findMany({
+    // Use the same General-only filter choices as the dashboard tracker.
+    const departments = (await prisma.department.findMany({
       where: { isActive: true },
       select: { id: true, name: true },
-    });
+    })).filter(department => isGeneralCashDepartment(department.name));
     const allowedDepartmentIds = new Set(
       departments.map((department) => department.id),
     );

@@ -69,9 +69,10 @@ export function useSessionCashData(options: UseSessionCashDataOptions, viewer: {
 
   const query = useQuery({
     queryKey: ["session-cash", viewer?.id, viewer?.role, queryParams],
-    queryFn: async (): Promise<SessionCashDataResult> => {
+    queryFn: async ({ signal }): Promise<SessionCashDataResult> => {
       const response = await api.get<SessionCashApiResponse>(
         `/dashboard/session-cash?${queryParams}`,
+        { signal },
       );
 
       if (!response.data.success) {

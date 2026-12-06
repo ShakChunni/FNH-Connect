@@ -6,7 +6,7 @@ import {
   ADMISSION_STATUS_OPTIONS,
 } from "../../../../types";
 import { ModalHeader } from "@/components/ui/ModalHeader";
-import { ModalShell } from "@/components/ui/ModalShell";
+import { ClinicalOverviewShell } from "@/components/ui/ClinicalOverviewShell";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ProfileCard } from "./components/ProfileCard";
 import { FinancialOverview } from "./components/FinancialOverview";
@@ -75,14 +75,14 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
   );
 
   return (
-    <ModalShell
+    <ClinicalOverviewShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[90%] md:max-w-[85%] lg:max-w-[80%] h-[80vh] sm:h-[90vh] rounded-3xl overflow-hidden flex flex-col"
+      label="Admission Overview"
     >
       <ModalHeader
         icon={Activity}
-        iconColor="purple"
+        iconColor="portal"
         title="Admission Overview"
         subtitle="Complete admission details and billing information."
         onClose={onClose}
@@ -149,8 +149,8 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
       </ModalHeader>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6 lg:p-8">
-        <div className="space-y-6 lg:space-y-8 pb-8">
+      <div className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6">
+        <div className="space-y-4 pb-3 lg:space-y-6">
           {/* Profile Section */}
           <ProfileCard patient={patient} />
 
@@ -171,7 +171,7 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
       </div>
 
       {/* Custom Footer with Print Buttons */}
-      <div className="border-t border-slate-200 bg-slate-50 px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -181,7 +181,7 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
               className="inline-flex h-9 items-center justify-center gap-2 p-2 sm:px-3 sm:py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <FileText className="w-4 h-4" />
-              <span className="hidden sm:inline">Admission Form</span>
+              <span className="sr-only sm:not-sr-only">Admission Form</span>
             </button>
             <button
               type="button"
@@ -189,7 +189,7 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
               className="inline-flex h-9 items-center justify-center gap-2 p-2 sm:px-3 sm:py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">Patient Invoice</span>
+              <span className="sr-only sm:not-sr-only">Patient Invoice</span>
             </button>
           </div>
 
@@ -201,20 +201,20 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
               className="inline-flex h-9 items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <X className="w-4 h-4 sm:hidden" />
-              <span className="hidden sm:inline">Close</span>
+              <span className="sr-only sm:not-sr-only">Close</span>
             </button>
             <button
               type="button"
               onClick={handleEdit}
-              className="inline-flex h-9 items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-xs sm:text-sm font-medium cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 p-2 sm:px-4 sm:py-2 bg-clinic hover:bg-clinic-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <Edit className="w-4 h-4" />
-              <span className="hidden sm:inline">Edit</span>
+              <span className="sr-only sm:not-sr-only">Edit</span>
             </button>
           </div>
         </div>
       </div>
-    </ModalShell>
+    </ClinicalOverviewShell>
   );
 };
 

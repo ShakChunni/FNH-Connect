@@ -109,7 +109,7 @@ const PatientRecordsPage = React.memo(() => {
           </div>
 
           {/* Search Bar */}
-          <div className="px-0 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
+          <div className="px-1 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
             <PatientRecordsSearch
               disabled={isLoading}
               recordCount={result?.total || 0}

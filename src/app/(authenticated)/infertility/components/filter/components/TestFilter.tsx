@@ -61,7 +61,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
 
       {/* Search Input */}
       <div className="relative group">
-        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-700 transition-colors">
+        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-clinic-ink transition-colors">
           <Search className="w-4 h-4" />
         </div>
         <input
@@ -70,7 +70,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
           onChange={(e) => setSearchValue(e.target.value)}
           placeholder="Search investigation names..."
           className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm
-            focus:ring-2 focus:ring-emerald-600/10 focus:border-emerald-600 outline-none
+            focus:ring-2 focus:ring-clinic/10 focus:border-clinic outline-none
             transition-colors duration-200"
         />
       </div>
@@ -82,7 +82,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
             <button
               key={name}
               onClick={() => toggleTestName(name)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-medium hover:bg-emerald-700 transition-colors animate-in fade-in duration-150"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-clinic text-white rounded-lg text-xs font-medium hover:bg-clinic-hover transition-colors animate-in fade-in duration-150"
             >
               {name}
               <X className="w-3 h-3 opacity-80" />
@@ -112,7 +112,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
                     transition-colors duration-150
                     ${
                       isSelected
-                        ? "bg-emerald-50 text-emerald-700 font-medium"
+                        ? "bg-clinic-soft text-clinic-ink font-medium"
                         : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                     }
                   `}
@@ -124,7 +124,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
                     </span>
                   </div>
                   {isSelected && (
-                    <div className="p-1 bg-emerald-600 rounded-full text-white">
+                    <div className="p-1 bg-clinic rounded-full text-white">
                       <Check className="w-3 h-3" />
                     </div>
                   )}

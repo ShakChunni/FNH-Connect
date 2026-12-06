@@ -146,13 +146,10 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "patientFullName":
         return (
-          <div
-            className="font-medium cursor-pointer group/name"
-            onClick={() => onPatientClick?.(row)}
-          >
-            <div className="text-slate-900 group-hover/name:text-fnh-blue transition-colors flex items-center gap-2">
+          <div className="font-medium">
+            <button type="button" onClick={() => onPatientClick?.(row)} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-left font-semibold text-slate-900 hover:text-clinic-ink hover:underline">
               {row.patientFullName}
-            </div>
+            </button>
             <div className="text-2xs text-slate-500 leading-none mt-0.5">
               {row.patientGender}
               {row.patientAge ? `, ${row.patientAge}y` : ""}

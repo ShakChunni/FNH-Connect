@@ -7,7 +7,7 @@ interface ModalHeaderProps {
   /** Icon component to display */
   icon: React.ElementType;
   /** Icon tint: 'blue' | 'indigo' | 'purple' | 'green' | 'red' | 'teal' */
-  iconColor?: "blue" | "indigo" | "purple" | "green" | "red" | "teal";
+  iconColor?: "blue" | "indigo" | "purple" | "green" | "red" | "teal" | "portal";
   /** Main title text */
   title: string;
   /** Optional subtitle/description */
@@ -29,6 +29,7 @@ const iconTints = {
   green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   red: "bg-red-50 text-red-600 ring-red-100",
   teal: "bg-teal-50 text-teal-700 ring-teal-100",
+  portal: "bg-clinic-tint text-clinic-ink ring-clinic-line",
 };
 
 export function ModalHeader({
@@ -42,17 +43,17 @@ export function ModalHeader({
   extra,
 }: ModalHeaderProps) {
   return (
-    <div className="sticky top-0 bg-white border-b border-slate-200 rounded-t-[inherit] z-10">
+    <div className="clinic-modal-header sticky top-0 z-10 shrink-0 rounded-t-[inherit] border-b border-clinic-line bg-white">
       <div className="flex justify-between items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset shrink-0 ${iconTints[iconColor]}`}
+            className={`flex size-8 items-center justify-center rounded-xl ring-1 ring-inset shrink-0 sm:size-10 ${iconTints[iconColor]}`}
           >
-            <Icon className="w-5 h-5" />
+            <Icon aria-hidden className="size-4 sm:size-5" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-base sm:text-lg md:text-xl font-semibold text-slate-900 leading-tight truncate">
+            <h2 className="break-words text-base font-semibold leading-tight tracking-tight text-slate-900 sm:text-lg md:text-xl">
               {title}
             </h2>
             {subtitle && (
@@ -69,7 +70,7 @@ export function ModalHeader({
             type="button"
             onClick={onClose}
             disabled={isDisabled}
-            className="h-9 w-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Close"
           >
             <X className="w-5 h-5" />

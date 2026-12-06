@@ -10,11 +10,12 @@ export default function Header() {
   const isInfertility = portal === "infertility";
 
   return (
-    <header className="relative hidden flex-col gap-4 border-b border-fnh-grey-light bg-fnh-white px-6 py-6 text-fnh-navy lg:flex lg:px-8">
-      <div className="flex items-center justify-start">
-        <h1 className="text-2xl font-bold text-fnh-navy">
+    <header className="hidden border-b border-slate-200/70 bg-white px-8 py-3.5 text-slate-900 lg:flex">
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden className="size-2 rounded-full bg-clinic" />
+        <p className="text-[15px] font-semibold tracking-tight">
           {isInfertility ? "HSI Infertility Portal" : "FNH Connect Healthcare Portal"}
-        </h1>
+        </p>
       </div>
     </header>
   );
