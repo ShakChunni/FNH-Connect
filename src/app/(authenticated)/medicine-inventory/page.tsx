@@ -9,7 +9,6 @@ import {
   Pill,
   Search,
   TrendingUp,
-  TrendingDown,
   AlertTriangle,
   Package,
   ShoppingCart,
@@ -20,7 +19,12 @@ import {
   ChevronDown,
   ChevronRight,
   Building2,
+  Check,
+  CalendarDays,
+  ShieldCheck,
+  X,
 } from "lucide-react";
+import { SPRING } from "@/lib/motion";
 import { useAuth } from "@/app/AuthContext";
 import { useNotification } from "@/hooks/useNotification";
 import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
@@ -89,15 +93,23 @@ const ManageDropdown: React.FC<{
     <div className="relative">
       <button
         ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-3 py-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-semibold text-slate-700 transition-colors cursor-pointer border border-slate-100 whitespace-nowrap"
+        className={cn(
+          "flex h-10 items-center gap-2 px-3.5 bg-white rounded-xl text-xs sm:text-sm font-semibold text-slate-700 transition-colors border shadow-2xs whitespace-nowrap",
+          isOpen
+            ? "border-clinic ring-2 ring-clinic/15 text-clinic-ink"
+            : "border-slate-200 hover:border-clinic-line hover:bg-clinic-soft/50 hover:text-clinic-ink",
+        )}
       >
-        <Settings className="w-3.5 h-3.5" />
+        <Settings className="w-4 h-4 text-clinic" />
         <span>Manage</span>
         <ChevronDown
           className={cn(
             "w-3.5 h-3.5 text-slate-400 transition-transform duration-200",
-            isOpen && "rotate-180",
+            isOpen && "rotate-180 text-clinic",
           )}
         />
       </button>
@@ -106,50 +118,70 @@ const ManageDropdown: React.FC<{
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         buttonRef={buttonRef}
-        className="min-w-max"
+        matchButtonWidth={false}
+        className="min-w-[215px]"
       >
-        <div className="py-1">
+        <div role="menu" className="p-1.5 space-y-0.5">
           <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               openModal("addMedicine");
               setIsOpen(false);
             }}
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink transition-colors whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-blue-500" />
+            <span className="grid size-6 place-items-center rounded-md bg-clinic-tint text-clinic-ink">
+              <Plus className="w-3.5 h-3.5" />
+            </span>
             Add Medicine
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               openModal("addGroup");
               setIsOpen(false);
             }}
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink transition-colors whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-purple-500" />
+            <span className="grid size-6 place-items-center rounded-md bg-sky-50 text-sky-700">
+              <Plus className="w-3.5 h-3.5" />
+            </span>
             Add Group
           </button>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               openModal("addCompany");
               setIsOpen(false);
             }}
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink transition-colors whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-emerald-500" />
+            <span className="grid size-6 place-items-center rounded-md bg-emerald-50 text-emerald-700">
+              <Plus className="w-3.5 h-3.5" />
+            </span>
             Add Company
           </button>
           {canManagePackages && (
-            <button
-              onClick={() => {
-                openModal("managePackages");
-                setIsOpen(false);
-              }}
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Package className="w-3.5 h-3.5 text-indigo-500" />
-              Manage medicine packages
-            </button>
+            <>
+              <div className="my-1 h-px bg-slate-100" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  openModal("managePackages");
+                  setIsOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink transition-colors whitespace-nowrap"
+              >
+                <span className="grid size-6 place-items-center rounded-md bg-indigo-50 text-indigo-700">
+                  <Package className="w-3.5 h-3.5" />
+                </span>
+                Medicine Packages
+              </button>
+            </>
           )}
         </div>
       </DropdownPortal>
@@ -174,17 +206,27 @@ const GroupFilterDropdown: React.FC<{
     <div className="relative">
       <button
         ref={buttonRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between gap-1.5 min-w-[160px] px-3 py-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-semibold text-slate-700 transition-colors cursor-pointer border border-slate-100"
+        className={cn(
+          "flex h-10 items-center justify-between gap-2 min-w-[168px] px-3.5 bg-white rounded-xl text-xs sm:text-sm font-semibold transition-colors border shadow-2xs",
+          isOpen
+            ? "border-clinic ring-2 ring-clinic/15 text-clinic-ink"
+            : value
+              ? "border-clinic-line bg-clinic-soft/40 text-clinic-ink"
+              : "border-slate-200 text-slate-700 hover:border-clinic-line hover:bg-clinic-soft/40",
+        )}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Layers className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+        <div className="flex items-center gap-2 min-w-0">
+          <Layers className="w-3.5 h-3.5 text-clinic shrink-0" />
           <span className="truncate">{selectedGroupLabel}</span>
         </div>
         <ChevronDown
           className={cn(
-            "w-3.5 h-3.5 text-slate-400 transition-transform duration-200",
-            isOpen && "rotate-180",
+            "w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0",
+            isOpen && "rotate-180 text-clinic",
           )}
         />
       </button>
@@ -193,36 +235,46 @@ const GroupFilterDropdown: React.FC<{
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         buttonRef={buttonRef}
-        className="w-48"
+        className="w-52"
       >
-        <div className="py-1 max-h-64 overflow-y-auto">
+        <div role="listbox" className="p-1 max-h-64 overflow-y-auto">
           <button
+            type="button"
+            role="option"
+            aria-selected={!value}
             onClick={() => {
               onChange(null);
               setIsOpen(false);
             }}
             className={cn(
-              "w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer",
-              !value ? "text-fnh-navy bg-fnh-navy/5" : "text-slate-700",
+              "w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs font-semibold transition-colors",
+              !value
+                ? "bg-clinic text-white"
+                : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink",
             )}
           >
-            All Groups
+            <span>All Groups</span>
+            {!value && <Check className="w-3.5 h-3.5 shrink-0" />}
           </button>
           {groups.map((group) => (
             <button
               key={group.id}
+              type="button"
+              role="option"
+              aria-selected={value === group.id}
               onClick={() => {
                 onChange(group.id);
                 setIsOpen(false);
               }}
               className={cn(
-                "w-full px-3 py-2 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer",
+                "mt-0.5 w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs font-semibold transition-colors",
                 value === group.id
-                  ? "text-fnh-navy bg-fnh-navy/5"
-                  : "text-slate-700",
+                  ? "bg-clinic text-white"
+                  : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink",
               )}
             >
-              {group.name}
+              <span className="truncate">{group.name}</span>
+              {value === group.id && <Check className="w-3.5 h-3.5 shrink-0" />}
             </button>
           ))}
         </div>
@@ -522,7 +574,7 @@ const MedicineInventoryPage = () => {
                       }}
                       placeholder="Filter date range"
                       hideSelectedSummary
-                      className="bg-slate-50/80 border-slate-100 hover:bg-slate-100 hover:border-slate-200 focus:border-fnh-blue focus:ring-fnh-blue/20 text-xs font-semibold text-slate-700 shadow-sm"
+                      className="text-xs font-semibold text-slate-700"
                       popoverClassName="shadow-xl"
                       disableFutureDates
                       showQuickPresets
@@ -532,12 +584,14 @@ const MedicineInventoryPage = () => {
                   <WorkspaceAction icon={TrendingUp} variant="secondary" onClick={() => openModal("addPurchase")}>Add Purchase</WorkspaceAction>
                   <WorkspaceAction icon={ShoppingCart} onClick={() => openModal("addSale")}>Record Sale</WorkspaceAction>
 
-                  <MedicineReportHeader
-                    disabled={isGeneratingReport}
-                    isLoading={isGeneratingReport}
-                    onGenerateReport={handleGenerateReport}
-                    onExportExcel={handleExportExcel}
-                  />
+                  <div className="col-span-2 sm:col-span-1">
+                    <MedicineReportHeader
+                      disabled={isGeneratingReport}
+                      isLoading={isGeneratingReport}
+                      onGenerateReport={handleGenerateReport}
+                      onExportExcel={handleExportExcel}
+                    />
+                  </div>
                 </div>
               }
             />
@@ -545,155 +599,223 @@ const MedicineInventoryPage = () => {
 
           {/* Low Stock Alert Banner */}
           {lowStockItems.length > 0 && (
-            <div className="px-1 sm:px-2 lg:px-4">
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center shrink-0">
-                    <AlertTriangle className="w-5 h-5 text-amber-700" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="text-sm font-black text-amber-900 mb-1">
-                      Low Stock Alert
-                    </h4>
-                    <p className="text-xs text-amber-700 mb-2">
-                      {lowStockItems.length} medicine(s) are running low on
-                      stock and may need restocking.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {lowStockItems.slice(0, 5).map((item) => (
-                        <span
-                          key={item.id}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-white rounded-lg text-xs font-semibold text-amber-800 border border-amber-200"
-                        >
-                          <span>{getMedicineDisplayName(item)}</span>
-                          <span className="text-amber-700">
-                            ({item.currentStock} left)
+            <div className="px-0.5 sm:px-2 lg:px-4">
+              <div className="rounded-[1.375rem] border border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-amber-50/40 to-white p-4 shadow-2xs">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100/90 text-amber-800 ring-1 ring-inset ring-amber-200">
+                      <AlertTriangle aria-hidden className="size-5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-amber-950">
+                        Low Stock Alert · {lowStockItems.length} item{lowStockItems.length === 1 ? "" : "s"}
+                      </h4>
+                      <p className="mt-0.5 text-xs text-amber-800/90">
+                        Running at or below threshold and ready for restocking.
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {lowStockItems.slice(0, 5).map((item) => (
+                          <span
+                            key={item.id}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 shadow-2xs"
+                          >
+                            <span>{getMedicineDisplayName(item)}</span>
+                            <span className="rounded-md bg-amber-100/80 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums">
+                              {item.currentStock} left
+                            </span>
                           </span>
-                        </span>
-                      ))}
-                      {lowStockItems.length > 5 && (
-                        <span className="px-2 py-1 text-xs font-semibold text-amber-700">
-                          +{lowStockItems.length - 5} more
-                        </span>
-                      )}
+                        ))}
+                        {lowStockItems.length > 5 && (
+                          <span className="inline-flex items-center px-2 py-1 text-xs font-semibold text-amber-800">
+                            +{lowStockItems.length - 5} more
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("medicines");
+                      setFilter("lowStockOnly", true);
+                      setFilter("page", 1);
+                    }}
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-amber-300 bg-white px-3 text-xs font-semibold text-amber-900 shadow-2xs transition-colors hover:bg-amber-50"
+                  >
+                    Filter low stock
+                    <ChevronRight aria-hidden className="size-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Enhanced Stats Grid - Mobile First */}
-          <div className="px-1 sm:px-2 lg:px-4">
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-              {/* Total Stock Value */}
-              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-clinic-line bg-clinic-soft p-3 shadow-xs sm:p-4`}>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <Package aria-hidden className={`${iconMotion.icon} size-4 text-clinic-ink`} />
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-900">
-                      Stock Value
-                    </span>
-                  </div>
-                  {isLoading ? (
-                    <div className="h-8 w-32 bg-emerald-100/50 rounded animate-pulse mb-1" />
-                  ) : (
-                    <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black tabular-nums text-emerald-950 wrap-break-word min-w-0">
-                      {formatCurrency(stats?.totalStockValue || 0)}
-                    </p>
-                  )}
-                  <p className="text-xs font-medium mt-1 text-emerald-800">
-                    Total inventory value
-                  </p>
-                </div>
-              </div>
-
-              {/* Low Stock Items */}
-              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-xs sm:p-4`}>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <AlertTriangle aria-hidden className={`${iconMotion.icon} size-4 text-amber-700`} />
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-                      Low Stock
-                    </span>
-                  </div>
-                  {isLoading ? (
-                    <div className="h-8 w-16 bg-rose-100/50 rounded animate-pulse mb-1" />
-                  ) : (
-                    <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black tabular-nums text-amber-950 min-w-0">
-                      {stats?.lowStockCount || 0}
-                    </p>
-                  )}
-                  <p className="text-xs font-medium mt-1 text-amber-800">
-                    Items need restocking
-                  </p>
-                </div>
-              </div>
-
-              {/* Today's Sales */}
-              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-blue-100 bg-blue-50/80 p-3 shadow-xs sm:p-4`}>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <TrendingDown aria-hidden className={`${iconMotion.icon} size-4 text-blue-700`} />
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-blue-900">
-                      Total Sales
-                    </span>
-                  </div>
-                  {isLoading ? (
-                    <div className="h-8 w-32 bg-blue-100/50 rounded animate-pulse mb-1" />
-                  ) : (
-                    <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black tabular-nums text-blue-950 wrap-break-word min-w-0">
-                      {formatCurrency(stats?.totalSalesAmount || 0)}
-                    </p>
-                  )}
-                  <p className="text-xs font-medium mt-1 text-blue-800">
-                    {stats?.totalSalesCount || 0} sale(s)
-                  </p>
-                </div>
-              </div>
-
-              {/* Total Purchases */}
-              <div className={`${iconMotion.trigger} min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4`}>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                      <TrendingUp aria-hidden className={`${iconMotion.icon} size-4 text-slate-600`} />
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-                      Total Purchases
-                    </span>
-                  </div>
-                  {isLoading ? (
-                    <div className="h-8 w-32 bg-violet-100/50 rounded animate-pulse mb-1" />
-                  ) : (
-                    <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black tabular-nums text-slate-900 wrap-break-word min-w-0">
-                      {formatCurrency(stats?.totalPurchasesAmount || 0)}
-                    </p>
-                  )}
-                  <p className="text-xs font-medium mt-1 text-slate-500">
-                    {stats?.totalPurchasesCount || 0} purchase(s)
-                  </p>
-                </div>
-              </div>
+          {/* Inventory Overview — Asymmetric Bento matching Cash Tracking (zero number wrapping) */}
+          <section
+            aria-labelledby="medicine-inventory-overview"
+            aria-busy={isLoading}
+            className="@container px-0.5 sm:px-2 lg:px-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2
+                id="medicine-inventory-overview"
+                className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg"
+              >
+                Inventory overview
+              </h2>
+              <p className="text-xs font-medium text-slate-600">
+                {getPeriodLabel()} · Live stock valuation &amp; flow
+              </p>
             </div>
-          </div>
+
+            <div className="grid min-w-0 gap-3 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+              {/* Hero Stock Value Card */}
+              <dl className={`${iconMotion.trigger} flex min-w-0 flex-col justify-between rounded-[1.375rem] bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
+                <div>
+                  <dt className="flex items-center gap-2 text-sm font-medium text-teal-50">
+                    <Package aria-hidden className={`${iconMotion.icon} size-[18px]`} />
+                    Total stock value
+                  </dt>
+                  <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums whitespace-nowrap sm:text-3xl xl:text-[2.25rem]">
+                    {isLoading ? (
+                      <span
+                        className="block h-9 w-40 rounded-lg bg-white/15 motion-safe:animate-pulse"
+                        aria-label="Loading stock value"
+                      />
+                    ) : (
+                      formatCurrency(stats?.totalStockValue || 0)
+                    )}
+                  </dd>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 divide-x divide-teal-100/20 border-t border-teal-100/20 pt-3">
+                  <div className="min-w-0 pr-3">
+                    <dt className="flex items-center gap-1.5 text-xs text-teal-50/85">
+                      <ShieldCheck aria-hidden className="size-3.5 shrink-0" />
+                      Stock health
+                    </dt>
+                    <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums sm:text-base">
+                      {isLoading
+                        ? "—"
+                        : (stats?.lowStockCount || 0) === 0
+                          ? "All healthy"
+                          : `${stats?.lowStockCount} low stock`}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 pl-3">
+                    <dt className="flex items-center gap-1.5 text-xs text-teal-50/85">
+                      <CalendarDays aria-hidden className="size-3.5 shrink-0" />
+                      Period
+                    </dt>
+                    <dd className="mt-0.5 truncate text-sm font-semibold sm:text-base">
+                      {getPeriodLabel()}
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+
+              {/* Structured Right Metric Rows */}
+              <dl className="divide-y divide-slate-100 rounded-[1.375rem] border border-slate-200 bg-white px-3.5 shadow-xs sm:px-4">
+                <div className={`${iconMotion.trigger} flex items-center gap-3 py-3`}>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-800">
+                    <ShoppingCart aria-hidden className={`${iconMotion.icon} size-4`} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs font-semibold text-slate-900 sm:text-sm">
+                      Total sales
+                    </dt>
+                    <p className="truncate text-xs text-slate-500">
+                      {isLoading ? "Loading…" : `${stats?.totalSalesCount || 0} sale(s) recorded`}
+                    </p>
+                  </div>
+                  <dd className="shrink-0 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-950 sm:text-base">
+                    {isLoading ? (
+                      <span className="block h-5 w-24 rounded-md bg-slate-100 motion-safe:animate-pulse" />
+                    ) : (
+                      formatCurrency(stats?.totalSalesAmount || 0)
+                    )}
+                  </dd>
+                </div>
+
+                <div className={`${iconMotion.trigger} flex items-center gap-3 py-3`}>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+                    <TrendingUp aria-hidden className={`${iconMotion.icon} size-4`} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs font-semibold text-slate-900 sm:text-sm">
+                      Total purchases
+                    </dt>
+                    <p className="truncate text-xs text-slate-500">
+                      {isLoading ? "Loading…" : `${stats?.totalPurchasesCount || 0} purchase(s) logged`}
+                    </p>
+                  </div>
+                  <dd className="shrink-0 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-950 sm:text-base">
+                    {isLoading ? (
+                      <span className="block h-5 w-24 rounded-md bg-slate-100 motion-safe:animate-pulse" />
+                    ) : (
+                      formatCurrency(stats?.totalPurchasesAmount || 0)
+                    )}
+                  </dd>
+                </div>
+
+                <div className={`${iconMotion.trigger} flex items-center gap-3 py-3`}>
+                  <span
+                    className={cn(
+                      "grid size-9 shrink-0 place-items-center rounded-xl",
+                      (stats?.lowStockCount || 0) > 0
+                        ? "bg-amber-50 text-amber-800"
+                        : "bg-clinic-soft text-clinic-ink",
+                    )}
+                  >
+                    <AlertTriangle aria-hidden className={`${iconMotion.icon} size-4`} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs font-semibold text-slate-900 sm:text-sm">
+                      Low stock items
+                    </dt>
+                    <p className="truncate text-xs text-slate-500">
+                      {(stats?.lowStockCount || 0) > 0
+                        ? "Needs restocking soon"
+                        : "All medicines above threshold"}
+                    </p>
+                  </div>
+                  <dd className="shrink-0 text-right">
+                    {isLoading ? (
+                      <span className="block h-5 w-10 rounded-md bg-slate-100 motion-safe:animate-pulse" />
+                    ) : (stats?.lowStockCount || 0) > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("medicines");
+                          setFilter("lowStockOnly", true);
+                          setFilter("page", 1);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold tabular-nums text-amber-900 transition-colors hover:bg-amber-100"
+                      >
+                        {stats?.lowStockCount}
+                        <ChevronRight aria-hidden className="size-3" />
+                      </button>
+                    ) : (
+                      <span className="text-sm font-semibold tabular-nums text-slate-900 sm:text-base">
+                        0
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
 
           {/* Tabs */}
-          <div className="px-1 sm:px-2 lg:px-4">
+          <div className="px-0.5 sm:px-2 lg:px-4">
             <div className="relative">
               {showLeftIndicator && (
-                <div className="absolute left-0 top-0 bottom-0 z-10 w-10 bg-gradient-to-r from-fnh-porcelain to-transparent pointer-events-none flex items-center">
+                <div className="absolute left-0 top-0 bottom-0 z-10 w-10 bg-gradient-to-r from-clinic-canvas to-transparent pointer-events-none flex items-center">
                   <ChevronRight className="w-4 h-4 text-slate-400 rotate-180 ml-1" />
                 </div>
               )}
               {showRightIndicator && (
-                <div className="absolute right-0 top-0 bottom-0 z-10 w-12 bg-gradient-to-l from-fnh-porcelain to-transparent pointer-events-none flex items-center justify-end pr-1">
+                <div className="absolute right-0 top-0 bottom-0 z-10 w-12 bg-gradient-to-l from-clinic-canvas to-transparent pointer-events-none flex items-center justify-end pr-1">
                   <ChevronRight className="w-4 h-4 text-slate-400" />
                 </div>
               )}
@@ -703,35 +825,51 @@ const MedicineInventoryPage = () => {
                 className="overflow-x-auto scrollbar-hide"
                 style={{ scrollbarWidth: "none" }}
               >
-                <div role="group" aria-label="Inventory views" className="inline-flex min-w-max gap-1 rounded-xl border border-clinic-line bg-white p-1 shadow-xs">
-                  {tabConfig.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      aria-pressed={activeTab === tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap",
-                        activeTab === tab.id
-                          ? "bg-clinic text-white shadow-xs"
-                          : "text-slate-700 hover:bg-clinic-soft",
-                      )}
-                    >
-                      <tab.icon className="w-4 h-4" />
-                      <span>{tab.label}</span>
-                    </button>
-                  ))}
+                <div
+                  role="tablist"
+                  aria-label="Inventory views"
+                  className="inline-flex min-w-max gap-1 rounded-2xl border border-clinic-line bg-white p-1 shadow-2xs"
+                >
+                  {tabConfig.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={cn(
+                          "relative flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap",
+                          isActive
+                            ? "text-white"
+                            : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink",
+                        )}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="medicine-inventory-tab-pill"
+                            transition={SPRING}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-xl bg-clinic shadow-xs"
+                          />
+                        )}
+                        <tab.icon aria-hidden className="relative z-10 size-4" />
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Search and Filters */}
-          <div className="px-1 sm:px-2 lg:px-4">
-            <div className="p-3 sm:p-4 bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
+          <div className="px-0.5 sm:px-2 lg:px-4">
+            <div className="clinic-panel p-3 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
               {/* Search Input */}
-              <div className="flex-1 min-w-[180px] sm:min-w-[200px] relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <div className="flex-1 min-w-[180px] sm:min-w-[220px] relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder={
@@ -745,7 +883,7 @@ const MedicineInventoryPage = () => {
                   }
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-fnh-blue/20 transition-colors"
+                  className="h-10 w-full pl-9 pr-4 bg-slate-50/70 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-clinic focus:outline-none focus:ring-2 focus:ring-clinic/15 transition-colors"
                 />
               </div>
 
@@ -765,16 +903,33 @@ const MedicineInventoryPage = () => {
                 />
               )}
 
+              {activeTab === "medicines" && filters.lowStockOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilter("lowStockOnly", false);
+                    setFilter("page", 1);
+                  }}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+                >
+                  <AlertTriangle aria-hidden className="size-3.5" />
+                  Low stock only
+                  <X aria-hidden className="size-3.5" />
+                </button>
+              )}
+
               {(activeTab === "medicines" || activeTab === "groups") &&
                 (filters.search || filters.groupId || filters.lowStockOnly) && (
                   <button
+                    type="button"
                     onClick={() => {
                       resetFilters();
                       setSearchTerm("");
                     }}
-                    className="h-9 px-3 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex h-10 items-center gap-1 rounded-xl px-3 text-xs font-semibold text-clinic-ink hover:bg-clinic-soft transition-colors"
                   >
-                    Clear filters
+                    <X aria-hidden className="size-3.5" />
+                    Reset filters
                   </button>
                 )}
             </div>

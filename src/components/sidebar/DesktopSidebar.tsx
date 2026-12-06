@@ -63,7 +63,7 @@ function UserProfileSection({
         parentRef={profileRef}
       />
 
-      <div className="clinic-rail-panel rounded-2xl p-1.5">
+      <div className="clinic-rail-panel rounded-3xl p-1.5">
         <button
           type="button"
           aria-label="Account menu"
@@ -243,11 +243,11 @@ export default function DesktopSidebar({
       <aside
         ref={asideRef}
         aria-label="Main navigation"
-        className={`clinic-rail fixed inset-y-3 left-2 hidden flex-col overflow-hidden rounded-[1.65rem] transition-[width,box-shadow] duration-200 ease-standard motion-reduce:transition-none lg:flex ${
+        className={`clinic-rail fixed top-0 left-0 hidden h-dvh flex-col overflow-hidden transition-[width,box-shadow] duration-200 ease-standard motion-reduce:transition-none lg:flex ${
           isExpanded
             ? "w-(--sidebar-expanded-width)"
             : "w-(--sidebar-collapsed-width)"
-        } ${isExpanded && !isPinned ? "shadow-xl shadow-slate-900/25" : ""}`}
+        } ${isExpanded && !isPinned ? "rounded-r-3xl shadow-2xl shadow-black/35" : ""}`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
@@ -257,13 +257,13 @@ export default function DesktopSidebar({
         }}
       >
         <div
-          className={`flex min-h-0 flex-1 flex-col gap-3 py-3 text-white transition-[padding] duration-200 ease-standard motion-reduce:transition-none ${
-            isExpanded ? "px-3" : "px-2"
+          className={`flex min-h-0 flex-1 flex-col gap-3 pb-6 pt-3 text-white transition-[padding] duration-200 ease-standard motion-reduce:transition-none ${
+            isExpanded ? "px-3" : "px-2.5"
           }`}
         >
           {/* First Container: Logo, Text, Pin Button, and Navigation */}
           <div
-            className="clinic-rail-panel relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-2.5"
+            className="clinic-rail-panel relative flex min-h-0 flex-col overflow-hidden rounded-3xl p-2.5"
           >
             <div
               className={`relative z-10 mb-3 flex items-center gap-2.5 border-b border-white/10 pb-3 ${

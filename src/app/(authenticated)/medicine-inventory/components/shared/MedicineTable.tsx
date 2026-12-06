@@ -66,7 +66,7 @@ const MedicineTable: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -120,11 +120,11 @@ const MedicineTable: React.FC = () => {
 
   if (medicines.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
-        <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <Pill className="w-8 h-8 text-slate-400" />
+      <div className="clinic-panel p-8 text-center">
+        <div className="w-14 h-14 bg-clinic-soft text-clinic-ink ring-1 ring-inset ring-clinic-line rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <Pill className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-black text-slate-900 mb-2">
+        <h3 className="text-base font-semibold text-slate-900 mb-1">
           No Medicines Found
         </h3>
         <p className="text-sm text-slate-500">
@@ -315,7 +315,7 @@ const MedicineTable: React.FC = () => {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -329,15 +329,15 @@ const MedicineTable: React.FC = () => {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1 self-start sm:self-auto p-1 bg-white rounded-lg border border-slate-200">
+          <div className="inline-flex items-center gap-1 self-start sm:self-auto p-1 bg-white rounded-xl border border-clinic-line shadow-2xs">
             <button
               type="button"
               onClick={() => setViewMode("grouped")}
               aria-pressed={viewMode === "grouped"}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-2xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 viewMode === "grouped"
-                  ? "bg-fnh-navy text-white"
-                  : "text-slate-500 hover:bg-slate-50"
+                  ? "bg-clinic text-white shadow-2xs"
+                  : "text-slate-600 hover:bg-clinic-soft hover:text-clinic-ink"
               }`}
               title="Group-wise view"
             >
@@ -348,10 +348,10 @@ const MedicineTable: React.FC = () => {
               type="button"
               onClick={() => setViewMode("list")}
               aria-pressed={viewMode === "list"}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-2xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 viewMode === "list"
-                  ? "bg-fnh-navy text-white"
-                  : "text-slate-500 hover:bg-slate-50"
+                  ? "bg-clinic text-white shadow-2xs"
+                  : "text-slate-600 hover:bg-clinic-soft hover:text-clinic-ink"
               }`}
               title="List view"
             >
@@ -375,9 +375,9 @@ const MedicineTable: React.FC = () => {
 
               return (
                 <section key={`${group.groupId}-${group.name}`}>
-                  <div className="px-4 sm:px-6 py-3 bg-blue-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="px-4 sm:px-6 py-3 bg-clinic-soft/75 border-y border-clinic-line/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                      <Layers className="w-4 h-4 text-clinic shrink-0" />
                       <button
                         type="button"
                         onClick={() =>
@@ -386,11 +386,11 @@ const MedicineTable: React.FC = () => {
                             groupName: group.name,
                           })
                         }
-                        className="truncate text-sm font-black text-blue-900 hover:text-blue-700 cursor-pointer"
+                        className="truncate text-sm font-semibold text-clinic-ink hover:underline underline-offset-2"
                       >
                         {group.name}
                       </button>
-                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-2xs font-bold text-blue-700 border border-blue-100">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-2xs font-bold text-clinic-ink border border-clinic-line tabular-nums">
                         {group.medicines.length}
                       </span>
                     </div>
@@ -418,7 +418,7 @@ const MedicineTable: React.FC = () => {
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+        <div className="mt-4 clinic-panel">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

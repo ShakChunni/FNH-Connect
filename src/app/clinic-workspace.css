@@ -112,12 +112,9 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
 
 .clinic-rail {
   background: var(--clinic-frame);
-  box-shadow: inset -1px 0 0 #ffffff0a;
 }
 .clinic-rail-panel {
   background: var(--clinic-rail-panel);
-  border: 1px solid #ffffff12;
-  box-shadow: 0 1px 0 #ffffff08 inset;
 }
 .clinic-rail-link {
   position: relative;

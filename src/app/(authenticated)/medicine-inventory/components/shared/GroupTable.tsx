@@ -48,7 +48,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -90,11 +90,11 @@ const GroupTable: React.FC<GroupTableProps> = ({
 
   if (groups.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
-        <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <Layers className="w-8 h-8 text-slate-500" />
+      <div className="clinic-panel p-8 text-center">
+        <div className="w-14 h-14 bg-clinic-soft text-clinic-ink ring-1 ring-inset ring-clinic-line rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <Layers className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-black text-slate-900 mb-2">
+        <h3 className="text-base font-semibold text-slate-900 mb-1">
           No Groups Found
         </h3>
         <p className="text-sm text-slate-500">
@@ -108,7 +108,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
             {total} group{total !== 1 ? "s" : ""}
@@ -127,11 +127,11 @@ const GroupTable: React.FC<GroupTableProps> = ({
               }
               className="w-full flex items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-slate-50 transition-colors cursor-pointer text-left"
             >
-              <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4 text-purple-600" />
+              <div className="w-9 h-9 bg-clinic-soft text-clinic-ink ring-1 ring-inset ring-clinic-line rounded-xl flex items-center justify-center shrink-0">
+                <Layers className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-900 truncate">
+                <p className="text-sm font-semibold text-slate-900 truncate">
                   {group.name}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -139,7 +139,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
                   {(group._count?.medicines ?? 0) !== 1 ? "s" : ""}
                 </p>
               </div>
-              <span className="text-2xs font-black uppercase tracking-widest text-purple-600 bg-purple-50 px-2 py-1 rounded-lg">
+              <span className="text-xs font-semibold text-clinic-ink bg-clinic-soft border border-clinic-line px-2.5 py-1 rounded-lg">
                 Edit
               </span>
             </button>
@@ -148,7 +148,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+        <div className="mt-4 clinic-panel">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

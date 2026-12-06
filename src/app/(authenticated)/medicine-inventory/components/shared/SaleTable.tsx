@@ -150,7 +150,7 @@ const SaleTable: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-20 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -211,11 +211,11 @@ const SaleTable: React.FC = () => {
 
   if (sales.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
-        <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <ShoppingCart className="w-8 h-8 text-slate-500" />
+      <div className="clinic-panel p-8 text-center">
+        <div className="w-14 h-14 bg-clinic-soft text-clinic-ink ring-1 ring-inset ring-clinic-line rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <ShoppingCart className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-black text-slate-900 mb-2">
+        <h3 className="text-base font-semibold text-slate-900 mb-1">
           No Sales Found
         </h3>
         <p className="text-sm text-slate-500">
@@ -229,7 +229,7 @@ const SaleTable: React.FC = () => {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
@@ -576,7 +576,7 @@ const SaleTable: React.FC = () => {
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+        <div className="mt-4 clinic-panel">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
