@@ -167,21 +167,23 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         buttonRef={buttonRef}
         className="min-w-[230px]"
       >
-        <div className="max-h-[280px] overflow-y-auto py-1">
+        <div role="listbox" className="max-h-[280px] overflow-y-auto p-1">
           {DATE_OPTIONS.map((option) => (
             <button
               key={option.value}
               type="button"
+              role="option"
+              aria-selected={filters.dateRange === option.value}
               onClick={() => handleSelect(option.value)}
-              className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition ${
+              className={`mt-0.5 first:mt-0 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${
                 filters.dateRange === option.value
-                  ? "bg-fnh-navy font-medium text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-clinic font-semibold text-white"
+                  : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
               }`}
             >
               <span>{option.label}</span>
               {filters.dateRange === option.value && (
-                <Check className="h-4 w-4" />
+                <Check className="h-4 w-4 shrink-0" />
               )}
             </button>
           ))}

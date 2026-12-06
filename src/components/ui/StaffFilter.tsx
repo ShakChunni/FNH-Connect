@@ -58,13 +58,14 @@ export const StaffFilter: React.FC<StaffFilterProps> = ({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className={cn(
-          "flex items-center justify-between gap-2 px-4 py-2.5 w-full",
-          "bg-white border border-slate-100 rounded-xl shadow-sm",
+          "flex items-center justify-between gap-2 px-3.5 h-10 w-full",
+          "bg-white border border-slate-200 rounded-xl shadow-2xs",
           "text-sm font-semibold text-slate-700",
-          "focus:outline-none focus:ring-2 focus:ring-fnh-blue/20",
-          "transition-colors duration-200 cursor-pointer",
+          "hover:border-clinic-line hover:bg-clinic-soft/40",
+          "focus:outline-none focus:ring-2 focus:ring-clinic/15 focus:border-clinic",
+          "transition-colors duration-150 cursor-pointer",
           "disabled:opacity-50 disabled:cursor-not-allowed",
-          isOpen && "ring-2 ring-fnh-blue/20 border-fnh-blue/30"
+          isOpen && "ring-2 ring-clinic/15 border-clinic",
         )}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -113,17 +114,17 @@ export const StaffFilter: React.FC<StaffFilterProps> = ({
                 type="button"
                 onClick={() => handleSelect(null)}
                 className={cn(
-                  "w-full flex items-center justify-between gap-2 px-3 py-2 min-h-9 text-left",
+                  "mx-1 w-[calc(100%-0.5rem)] flex items-center justify-between gap-2 px-2.5 py-2 min-h-9 rounded-lg text-left",
                   "text-xs font-medium",
-                  "hover:bg-slate-50 transition-colors cursor-pointer",
-                  currentStaffId === null && "bg-fnh-blue/5",
+                  "transition-colors cursor-pointer",
+                  currentStaffId === null
+                    ? "bg-clinic text-white font-semibold"
+                    : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink",
                 )}
               >
-                <span className={cn(currentStaffId === null && "font-bold")}>
-                  {placeholder}
-                </span>
+                <span>{placeholder}</span>
                 {currentStaffId === null && (
-                  <Check className="w-3.5 h-3.5 text-fnh-blue shrink-0" />
+                  <Check className="w-3.5 h-3.5 shrink-0" />
                 )}
               </button>
 
@@ -142,23 +143,26 @@ export const StaffFilter: React.FC<StaffFilterProps> = ({
                   type="button"
                   onClick={() => handleSelect(member.id)}
                   className={cn(
-                    "w-full flex items-center justify-between gap-2 px-3 py-2 text-left",
+                    "mx-1 mb-0.5 w-[calc(100%-0.5rem)] flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left",
                     "text-xs",
-                    "hover:bg-slate-50 transition-colors cursor-pointer",
-                    isSelected && "bg-fnh-blue/5"
+                    "transition-colors cursor-pointer",
+                    isSelected
+                      ? "bg-clinic text-white font-semibold"
+                      : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink",
                   )}
                 >
                   <div className="min-w-0">
-                    <p className={cn("truncate", isSelected && "font-bold")}>
-                      {member.fullName}
-                    </p>
-                    <p className="text-xs text-slate-500 truncate uppercase tracking-tight">
+                    <p className="truncate">{member.fullName}</p>
+                    <p
+                      className={cn(
+                        "text-2xs truncate uppercase tracking-tight",
+                        isSelected ? "text-white/80" : "text-slate-500",
+                      )}
+                    >
                       {member.role}
                     </p>
                   </div>
-                  {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-fnh-blue shrink-0" />
-                  )}
+                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
                 </button>
               );
             })}

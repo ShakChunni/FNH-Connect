@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { ChevronDown, Building2 } from "lucide-react";
+import { ChevronDown, Building2, Check } from "lucide-react";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
 import { useFetchDepartments } from "../../../hooks";
 import { useFilterStore } from "../../../stores/filterStore";
@@ -27,32 +27,41 @@ export const DepartmentFilter: React.FC = () => {
   };
 
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-        <Building2 className="w-4 h-4 text-fnh-grey" />
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <Building2 aria-hidden className="w-3.5 h-3.5 text-clinic" />
         Department
       </label>
 
       <button
         ref={buttonRef}
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3
-          bg-white border border-slate-200 rounded-xl
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className={`w-full min-h-11 flex items-center justify-between gap-2 px-3.5 py-2.5
+          bg-white border rounded-xl shadow-2xs
           text-sm text-slate-700
-          hover:border-fnh-blue hover:bg-slate-50
-          focus:outline-none focus:ring-2 focus:ring-fnh-blue/20 focus:border-fnh-blue
-          transition-colors cursor-pointer"
+          hover:border-clinic-line hover:bg-clinic-soft/40
+          focus:outline-none focus:ring-2 focus:ring-clinic/15 focus:border-clinic
+          transition-colors ${
+            isOpen
+              ? "border-clinic ring-2 ring-clinic/15"
+              : departmentId
+                ? "border-clinic-line bg-clinic-soft/30"
+                : "border-slate-200"
+          }`}
       >
         <span
           className={
-            departmentId ? "text-slate-900 font-medium" : "text-slate-500"
+            departmentId ? "text-clinic-ink font-semibold" : "text-slate-500"
           }
         >
           {displayLabel}
         </span>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
+            isOpen ? "rotate-180 text-clinic" : ""
           }`}
         />
       </button>
@@ -63,31 +72,37 @@ export const DepartmentFilter: React.FC = () => {
         buttonRef={buttonRef}
         className="min-w-[200px]"
       >
-        <div className="py-1 max-h-[280px] overflow-y-auto">
-          {/* All Departments option */}
+        <div role="listbox" className="p-1 max-h-[280px] overflow-y-auto">
           <button
+            type="button"
+            role="option"
+            aria-selected={departmentId === null}
             onClick={() => handleSelect(null)}
-            className={`w-full text-left px-4 py-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+            className={`w-full flex items-center justify-between text-left px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
               departmentId === null
-                ? "bg-fnh-navy text-white font-medium"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "bg-clinic text-white font-semibold"
+                : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
             }`}
           >
-            All Departments
+            <span>All Departments</span>
+            {departmentId === null && <Check aria-hidden className="size-4 shrink-0" />}
           </button>
 
-          {/* Department options */}
           {departments.map((dept) => (
             <button
               key={dept.id}
+              type="button"
+              role="option"
+              aria-selected={departmentId === dept.id}
               onClick={() => handleSelect(dept.id)}
-              className={`w-full text-left px-4 py-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+              className={`mt-0.5 w-full flex items-center justify-between text-left px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
                 departmentId === dept.id
-                  ? "bg-fnh-navy text-white font-medium"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-clinic text-white font-semibold"
+                  : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
               }`}
             >
-              {dept.name}
+              <span className="truncate">{dept.name}</span>
+              {departmentId === dept.id && <Check aria-hidden className="size-4 shrink-0" />}
             </button>
           ))}
         </div>

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-
 import { useDebounce } from "@/hooks/useDebounce";
 import { StaffFilter } from "@/components/ui/StaffFilter";
 import { ShiftStatusFilter } from "@/components/ui/ShiftStatusFilter";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { CASH_PAGE_SIZES } from "@/lib/cashTrackingPage";
 import { formatBDT, formatCalendarDateISO, getBDTPresetCalendarRange } from "@/lib/timezone";
@@ -22,8 +23,12 @@ const periods = [
   { id: "thisMonth", label: "This month" },
   { id: "lastMonth", label: "Last month" },
 ] as const;
-const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
-const pagerButton = `inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic";
+const pagerButton = `inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const PAGE_SIZE_OPTIONS = CASH_PAGE_SIZES.map((size) => ({
+  value: size,
+  label: `${size} rows`,
+}));
 
 const dateKey = (date?: Date | null) => date ? formatCalendarDateISO(date) : "";
 const calendarDate = (key: string) => key ? new Date(`${key}T00:00:00`) : undefined;
@@ -134,13 +139,22 @@ export default function CashTrackingPage() {
                   : "Open a shift to review its cash movements."}
               </p>
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
-              Rows per page
-              <select value={pageSize} onChange={event => setPageSize(Number(event.target.value))} className={`min-h-10 rounded-xl border border-slate-200 bg-white px-2 font-semibold text-slate-900 ${focusStyle}`}>
-                {CASH_PAGE_SIZES.map(size => <option key={size} value={size}>{size}</option>)}
-              </select>
-            </label>
-            {pages("top")}
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <span id="cash-rows-per-page-label">Rows per page</span>
+                <ClinicSelect
+                  value={pageSize}
+                  options={PAGE_SIZE_OPTIONS}
+                  onChange={setPageSize}
+                  ariaLabel="Rows per page"
+                  size="sm"
+                  className="min-w-[6.25rem]"
+                  dropdownClassName="min-w-[7.5rem]"
+                  matchButtonWidth={true}
+                />
+              </div>
+              {pages("top")}
+            </div>
           </div>
           {isError && data && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-950">Couldn’t refresh. Showing the last loaded figures for this page.</p>}
           <ShiftTable shifts={isPlaceholderData ? [] : data?.shifts ?? []} isLoading={changingPage} isError={isError && !data}

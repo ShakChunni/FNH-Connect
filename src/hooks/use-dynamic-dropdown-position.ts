@@ -1,15 +1,17 @@
 import { RefObject, useEffect, useLayoutEffect, useState, useRef } from "react";
 
+const UNMEASURED_STYLE: React.CSSProperties = {
+  position: "fixed",
+  top: "-9999px",
+  left: "-9999px",
+  visibility: "hidden",
+  pointerEvents: "none",
+};
+
 /**
- * Hook for dynamically positioning dropdown portals relative to their trigger button.
- * Handles:
- * - Automatic positioning above/below based on available space
- * - Closing on outside scroll
- * - Repositioning on window resize
- *
- * Uses a ref for onClose to prevent effect re-runs when the callback changes.
- * This fixes issues where inline callbacks like `onClose={() => setIsOpen(false)}`
- * would cause the effect to constantly re-run and create race conditions.
+ * Dynamically positions a portaled dropdown relative to its trigger button using
+ * fixed viewport coordinates. Never writes inline `opacity` so Framer Motion owns
+ * entrance/exit opacity transitions without fighting React inline styles.
  */
 export const useDynamicDropdownPosition = (
   isOpen: boolean,
@@ -18,24 +20,13 @@ export const useDynamicDropdownPosition = (
   onClose: () => void,
   matchButtonWidth: boolean = true,
 ) => {
-  const HIDDEN_POSITION_STYLE: React.CSSProperties = {
-    position: "absolute",
-    top: "-9999px",
-    left: "-9999px",
-    opacity: 0,
-    visibility: "hidden",
-    pointerEvents: "none",
-  };
-
-  const [positionStyle, setPositionStyle] = useState<React.CSSProperties>(
-    HIDDEN_POSITION_STYLE,
-  );
+  const [positionStyle, setPositionStyle] =
+    useState<React.CSSProperties>(UNMEASURED_STYLE);
   const [animationDirection, setAnimationDirection] = useState<"up" | "down">(
     "down",
   );
+  const [isPositioned, setIsPositioned] = useState(false);
 
-  // Store onClose in a ref so it doesn't trigger effect re-runs
-  // This allows consumers to pass inline functions without causing issues
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -43,74 +34,72 @@ export const useDynamicDropdownPosition = (
 
   useLayoutEffect(() => {
     if (!isOpen) {
-      // Reset to initial state when closed to avoid showing old position on reopen
-      setPositionStyle(HIDDEN_POSITION_STYLE);
+      // Preserve last measured top/left/width while Framer Motion plays its exit
+      // animation so the menu fades out in place instead of jumping off-screen.
+      setIsPositioned(false);
       return;
     }
 
-    // Small delay to debounce scroll events that fire during the click
-    // This prevents the dropdown from closing immediately due to layout shifts
     const SCROLL_DEBOUNCE_MS = 100;
     const openedAt = Date.now();
+    const VIEWPORT_MARGIN = 10;
+    const VERTICAL_OFFSET = 6;
 
     const updatePosition = () => {
-      if (!buttonRef.current || !dropdownRef.current) return;
+      const buttonEl = buttonRef.current;
+      const dropdownEl = dropdownRef.current;
+      if (!buttonEl || !dropdownEl) return;
 
-      const buttonRect = buttonRef.current.getBoundingClientRect();
-      const dropdownHeight = dropdownRef.current.offsetHeight;
-
+      const buttonRect = buttonEl.getBoundingClientRect();
+      const dropdownHeight = dropdownEl.offsetHeight;
       if (dropdownHeight === 0) return;
 
-      const spaceBelow = window.innerHeight - buttonRect.bottom;
-      const verticalOffset = 8;
-      const dropdownWidth = dropdownRef.current.offsetWidth;
-      const windowWidth = window.innerWidth;
+      const dropdownWidth = matchButtonWidth
+        ? Math.max(buttonRect.width, dropdownEl.offsetWidth)
+        : dropdownEl.offsetWidth;
 
-      let top, left;
+      const viewportHeight = window.innerHeight;
+      const viewportWidth = window.innerWidth;
+      const spaceBelow = viewportHeight - buttonRect.bottom - VIEWPORT_MARGIN;
+      const spaceAbove = buttonRect.top - VIEWPORT_MARGIN;
 
-      // Vertical positioning
-      if (spaceBelow >= dropdownHeight) {
-        top = buttonRect.bottom + window.scrollY + verticalOffset;
+      let top: number;
+      if (spaceBelow >= dropdownHeight || spaceBelow >= spaceAbove) {
+        top = Math.min(
+          buttonRect.bottom + VERTICAL_OFFSET,
+          viewportHeight - dropdownHeight - VIEWPORT_MARGIN,
+        );
+        top = Math.max(VIEWPORT_MARGIN, top);
         setAnimationDirection("down");
       } else {
-        top = buttonRect.top + window.scrollY - dropdownHeight - verticalOffset;
+        top = Math.max(
+          VIEWPORT_MARGIN,
+          buttonRect.top - dropdownHeight - VERTICAL_OFFSET,
+        );
         setAnimationDirection("up");
       }
 
-      // Horizontal positioning - Smart handling for screen edges
-      left = buttonRect.left + window.scrollX;
-
-      // If dropdown goes off the right edge of the screen
-      if (left + dropdownWidth > windowWidth - 10) {
-        // Align to the right edge of the button
-        left = buttonRect.right + window.scrollX - dropdownWidth;
-
-        // If it still goes off the left edge (e.g. huge dropdown on small screen)
-        // Force it to fit within the screen with some padding
-        if (left < 10) {
-          left = windowWidth - dropdownWidth - 10;
-        }
+      let left = buttonRect.left;
+      if (left + dropdownWidth > viewportWidth - VIEWPORT_MARGIN) {
+        left = buttonRect.right - dropdownWidth;
       }
-
-      // Ensure it never goes off the left edge
-      if (left < 10) {
-        left = 10;
+      if (left < VIEWPORT_MARGIN) {
+        left = Math.max(
+          VIEWPORT_MARGIN,
+          viewportWidth - dropdownWidth - VIEWPORT_MARGIN,
+        );
       }
+      left = Math.max(VIEWPORT_MARGIN, left);
 
       setPositionStyle({
-        position: "absolute" as const,
-        top: `${top}px`,
-        left: `${left}px`,
-        ...(matchButtonWidth ? { width: `${buttonRect.width}px` } : {}),
-        // Keep dropdowns above most UI layers; this zIndex must be less than
-        // the modal overlay if the overlay intentionally sits above dropdowns.
-        // For AddNewData modal we need portals to render above it, DropdownPortal
-        // overrides this inline value when needed.
-        zIndex: 110000,
-        opacity: 1,
+        position: "fixed",
+        top: `${Math.round(top)}px`,
+        left: `${Math.round(left)}px`,
+        ...(matchButtonWidth ? { width: `${Math.round(buttonRect.width)}px` } : {}),
         visibility: "visible",
         pointerEvents: "auto",
       });
+      setIsPositioned(true);
     };
 
     const observer = new ResizeObserver(updatePosition);
@@ -121,32 +110,22 @@ export const useDynamicDropdownPosition = (
       observer.observe(buttonRef.current);
     }
 
-    // Position immediately on open and once more on the next frame
-    // to avoid first-frame misplacement when content size is still settling.
     updatePosition();
     const rafId = window.requestAnimationFrame(updatePosition);
 
     const handleScroll = (event: Event) => {
-      // Debounce: ignore scroll events that fire immediately after opening
-      // This prevents accidental close from micro-scrolls during click
       if (Date.now() - openedAt < SCROLL_DEBOUNCE_MS) {
         return;
       }
-
-      // Don't close if scrolling inside the dropdown
       if (
         !dropdownRef.current ||
         dropdownRef.current.contains(event.target as Node)
       ) {
         return;
       }
-
-      // Don't close if scrolling on the button itself
       if (buttonRef.current?.contains(event.target as Node)) {
         return;
       }
-
-      // Use the ref to always call the latest onClose
       onCloseRef.current();
     };
 
@@ -154,17 +133,12 @@ export const useDynamicDropdownPosition = (
     window.addEventListener("scroll", handleScroll, true);
 
     return () => {
-      if (dropdownRef.current) {
-        observer.unobserve(dropdownRef.current);
-      }
-      if (buttonRef.current) {
-        observer.unobserve(buttonRef.current);
-      }
+      observer.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", handleScroll, true);
     };
-  }, [isOpen, buttonRef, dropdownRef, matchButtonWidth]); // Note: onClose removed from deps - we use the ref instead
+  }, [isOpen, buttonRef, dropdownRef, matchButtonWidth]);
 
-  return { positionStyle, animationDirection };
+  return { positionStyle, animationDirection, isPositioned };
 };

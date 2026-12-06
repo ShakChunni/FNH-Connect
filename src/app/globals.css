@@ -171,6 +171,29 @@
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Pointer cursor on all interactive controls (Tailwind v4 defaults buttons to arrow) */
+  button:not(:disabled),
+  a[href],
+  summary,
+  select:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for],
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 /* ========================================
@@ -337,9 +360,9 @@
 .infertility-theme, html.infertility-portal {
   --fnh-navy: var(--clinic-hsi-deep);
   --fnh-navy-dark: var(--clinic-hsi-frame);
-  --fnh-navy-light: #60515f;
+  --fnh-navy-light: #354769;
   --fnh-blue: var(--clinic-hsi);
-  --fnh-blue-light: #8c7183;
+  --fnh-blue-light: #5a78ab;
   --fnh-blue-dark: var(--clinic-hsi-hover);
   --fnh-porcelain: var(--clinic-canvas);
   --fnh-grey: #64748b;

@@ -77,20 +77,18 @@ export default function Dashboard() {
           </>
         )}
       </div>
-      {showEndShift && (
-        <ConfirmModal
-          isOpen={showEndShift}
-          isLoading={isEnding}
-          onClose={() => setShowEndShift(false)}
-          onConfirm={() => void endShift(() => { setShowEndShift(false); void logout(); }, false)}
-          title="End shift and log out"
-          confirmLabel="End shift and log out"
-          variant="warning"
-        >
-          <p className="font-medium">Have you handed over the cash you collected?</p>
-          <p className="mt-2 text-sm text-slate-600">Ending the shift closes your active cash shifts and signs you out on all devices.</p>
-        </ConfirmModal>
-      )}
+      <ConfirmModal
+        isOpen={showEndShift}
+        isLoading={isEnding}
+        onClose={() => setShowEndShift(false)}
+        onConfirm={() => void endShift(() => { setShowEndShift(false); void logout(); }, false)}
+        title="End shift and log out"
+        confirmLabel="End shift and log out"
+        variant="warning"
+      >
+        <p className="font-medium">Have you handed over the cash you collected?</p>
+        <p className="mt-2 text-sm text-slate-600">Ending the shift closes your active cash shifts and signs you out on all devices.</p>
+      </ConfirmModal>
     </div>
   );
 }

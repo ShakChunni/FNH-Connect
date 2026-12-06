@@ -4,6 +4,9 @@
  */
 
 export { DropdownPortal } from "./DropdownPortal";
+export { ClinicSelect } from "./ClinicSelect";
+export type { ClinicSelectOption } from "./ClinicSelect";
+export { FilterDrawerShell } from "./FilterDrawerShell";
 export { FinancialFilterSelect } from "./FinancialFilterSelect";
 export { Button, buttonVariants } from "./button";
 export { ModalShell } from "./ModalShell";

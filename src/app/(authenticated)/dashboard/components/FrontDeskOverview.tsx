@@ -14,7 +14,7 @@ export const workspaceVisuals = {
   admissions: { Icon: Building2, colour: "bg-teal-50 text-teal-800" },
   pathology: { Icon: Microscope, colour: "bg-indigo-50 text-indigo-800" },
   chamber: { Icon: Stethoscope, colour: "bg-amber-50 text-amber-900" },
-  hsi: { Icon: Baby, colour: "bg-rose-50 text-rose-800" },
+  hsi: { Icon: Baby, colour: "bg-clinic-hsi-tint text-clinic-hsi-ink" },
 };
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
@@ -61,7 +61,7 @@ export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, i
             onClick={onRefresh}
             className={`${motion.trigger} grid size-10 place-items-center rounded-xl border border-teal-100 bg-white text-teal-900 transition-colors hover:bg-teal-50 disabled:opacity-50 ${focusStyle}`}
           >
-            <RefreshCw aria-hidden className={`${motion.icon} size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
+            <RefreshCw aria-hidden className={`${motion.icon} ${motion.iconRotate} size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
           </button>
           {onEndShift && (
             <button

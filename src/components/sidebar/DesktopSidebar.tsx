@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Pin, Settings } from "lucide-react";
+import { ChevronUp, Pin } from "lucide-react";
 import { getNavigationItems } from "./navigation";
 import { SidebarProps } from "./types";
 import Image from "next/image";
 import { useAuth } from "@/app/AuthContext";
 import ViewSwitcher from "./ViewSwitcher";
 import { useEndShift } from "@/hooks/useEndShift";
-import { canAccessApplicationPath, getDefaultRouteForRole } from "@/lib/roles";
+import { canAccessApplicationPath, getDefaultRouteForRole, getRoleDisplayName } from "@/lib/roles";
 import type { PortalType } from "@/types/auth";
 
 interface UserProfileSectionProps {
@@ -63,19 +63,17 @@ function UserProfileSection({
         parentRef={profileRef}
       />
 
-      <div
-        className="clinic-rail-panel rounded-2xl px-2 py-2.5"
-      >
+      <div className="clinic-rail-panel rounded-2xl p-1.5">
         <button
           type="button"
           aria-label="Account menu"
           aria-expanded={isDropdownOpen}
-          className={`flex w-full items-center rounded-2xl transition-opacity hover:opacity-80 cursor-pointer ${
-            isExpanded ? "gap-3" : "justify-center"
+          className={`flex w-full items-center rounded-xl p-1.5 transition-colors duration-150 hover:bg-white/8 ${
+            isExpanded ? "gap-2.5" : "justify-center"
           }`}
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
-          <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/15 text-sm font-semibold text-white">
+          <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/14 text-xs font-semibold text-white ring-1 ring-inset ring-white/15">
             {user.photoUrl ? (
               <img
                 src={user.photoUrl}
@@ -89,15 +87,22 @@ function UserProfileSection({
           {isExpanded && (
             <>
               <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="truncate text-sm font-semibold leading-tight text-white">
                   {displayName}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] font-medium text-white/55">
+                  {getRoleDisplayName(user.role)}
                 </p>
               </div>
               <span
                 aria-hidden="true"
-                className="ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center text-white/40"
+                className="ml-auto inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-white/55 transition-colors"
               >
-                <Settings className="h-4 w-4" />
+                <ChevronUp
+                  className={`size-4 transition-transform duration-200 ${
+                    isDropdownOpen ? "rotate-180 text-white" : ""
+                  }`}
+                />
               </span>
             </>
           )}
@@ -258,31 +263,31 @@ export default function DesktopSidebar({
         >
           {/* First Container: Logo, Text, Pin Button, and Navigation */}
           <div
-            className="clinic-rail-panel relative flex min-h-0 flex-col overflow-hidden rounded-2xl p-2.5"
+            className="clinic-rail-panel relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-2.5"
           >
             <div
-              className={`flex items-start gap-3 mb-3 relative z-10 ${
+              className={`relative z-10 mb-3 flex items-center gap-2.5 border-b border-white/10 pb-3 ${
                 isExpanded ? "justify-between" : "justify-center"
               }`}
             >
               {!isExpanded ? (
-                <div className="relative h-10 w-10 shrink-0 flex items-center justify-center">
+                <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/8 p-1.5 ring-1 ring-inset ring-white/10">
                   {portal === "infertility" ? (
                     <Image
                       src="/hsi-logo.png"
                       alt="HSI Center"
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 object-contain"
+                      width={32}
+                      height={32}
+                      className="size-8 object-contain"
                       priority
                     />
                   ) : (
                     <Image
                       src="/fnh-logo.svg"
                       alt="FNH Healthcare"
-                      width={40}
-                      height={40}
-                      className="object-contain brightness-0 invert"
+                      width={32}
+                      height={32}
+                      className="size-8 object-contain brightness-0 invert"
                       priority
                     />
                   )}
@@ -291,42 +296,53 @@ export default function DesktopSidebar({
                 <>
                   <Link
                     href={homeRoute}
-                    className="flex items-center gap-3 flex-1 min-w-0"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-0.5 transition-opacity hover:opacity-90"
                   >
-                    {portal === "infertility" ? (
-                      <Image
-                        src="/hsi-logo.png"
-                        alt="HSI Center"
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 shrink-0 object-contain"
-                        priority
-                      />
-                    ) : (
-                      <Image
-                        src="/fnh-logo.svg"
-                        alt="FNH Healthcare"
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 shrink-0 object-contain brightness-0 invert"
-                        priority
-                      />
-                    )}
-                    <div className="flex items-center gap-1 leading-tight min-w-0">
-                      <span className="whitespace-nowrap text-sm font-semibold tracking-wide text-white">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/8 p-1.5 ring-1 ring-inset ring-white/10">
+                      {portal === "infertility" ? (
+                        <Image
+                          src="/hsi-logo.png"
+                          alt="HSI Center"
+                          width={32}
+                          height={32}
+                          className="size-8 shrink-0 object-contain"
+                          priority
+                        />
+                      ) : (
+                        <Image
+                          src="/fnh-logo.svg"
+                          alt="FNH Healthcare"
+                          width={32}
+                          height={32}
+                          className="size-8 shrink-0 object-contain brightness-0 invert"
+                          priority
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 leading-tight">
+                      <span className="block truncate text-sm font-semibold tracking-tight text-white">
                         {portal === "infertility" ? "HSI Center" : "FNH Connect"}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] font-medium text-white/55">
+                        {portal === "infertility" ? "Fertility portal" : "Hospital portal"}
                       </span>
                     </div>
                   </Link>
                   <button
+                    type="button"
                     onClick={handlePinToggle}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-white/50 transition-colors duration-150 hover:text-white hover:bg-white/10 hover:cursor-pointer shrink-0"
+                    aria-pressed={isPinned}
+                    className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 ${
+                      isPinned
+                        ? "bg-white/14 text-[var(--clinic-rail-accent)] ring-1 ring-inset ring-white/15"
+                        : "text-white/50 hover:bg-white/10 hover:text-white"
+                    }`}
                     title={isPinned ? "Unpin sidebar" : "Pin sidebar"}
                     aria-label={isPinned ? "Unpin sidebar" : "Pin sidebar"}
                   >
                     <Pin
                       className={`h-4 w-4 transition-transform duration-200 ${
-                        isPinned ? "rotate-45 text-white" : ""
+                        isPinned ? "rotate-45" : ""
                       }`}
                     />
                   </button>
@@ -334,7 +350,11 @@ export default function DesktopSidebar({
               )}
             </div>
 
-            {isExpanded && <p className="px-2 pt-1 pb-2 text-[11px] font-semibold tracking-wider text-slate-300 uppercase">Workspace</p>}
+            {isExpanded && (
+              <p className="px-2 pb-2 text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">
+                Workspace
+              </p>
+            )}
             <nav className="sidebar-scrollbar min-h-0 overflow-y-auto pr-0.5">
               <ul className="space-y-1.5">
                 {getNavigationItems(user?.role, portal).map((item) => {
@@ -404,7 +424,7 @@ export default function DesktopSidebar({
             all finances are settled before leaving.
           </p>
           {user && canAccessApplicationPath(user.role, portal ?? "general", "/cash-handover") && (
-            <Link href={`/cash-handover?portal=${portal ?? "general"}`} onClick={() => setShowLogoutConfirm(false)} className="inline-block text-sm font-semibold text-teal-800 underline underline-offset-4">Review cash handover</Link>
+            <Link href={`/cash-handover?portal=${portal ?? "general"}`} onClick={() => setShowLogoutConfirm(false)} className="inline-block text-sm font-semibold text-clinic-ink underline underline-offset-4">Review cash handover</Link>
           )}
           <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-sm text-amber-800 font-medium">

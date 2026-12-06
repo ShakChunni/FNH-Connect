@@ -1,3 +1,5 @@
+"use client";
+
 import type { ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -20,23 +22,26 @@ export function ClinicalSectionNav<Id extends string>({
 }) {
   return (
     <nav aria-label="Form sections" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-      {sections.map(({ id, label, icon: Icon }) => (
-        <button
-          key={id}
-          type="button"
-          aria-current={current === id ? "location" : undefined}
-          onClick={() => onSelect(id)}
-          className={cn(
-            "flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:px-3 sm:text-sm",
-            current === id
-              ? "border-clinic-line bg-clinic-tint text-clinic-ink"
-              : "border-slate-200 bg-white text-slate-600 hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink",
-          )}
-        >
-          <Icon aria-hidden className="size-3.5 shrink-0 sm:size-4" />
-          {label}
-        </button>
-      ))}
+      {sections.map(({ id, label, icon: Icon }) => {
+        const isCurrent = current === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-current={isCurrent ? "location" : undefined}
+            onClick={() => onSelect(id)}
+            className={cn(
+              "flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all duration-150 sm:px-3 sm:text-sm",
+              isCurrent
+                ? "border-clinic-line bg-clinic-tint text-clinic-ink shadow-2xs"
+                : "border-slate-200/90 bg-white text-slate-600 hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink",
+            )}
+          >
+            <Icon aria-hidden className="size-3.5 shrink-0 sm:size-4" />
+            {label}
+          </button>
+        );
+      })}
       {action}
     </nav>
   );

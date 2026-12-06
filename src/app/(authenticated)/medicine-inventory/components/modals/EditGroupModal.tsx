@@ -137,12 +137,6 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({
           initial="hidden"
           animate="visible"
           exit="exit"
-          style={{
-            isolation: "isolate",
-            willChange: "opacity",
-            backfaceVisibility: "hidden",
-            perspective: 1000,
-          }}
         >
           <motion.div
             ref={popupRef}
@@ -151,11 +145,6 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({
             initial="hidden"
             animate="visible"
             exit="exit"
-            style={{
-              willChange: "transform, opacity",
-              backfaceVisibility: "hidden",
-              transformStyle: "preserve-3d",
-            }}
           >
             <ModalHeader
               icon={Layers}

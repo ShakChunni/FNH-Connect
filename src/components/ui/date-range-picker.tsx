@@ -245,7 +245,7 @@ export function DateRangePicker({
             disabled={disabled}
             onClick={() => !disabled && setIsOpen(true)}
             className={cn(
-              "w-full justify-between text-left h-[42px] px-4 py-0 bg-white border border-slate-100 hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-fnh-blue/20 focus:border-fnh-blue/30 cursor-pointer text-sm font-semibold transition-colors duration-200 rounded-xl shadow-sm text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed",
+              "w-full justify-between text-left h-10 px-3.5 py-0 bg-white border border-slate-200 hover:border-clinic-line hover:bg-clinic-soft/40 focus:outline-none focus:ring-2 focus:ring-clinic/15 focus:border-clinic cursor-pointer text-sm font-semibold transition-colors duration-150 rounded-xl shadow-2xs text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed",
               className,
             )}
           >

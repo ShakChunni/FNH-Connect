@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { User } from "lucide-react";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
 import { useFetchDoctors } from "../../../hooks/useFetchDoctors";
 import { useInfertilityTestFilterStore } from "../../../stores/testFilterStore";
 
@@ -10,33 +11,32 @@ export const DoctorFilter: React.FC = () => {
   const orderedById = useInfertilityTestFilterStore((state) => state.filters.orderedById);
   const setOrderedById = useInfertilityTestFilterStore((state) => state.setOrderedById);
 
+  const options = useMemo(
+    () => [
+      { value: 0, label: "All Doctors" },
+      ...(doctors ?? []).map((doctor) => ({
+        value: doctor.id,
+        label: doctor.fullName,
+      })),
+    ],
+    [doctors],
+  );
+
   return (
     <div className="space-y-2">
-      <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
-        <User className="w-3.5 h-3.5" />
+      <label className="flex items-center gap-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <User aria-hidden className="size-3.5 text-clinic" />
         Ordered By (Doctor)
       </label>
-      <div className="relative">
-        <select
-          value={orderedById || ""}
-          onChange={(e) => setOrderedById(e.target.value ? Number(e.target.value) : null)}
-          className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm
-            focus:ring-2 focus:ring-clinic/20 focus:border-clinic outline-none
-            transition-colors duration-200 appearance-none cursor-pointer"
+      <div className="[&>div]:block [&>div]:w-full">
+        <ClinicSelect
+          value={orderedById ?? 0}
+          options={options}
+          onChange={(value) => setOrderedById(value === 0 ? null : value)}
           disabled={isLoading}
-        >
-          <option value="">All Doctors</option>
-          {doctors?.map((doctor) => (
-            <option key={doctor.id} value={doctor.id}>
-              {doctor.fullName}
-            </option>
-          ))}
-        </select>
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
+          ariaLabel="Ordered by doctor"
+          dropdownClassName="min-w-[240px]"
+        />
       </div>
     </div>
   );

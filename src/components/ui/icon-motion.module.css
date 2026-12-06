@@ -1,28 +1,45 @@
 @media (prefers-reduced-motion: no-preference) {
   .trigger .icon {
+    --clinic-icon-x: 0px;
     --clinic-icon-y: 0px;
     --clinic-icon-tilt: 0deg;
     --clinic-icon-scale: 1;
-    transition: transform 260ms cubic-bezier(.2, .8, .3, 1);
+    transition: transform 220ms cubic-bezier(.2, .8, .3, 1);
     transform-origin: center;
   }
 
   .trigger:focus-visible .icon {
-    transform: translateY(-2px) rotate(-8deg) scale(1.09);
+    transform: translateY(-1.5px) scale(1.08);
   }
 
-  @media (hover: hover) {
+  .trigger:focus-visible .iconRotate {
+    transform: rotate(45deg) scale(1.06);
+  }
+
+  .trigger:focus-visible .iconTilt {
+    transform: translateY(-1.5px) rotate(-7deg) scale(1.08);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
     .trigger:hover .icon {
-      transform: translateY(-2px) rotate(-8deg) scale(1.09);
+      transform: translateY(-1.5px) scale(1.08);
+    }
+
+    .trigger:hover .iconRotate {
+      transform: rotate(45deg) scale(1.06);
+    }
+
+    .trigger:hover .iconTilt {
+      transform: translateY(-1.5px) rotate(-7deg) scale(1.08);
     }
 
     .trigger:hover .arrow {
-      animation: tip 340ms ease-out both;
+      animation: tip 320ms cubic-bezier(0.2, 0, 0, 1) both;
     }
   }
 }
 
 @keyframes tip {
   50% { transform: translate(3px, -3px); }
-  100% { transform: translate(1px, -1px); }
+  100% { transform: translate(1.5px, -1.5px); }
 }

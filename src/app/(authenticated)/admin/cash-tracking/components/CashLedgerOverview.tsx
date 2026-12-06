@@ -19,8 +19,8 @@ export function CashLedgerHeader({ refreshing, onRefresh }: { refreshing: boolea
           <p className="mt-1 text-sm text-slate-600">Review staff shifts, collections and refunds.</p>
         </div>
         <button type="button" onClick={onRefresh} disabled={refreshing}
-          className={`${motion.trigger} mt-0.5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-200 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-60`}>
-          <RefreshCw aria-hidden className={`${motion.icon} size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
+          className={`${motion.trigger} mt-0.5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic disabled:opacity-60`}>
+          <RefreshCw aria-hidden className={`${motion.icon} ${motion.iconRotate} size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
           Refresh
         </button>
       </div>

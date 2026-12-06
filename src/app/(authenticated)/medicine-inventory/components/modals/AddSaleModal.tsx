@@ -564,12 +564,6 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
           initial="hidden"
           animate="visible"
           exit="exit"
-          style={{
-            isolation: "isolate",
-            willChange: "opacity",
-            backfaceVisibility: "hidden",
-            perspective: 1000,
-          }}
           onClick={handleClose}
         >
           <motion.div
@@ -579,11 +573,6 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            style={{
-              willChange: "transform, opacity",
-              backfaceVisibility: "hidden",
-              transformStyle: "preserve-3d",
-            }}
             onClick={(event) => event.stopPropagation()}
           >
             <ModalHeader

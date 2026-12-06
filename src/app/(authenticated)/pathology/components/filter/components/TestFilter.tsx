@@ -150,14 +150,15 @@ export const TestFilter: React.FC = () => {
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+    <div className="overflow-hidden">
       <button
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50 transition-colors"
+        className="w-full flex items-center justify-between rounded-xl px-1 py-1 hover:bg-clinic-soft/50 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-purple-50 rounded-lg">
-            <FlaskConical className="w-5 h-5 text-purple-700" />
+          <div className="grid size-9 place-items-center rounded-xl bg-clinic-tint text-clinic-ink ring-1 ring-inset ring-clinic-line">
+            <FlaskConical aria-hidden className="w-4 h-4" />
           </div>
           <div className="text-left">
             <h3 className="font-semibold text-slate-900 text-sm">Tests</h3>
@@ -167,25 +168,26 @@ export const TestFilter: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           {selectedCount > 0 && (
             <span
+              role="button"
               onClick={handleClearAll}
-              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded transition-colors"
+              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors"
             >
               Clear
             </span>
           )}
-          {isExpanded ? (
-            <ChevronUp className="w-4 h-4 text-slate-500" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-slate-500" />
-          )}
+          <ChevronDown
+            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+              isExpanded ? "rotate-180 text-clinic" : ""
+            }`}
+          />
         </div>
       </button>
 
       {isExpanded && (
-        <div className="p-4 pt-0 border-t border-slate-50">
+        <div className="mt-3 pt-3 border-t border-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
           {/* Search */}
           <div className="relative mb-3 mt-3">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />

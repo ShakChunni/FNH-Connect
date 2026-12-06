@@ -1,34 +1,31 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { DURATION, SPRING, tween } from "@/lib/motion";
+import { DURATION, tween } from "@/lib/motion";
 
 export const modalVariants: Variants = {
   hidden: {
     opacity: 0,
-    scale: 0.98,
-    y: 8,
+    scale: 0.985,
+    y: 6,
   },
   visible: {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: {
-      ...SPRING,
-      opacity: tween(DURATION.fast),
-    },
+    transition: tween(DURATION.base),
   },
   exit: {
     opacity: 0,
-    scale: 0.98,
-    y: 8,
+    scale: 0.985,
+    y: 4,
     transition: tween(DURATION.fast),
   },
 };
 
 /**
  * Opacity only. The dim colour comes from the backdrop's className
- * (standard: `bg-slate-950/50`), so it is never overridden here.
+ * (standard: `bg-slate-950/45`), so it is never overridden here.
  */
 export const backdropVariants: Variants = {
   hidden: { opacity: 0 },
@@ -40,46 +37,40 @@ export const ModalBackdrop = motion.div;
 
 export const ModalContent = motion.div;
 
-// Utility functions to handle body scroll locking without creating extra scrollbar
-export const lockBodyScroll = () => {
-  // Store the current scroll position
-  const scrollY = window.scrollY;
+// Ref-counted body scroll lock prevents nested modals from unlocking each other
+// and avoids mutating `documentElement.style.overflowY = "scroll"`, which caused
+// a 1-frame layout reflow flicker whenever a modal opened.
+let scrollLockCount = 0;
+let previousBodyOverflow = "";
+let previousBodyPaddingRight = "";
 
-  // Disable scrolling completely without reserving scrollbar space
-  document.body.style.position = "fixed";
-  document.body.style.top = `-${scrollY}px`;
-  document.body.style.width = "100%";
+const acquireScrollLock = () => {
+  if (typeof window === "undefined") return;
+  scrollLockCount += 1;
+  if (scrollLockCount > 1) return;
+
+  const scrollbarWidth =
+    window.innerWidth - document.documentElement.clientWidth;
+  previousBodyOverflow = document.body.style.overflow;
+  previousBodyPaddingRight = document.body.style.paddingRight;
+
   document.body.style.overflow = "hidden";
-
-  // Store scroll position for restoration
-  document.body.setAttribute("data-scroll-lock-offset", scrollY.toString());
-};
-
-export const unlockBodyScroll = () => {
-  // Get the stored scroll position
-  const scrollY = document.body.getAttribute("data-scroll-lock-offset");
-
-  // Restore normal scrolling
-  document.body.style.position = "";
-  document.body.style.top = "";
-  document.body.style.width = "";
-  document.body.style.overflow = "";
-
-  // Restore scroll position
-  if (scrollY) {
-    window.scrollTo(0, parseInt(scrollY, 10));
-    document.body.removeAttribute("data-scroll-lock-offset");
+  if (scrollbarWidth > 0) {
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
   }
 };
 
-// Utility functions to handle body scroll locking while preserving scrollbar space
-// Some modals prefer to keep the scrollbar visible to avoid layout shifts
-export const preserveLockBodyScroll = () => {
-  document.documentElement.style.overflowY = "scroll";
-  document.body.style.overflow = "hidden";
+const releaseScrollLock = () => {
+  if (typeof window === "undefined") return;
+  if (scrollLockCount === 0) return;
+  scrollLockCount -= 1;
+  if (scrollLockCount > 0) return;
+
+  document.body.style.overflow = previousBodyOverflow;
+  document.body.style.paddingRight = previousBodyPaddingRight;
 };
 
-export const preserveUnlockBodyScroll = () => {
-  document.documentElement.style.overflowY = "";
-  document.body.style.overflow = "";
-};
+export const lockBodyScroll = acquireScrollLock;
+export const unlockBodyScroll = releaseScrollLock;
+export const preserveLockBodyScroll = acquireScrollLock;
+export const preserveUnlockBodyScroll = releaseScrollLock;

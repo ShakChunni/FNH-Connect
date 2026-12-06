@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMounted } from "@/hooks/useMounted";
 import {
   modalVariants,
   backdropVariants,
@@ -15,7 +16,7 @@ interface ModalShellProps {
   onClose: () => void;
   children: React.ReactNode;
   ariaLabel?: string;
-  className?: string; // To allow custom width/height/rounding if needed
+  className?: string;
 }
 
 export const ModalShell: React.FC<ModalShellProps> = ({
@@ -25,6 +26,9 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   ariaLabel,
   className = "w-full max-w-5xl h-[92dvh] sm:h-[90%] rounded-2xl sm:rounded-3xl",
 }) => {
+  const mounted = useMounted();
+  const isLockedRef = useRef(false);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -35,49 +39,52 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isLockedRef.current) {
       preserveLockBodyScroll();
-    } else {
+      isLockedRef.current = true;
+    } else if (!isOpen && isLockedRef.current) {
       preserveUnlockBodyScroll();
+      isLockedRef.current = false;
     }
     return () => {
-      preserveUnlockBodyScroll();
+      if (isLockedRef.current) {
+        preserveUnlockBodyScroll();
+        isLockedRef.current = false;
+      }
     };
   }, [isOpen]);
 
-  // Use portal for z-index safety
-  if (typeof document === "undefined") return null;
+  if (!mounted) return null;
 
   return createPortal(
-    <AnimatePresence mode="wait">
+    <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-9999 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+        <motion.div
+          key="modal-shell-container"
+          className="fixed inset-0 z-9999 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+        >
           <motion.div
-            className="fixed inset-0 bg-slate-950/50"
+            className="fixed inset-0 bg-slate-950/45"
             variants={backdropVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
             onClick={onClose}
           />
 
-          {/* Modal Content */}
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={ariaLabel}
-            className={`relative bg-white shadow-xl flex flex-col overflow-hidden ${className}`}
+            className={`clinic-dialog relative bg-white flex flex-col overflow-hidden ${className}`}
             onClick={(e) => e.stopPropagation()}
             variants={modalVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
           >
             {children}
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>,
-    document.body
+    document.body,
   );
 };

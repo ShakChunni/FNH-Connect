@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { DropdownPortal } from "./DropdownPortal";
@@ -30,9 +30,9 @@ export function FinancialFilterSelect({
   };
 
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-        <Icon className="h-4 w-4 text-fnh-grey" />
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <Icon aria-hidden className="h-3.5 w-3.5 text-clinic" />
         {label}
       </label>
 
@@ -42,14 +42,21 @@ export function FinancialFilterSelect({
         onClick={() => setIsOpen((current) => !current)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition-colors duration-200 hover:border-fnh-blue hover:bg-slate-50 focus:border-fnh-blue focus:outline-none focus:ring-2 focus:ring-fnh-blue/20"
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-2xs transition-colors duration-150 hover:border-clinic-line hover:bg-clinic-soft/40 focus:border-clinic focus:outline-none focus:ring-2 focus:ring-clinic/15 ${
+          isOpen
+            ? "border-clinic ring-2 ring-clinic/15"
+            : isActive
+              ? "border-clinic-line bg-clinic-soft/30"
+              : "border-slate-200"
+        }`}
       >
-        <span className={isActive ? "font-medium text-slate-900" : "text-slate-500"}>
+        <span className={isActive ? "font-semibold text-clinic-ink" : "text-slate-500"}>
           {isActive ? activeLabel : `All patients · ${label.toLowerCase()}`}
         </span>
         <ChevronDown
-          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
+          aria-hidden
+          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-clinic" : ""
           }`}
         />
       </button>
@@ -60,28 +67,34 @@ export function FinancialFilterSelect({
         buttonRef={buttonRef}
         className="min-w-[240px]"
       >
-        <div className="py-1">
+        <div role="listbox" className="p-1">
           <button
             type="button"
+            role="option"
+            aria-selected={value === null}
             onClick={() => handleSelect(null)}
-            className={`w-full cursor-pointer px-4 py-2.5 text-left text-sm transition-colors duration-150 ${
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 ${
               value === null
-                ? "bg-fnh-navy font-medium text-white"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "bg-clinic font-semibold text-white"
+                : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
             }`}
           >
-            All patients
+            <span>All patients</span>
+            {value === null && <Check aria-hidden className="size-4 shrink-0" />}
           </button>
           <button
             type="button"
+            role="option"
+            aria-selected={isActive}
             onClick={() => handleSelect(true)}
-            className={`w-full cursor-pointer px-4 py-2.5 text-left text-sm transition-colors duration-150 ${
+            className={`mt-0.5 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 ${
               isActive
-                ? "bg-fnh-navy font-medium text-white"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "bg-clinic font-semibold text-white"
+                : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
             }`}
           >
-            {activeLabel}
+            <span>{activeLabel}</span>
+            {isActive && <Check aria-hidden className="size-4 shrink-0" />}
           </button>
         </div>
       </DropdownPortal>

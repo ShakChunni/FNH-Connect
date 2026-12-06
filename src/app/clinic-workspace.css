@@ -1,16 +1,16 @@
 :root {
   --clinic-general-frame: #152337;
   --clinic-general-frame-panel: #24364b;
-  --clinic-hsi-frame: #282430;
-  --clinic-hsi-frame-panel: #38313e;
-  --clinic-hsi-deep: #473944;
-  --clinic-hsi: #6c5364;
-  --clinic-hsi-hover: #594351;
-  --clinic-hsi-ink: #594251;
-  --clinic-hsi-soft: #f5f0f3;
-  --clinic-hsi-tint: #ece3e9;
-  --clinic-hsi-line: #e2d7df;
-  --clinic-hsi-on-frame: #e7cedd;
+  --clinic-hsi-frame: #19243b;
+  --clinic-hsi-frame-panel: #25334e;
+  --clinic-hsi-deep: #243757;
+  --clinic-hsi: #36527f;
+  --clinic-hsi-hover: #2b436b;
+  --clinic-hsi-ink: #273e63;
+  --clinic-hsi-soft: #f2f5fa;
+  --clinic-hsi-tint: #e3ebf6;
+  --clinic-hsi-line: #d2deee;
+  --clinic-hsi-on-frame: #c9d9f3;
   --clinic-canvas: #f5f8f7;
   --clinic-frame: var(--clinic-general-frame);
   --clinic-accent: #15675e;
@@ -27,7 +27,7 @@
 
 .infertility-theme,
 html.infertility-portal {
-  --clinic-canvas: #f8f7f8;
+  --clinic-canvas: #f6f8fb;
   --clinic-frame: var(--clinic-hsi-frame);
   --clinic-accent: var(--clinic-hsi);
   --clinic-accent-hover: var(--clinic-hsi-hover);
@@ -35,10 +35,10 @@ html.infertility-portal {
   --clinic-soft: var(--clinic-hsi-soft);
   --clinic-tint: var(--clinic-hsi-tint);
   --clinic-line: var(--clinic-hsi-line);
-  --clinic-cream: #fdfbfc;
+  --clinic-cream: #fbfcff;
   --clinic-rail-panel: var(--clinic-hsi-frame-panel);
-  --clinic-rail-active: #4a3e50;
-  --clinic-rail-accent: #d3acbf;
+  --clinic-rail-active: #314468;
+  --clinic-rail-accent: #8fb3ea;
 }
 
 html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
@@ -110,16 +110,72 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
   overflow: hidden;
 }
 
-.clinic-rail { background: var(--clinic-frame); }
-.clinic-rail-panel { background: var(--clinic-rail-panel); border: 1px solid #ffffff0d; }
-.clinic-rail-link { color: #e5ecf5; }
-.clinic-rail-link:hover { color: white; background: #ffffff13; }
+.clinic-rail {
+  background: var(--clinic-frame);
+  box-shadow: inset -1px 0 0 #ffffff0a;
+}
+.clinic-rail-panel {
+  background: var(--clinic-rail-panel);
+  border: 1px solid #ffffff12;
+  box-shadow: 0 1px 0 #ffffff08 inset;
+}
+.clinic-rail-link {
+  position: relative;
+  color: #dce6f2;
+  transition: background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+}
+.clinic-rail-link:hover {
+  color: white;
+  background: #ffffff14;
+}
+.clinic-rail-link .clinic-rail-icon {
+  background: transparent;
+  transition: background-color 160ms var(--ease-standard), color 160ms var(--ease-standard);
+}
+.clinic-rail-link:hover .clinic-rail-icon {
+  background: #ffffff12;
+}
 .clinic-rail-link[aria-current="page"] {
   color: white;
   background: var(--clinic-rail-active);
-  box-shadow: inset 3px 0 0 var(--clinic-rail-accent);
+  box-shadow: 0 1px 2px #00000018;
+}
+.clinic-rail-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  border-radius: 0 999px 999px 0;
+  background: var(--clinic-rail-accent);
+}
+.clinic-rail-link[aria-current="page"] .clinic-rail-icon {
+  background: #ffffff18;
+  color: var(--clinic-rail-accent);
 }
 .clinic-rail-link[aria-current="page"]:focus-visible { outline-color: var(--clinic-rail-accent); }
+
+.clinic-drawer {
+  border-left: 1px solid var(--clinic-line);
+  background: var(--clinic-canvas);
+  box-shadow: -12px 0 42px #0f172a2e;
+}
+
+.clinic-drawer-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: white;
+  padding: 0.875rem 1rem;
+  box-shadow: 0 1px 2px #0f172a08;
+  transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+}
+
+.clinic-drawer-card:focus-within {
+  border-color: var(--clinic-line);
+  box-shadow: 0 2px 8px #0f172a0a;
+}
 
 @layer base {
   :where(.clinic-ui) :where(button, a[href], summary, input, select, textarea):focus-visible {
@@ -128,23 +184,150 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
   }
 }
 
-/* Only small control icons move. Preserve sorting indicators and loading spinners. */
+/*
+ * Semantic micro-motion for interactive icons.
+ * Each icon family responds according to the user action it represents,
+ * keeping motion subtle, lightweight (CSS-only), and calm for all-day clinical use.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  :where(.clinic-ui) :where(button, a[href], summary) :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
-    transition: translate 190ms var(--ease-standard), rotate 220ms var(--ease-standard), scale 220ms var(--ease-standard);
+  :where(.clinic-ui) :where(button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"]) :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+    transition:
+      translate 190ms var(--ease-standard),
+      rotate 220ms var(--ease-standard),
+      scale 200ms var(--ease-standard);
+    transform-origin: center;
   }
 
-  :where(.clinic-ui) :where(button:not(:disabled), a[href], summary):focus-visible :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
-    translate: 0 var(--clinic-icon-y, -2px);
-    rotate: var(--clinic-icon-tilt, -7deg);
-    scale: var(--clinic-icon-scale, 1.08);
+  /* Semantic icon families */
+  :where(.clinic-ui) :where(svg.lucide-arrow-right, svg.lucide-chevron-right, svg.lucide-log-out, svg.lucide-send) {
+    --clinic-icon-x: 2.5px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.03;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-arrow-left, svg.lucide-chevron-left) {
+    --clinic-icon-x: -2.5px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.03;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-arrow-up-right, svg.lucide-external-link) {
+    --clinic-icon-x: 2px;
+    --clinic-icon-y: -2px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.04;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-download, svg.lucide-arrow-down, svg.lucide-chevron-down) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 1.5px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.02;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-upload, svg.lucide-arrow-up) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: -2px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.04;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-plus, svg.lucide-x) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 90deg;
+    --clinic-icon-scale: 1.07;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-refresh-cw, svg.lucide-rotate-cw) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 45deg;
+    --clinic-icon-scale: 1.05;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-rotate-ccw) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: -45deg;
+    --clinic-icon-scale: 1.05;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-settings) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 35deg;
+    --clinic-icon-scale: 1.05;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-pencil, svg.lucide-square-pen, svg.lucide-pen-line, svg.lucide-stethoscope, svg.lucide-flask-conical, svg.lucide-microscope, svg.lucide-pill) {
+    --clinic-icon-x: 0.5px;
+    --clinic-icon-y: -1.5px;
+    --clinic-icon-tilt: -8deg;
+    --clinic-icon-scale: 1.07;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-trash-2, svg.lucide-trash, svg.lucide-bell) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: -1px;
+    --clinic-icon-tilt: -9deg;
+    --clinic-icon-scale: 1.07;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-search, svg.lucide-eye) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: -4deg;
+    --clinic-icon-scale: 1.1;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-heart-pulse, svg.lucide-heart, svg.lucide-activity) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: -1px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.11;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-arrow-right-left) {
+    --clinic-icon-x: 2px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.06;
+  }
+
+  :where(.clinic-ui) :where(svg.lucide-pin) {
+    --clinic-icon-x: 0px;
+    --clinic-icon-y: -1.5px;
+    --clinic-icon-tilt: 16deg;
+    --clinic-icon-scale: 1.06;
+  }
+
+  /* Sidebar nav items glide calmly instead of tilting */
+  :where(.clinic-ui) .clinic-rail-link :where(svg.lucide) {
+    --clinic-icon-x: 1.5px;
+    --clinic-icon-y: 0px;
+    --clinic-icon-tilt: 0deg;
+    --clinic-icon-scale: 1.07;
+  }
+
+  :where(.clinic-ui) :where(button:not(:disabled), a[href], summary, [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"])):focus-visible :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+    translate: var(--clinic-icon-x, 0px) var(--clinic-icon-y, -1.5px);
+    rotate: var(--clinic-icon-tilt, 0deg);
+    scale: var(--clinic-icon-scale, 1.07);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :where(.clinic-ui) :where(button:not(:disabled), a[href], summary):hover :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
-      translate: 0 var(--clinic-icon-y, -2px);
-      rotate: var(--clinic-icon-tilt, -7deg);
-      scale: var(--clinic-icon-scale, 1.08);
+    :where(.clinic-ui) :where(button:not(:disabled), a[href], summary, [role="button"]:not([aria-disabled="true"]), [role="tab"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"])):hover :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+      translate: var(--clinic-icon-x, 0px) var(--clinic-icon-y, -1.5px);
+      rotate: var(--clinic-icon-tilt, 0deg);
+      scale: var(--clinic-icon-scale, 1.07);
+    }
+
+    :where(.clinic-ui) :where(button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])):active :where(svg.lucide:not([class*="animate-"]):not([class*="rotate-"])) {
+      scale: 0.94;
+      transition-duration: 90ms;
     }
   }
 }

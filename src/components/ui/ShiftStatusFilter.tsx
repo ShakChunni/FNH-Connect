@@ -36,7 +36,7 @@ export const ShiftStatusFilter: React.FC<ShiftStatusFilterProps> = ({
         ref={buttonRef}
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className={`flex items-center justify-between gap-2 px-4 py-2.5 border border-transparent ring-1 rounded-xl text-sm font-semibold transition-colors shadow-xs w-full ${
+        className={`flex items-center justify-between gap-2 px-3.5 h-10 border border-transparent ring-1 rounded-xl text-sm font-semibold transition-colors shadow-2xs w-full ${
           disabled ? "opacity-30 cursor-not-allowed" : "cursor-pointer"
         } ${TONE_BADGE[tone]}`}
       >
@@ -67,10 +67,10 @@ export const ShiftStatusFilter: React.FC<ShiftStatusFilterProps> = ({
                   onStatusChange(option.value);
                   setIsOpen(false);
                 }}
-                className={`w-full px-3 py-2.5 text-left rounded-lg text-xs font-bold flex items-center justify-between transition-colors ${
+                className={`mt-0.5 first:mt-0 w-full px-3 py-2 text-left rounded-lg text-xs font-semibold flex items-center justify-between transition-colors ${
                   isSelected
-                    ? "bg-fnh-navy text-white"
-                    : "text-slate-600 hover:bg-slate-50"
+                    ? "bg-clinic text-white"
+                    : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
                 }`}
               >
                 {option.label}

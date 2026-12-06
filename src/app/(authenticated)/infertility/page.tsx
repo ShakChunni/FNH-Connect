@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { ClientPortal } from "@/components/ui/ClientPortal";
+import { SPRING } from "@/lib/motion";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -234,31 +236,40 @@ const InfertilityManagement = React.memo(() => {
 
           {/* Tabs */}
           <div className="px-1 sm:px-2 lg:px-4 pb-2">
-            <div role="group" aria-label="HSI records" className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-clinic-line bg-white p-1">
-              <button
-                type="button"
-                aria-pressed={activeTab === "patients"}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors ${
-                  activeTab === "patients" 
-                    ? "bg-clinic text-white"
-                    : "text-clinic-ink hover:bg-clinic-soft"
-                }`}
-                onClick={() => handleTabChange("patients")}
-              >
-                <ClipboardList aria-hidden size={16} /> Patients
-              </button>
-              <button
-                type="button"
-                aria-pressed={activeTab === "investigations"}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors ${
-                  activeTab === "investigations" 
-                    ? "bg-clinic text-white"
-                    : "text-clinic-ink hover:bg-clinic-soft"
-                }`}
-                onClick={() => handleTabChange("investigations")}
-              >
-                <FlaskConical aria-hidden size={16} /> Investigations
-              </button>
+            <div role="tablist" aria-label="HSI records" className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-clinic-line bg-white p-1 shadow-2xs">
+              {(
+                [
+                  { id: "patients", label: "Patients", Icon: ClipboardList },
+                  { id: "investigations", label: "Investigations", Icon: FlaskConical },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const isActive = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`relative inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "text-white"
+                        : "text-clinic-ink hover:bg-clinic-soft"
+                    }`}
+                    onClick={() => handleTabChange(id)}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="hsi-records-tab-pill"
+                        transition={SPRING}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-xl bg-clinic shadow-xs"
+                      />
+                    )}
+                    <Icon aria-hidden size={16} className="relative z-10" />
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -363,13 +374,12 @@ const InfertilityManagement = React.memo(() => {
           </ClientPortal>
         )}
 
-      {isEditInvestigationOpen && selectedInvestigation && (
+      {selectedInvestigation && (
         <ClientPortal>
           <EditInvestigationModal
             isOpen={isEditInvestigationOpen}
             onClose={() => {
               setIsEditInvestigationOpen(false);
-              setSelectedInvestigation(null);
             }}
             investigationData={selectedInvestigation}
           />

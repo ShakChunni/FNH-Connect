@@ -123,14 +123,15 @@ export const DateRangeFilter: React.FC = () => {
       : selectedLabel;
 
   return (
-    <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-        <Calendar className="w-4 h-4 text-fnh-grey" />
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <Calendar aria-hidden className="w-3.5 h-3.5 text-clinic" />
         Date Range
       </label>
 
       <button
         ref={buttonRef}
+        type="button"
         onClick={() => {
           if (showCalendar) {
             setShowCalendar(false);
@@ -138,25 +139,33 @@ export const DateRangeFilter: React.FC = () => {
             setIsOpen(!isOpen);
           }
         }}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3
-          bg-white border border-slate-200 rounded-xl
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className={`w-full min-h-11 flex items-center justify-between gap-2 px-3.5 py-2.5
+          bg-white border rounded-xl shadow-2xs
           text-sm text-slate-700
-          hover:border-fnh-blue hover:bg-slate-50
-          focus:outline-none focus:ring-2 focus:ring-fnh-blue/20 focus:border-fnh-blue
-          transition-colors cursor-pointer"
+          hover:border-clinic-line hover:bg-clinic-soft/40
+          focus:outline-none focus:ring-2 focus:ring-clinic/15 focus:border-clinic
+          transition-colors ${
+            isOpen || showCalendar
+              ? "border-clinic ring-2 ring-clinic/15"
+              : filters.dateRange !== "all"
+                ? "border-clinic-line bg-clinic-soft/30"
+                : "border-slate-200"
+          }`}
       >
         <span
           className={
             filters.dateRange === "all"
               ? "text-slate-500"
-              : "text-slate-900 font-medium"
+              : "text-clinic-ink font-semibold"
           }
         >
           {displayText}
         </span>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-            isOpen || showCalendar ? "rotate-180" : ""
+            isOpen || showCalendar ? "rotate-180 text-clinic" : ""
           }`}
         />
       </button>
@@ -168,21 +177,24 @@ export const DateRangeFilter: React.FC = () => {
         buttonRef={buttonRef}
         className="min-w-[220px]"
       >
-        <div className="py-1 max-h-[280px] overflow-y-auto">
+        <div role="listbox" className="p-1 max-h-[280px] overflow-y-auto">
           {DATE_OPTIONS.map((option) => (
             <button
               key={option.value}
+              type="button"
+              role="option"
+              aria-selected={filters.dateRange === option.value}
               onClick={() => handleSelect(option.value)}
-              className={`w-full text-left px-4 py-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+              className={`mt-0.5 first:mt-0 w-full text-left px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
                 filters.dateRange === option.value
-                  ? "bg-fnh-navy text-white font-medium"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-clinic text-white font-semibold"
+                  : "text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span>{option.label}</span>
                 {filters.dateRange === option.value && (
-                  <Check className="w-4 h-4" />
+                  <Check className="w-4 h-4 shrink-0" />
                 )}
               </div>
             </button>
