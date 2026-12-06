@@ -257,9 +257,45 @@ async function main() {
   assert.ok(!staffBoard.workload.some(group => group.source === "hsi"), "do not send HSI records to General-only staff");
   assert.deepEqual(staffBoard.patientCreationStats.map(row => row.staffId), [staffOnly.actor.staffId]);
 
+  // Equal start times exercise the ID tie-breaker between pages. Decimal
+  // shift sums remain global, not a sum of just the displayed records.
+  const startTime = new Date(dhakaMidnight.getTime() - 1);
+  await db.shift.createMany({ data: Array.from({ length: 27 }, () => ({
+    staffId: clerk.actor.staffId, startTime, endTime: dhakaMidnight, isActive: false,
+    totalCollected: "100.25", totalRefunded: "0.05", variance: "0.10",
+  })) });
+  const cashLedger = "/api/admin/cash-tracking";
+  const ledgerUrl = cashLedger + "?status=Closed&staffId=" + clerk.actor.staffId;
+  const first = (await expect(await g(ledgerUrl), 200)).data;
+  assert.deepEqual(first.pagination, { page: 1, pageSize: 25, total: 27, totalPages: 2 });
+  assert.equal(first.shifts.length, 25);
+  assert.equal(first.summary.totalCollected, 2706.75);
+  assert.equal(first.summary.totalRefunded, 1.35);
+  assert.equal(first.summary.netCash, 2705.4);
+  assert.equal(first.summary.totalVariance, 2.7);
+  assert.equal(first.summary.closedShiftsCount, 27);
+  assert.equal(first.shifts[0].variance, 0.1, "serialize ledger amounts as numbers");
+  const last = (await expect(await g(ledgerUrl + "&page=2"), 200)).data;
+  assert.equal(last.shifts.length, 2);
+  assert.deepEqual(last.summary, first.summary, "paging must not change any total");
+  assert.ok(first.shifts.at(-1).id > last.shifts[0].id, "stable pages for identical timestamps");
+  assert.ok(!last.shifts.some(row => first.shifts.some(previous => row.id === previous.id)));
+  assert.equal((await expect(await g(ledgerUrl + "&page=100000"), 200)).data.pagination.page, 2);
+  const noMatches = (await expect(await g(ledgerUrl + "&startDate=" + todayInDhaka), 200)).data;
+  assert.equal(noMatches.pagination.total, 0, "Bangladesh midnight excludes the previous shift date");
+  assert.equal(noMatches.summary.netCash, 0);
+  assert.deepEqual(noMatches.shifts, []);
+  const actorLedger = (await expect(await g(cashLedger + "?staffId=" + actor.staffId + "&pageSize=1"), 200)).data;
+  assert.equal(actorLedger.summary.totalCollected, 80, "the General aggregate must not include the transferred collection");
+  assert.equal(actorLedger.summary.payments, 1, "do not count the General payment marked as transferred");
+  await expect(await g(cashLedger + "?pageSize=101"), 400);
+  await expect(await g(cashLedger + "?startDate=2026-02-30"), 400);
+  await expect(await generalClerk(cashLedger + "?page=1"), 403);
+
   console.log("Validated transaction rollback, concurrent and later replays, receipt lookup, stale transfer protection, archive retention, separate ledgers, and denied-request guidance.");
   console.log("Validated admin-only receptionist totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
   console.log("Validated the dashboard workload, activity categories, migrated receipt handling, day boundaries, and role-scoped registration counts.");
+  console.log("Validated server-side cash pagination, stable order, full filtered totals, decimal variance, transfer exclusion, and role restrictions.");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());

@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import { Printer, RefreshCw, FileText, List } from "lucide-react";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
+import motion from "@/components/ui/icon-motion.module.css";
 
 interface CashTrackerHeaderProps {
   periodLabel: string;
@@ -66,14 +67,14 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
             ref={printButtonRef}
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             disabled={!hasData || isFetching || isLoadingDetailedReport}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-fnh-navy/5 hover:bg-fnh-navy/10 transition-colors text-fnh-navy cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${motion.trigger} flex h-9 w-9 items-center justify-center rounded-lg bg-fnh-navy/5 text-fnh-navy hover:bg-fnh-navy/10 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
             aria-label={ledgerLabel ? `Print ${ledgerLabel} report` : "Print report"}
             title={ledgerLabel ? `Print ${ledgerLabel} report` : "Print report"}
           >
             {isLoadingDetailedReport ? (
-              <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+              <RefreshCw aria-hidden className="w-3.5 h-3.5 sm:w-4 sm:h-4 motion-safe:animate-spin" />
             ) : (
-              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Printer aria-hidden className={`${motion.icon} w-3.5 h-3.5 sm:w-4 sm:h-4`} />
             )}
           </button>
 

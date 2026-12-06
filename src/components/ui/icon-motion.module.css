@@ -1,0 +1,25 @@
+@media (prefers-reduced-motion: no-preference) {
+  .trigger .icon {
+    transition: transform 260ms cubic-bezier(.2, .8, .3, 1);
+    transform-origin: center;
+  }
+
+  .trigger:focus-visible .icon {
+    transform: translateY(-2px) rotate(-8deg) scale(1.09);
+  }
+
+  @media (hover: hover) {
+    .trigger:hover .icon {
+      transform: translateY(-2px) rotate(-8deg) scale(1.09);
+    }
+
+    .trigger:hover .arrow {
+      animation: tip 340ms ease-out both;
+    }
+  }
+}
+
+@keyframes tip {
+  50% { transform: translate(3px, -3px); }
+  100% { transform: translate(1px, -1px); }
+}

@@ -7,6 +7,7 @@ import { DASHBOARD_WORKSPACES } from "@/lib/dashboardWorkspaces";
 import { formatBDT } from "@/lib/timezone";
 import type { ActivityStatus, DashboardSource, DashboardWorkload } from "../types";
 import { workspaceVisuals } from "./FrontDeskOverview";
+import motion from "@/components/ui/icon-motion.module.css";
 
 const statuses: Record<ActivityStatus, { label: string; style: string }> = {
   recorded: { label: "Recorded", style: "bg-slate-100 text-slate-700" },
@@ -69,8 +70,8 @@ export function PatientActivity({ sources, workload, isLoading }: {
             const { Icon, colour } = workspaceVisuals[item.source];
             const status = statuses[item.status];
             return (
-              <li key={`${item.source}:${item.id}`} className="flex min-w-0 items-start gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${colour}`}><Icon aria-hidden size={17} /></span>
+              <li key={`${item.source}:${item.id}`} className={`${motion.trigger} flex min-w-0 items-start gap-2.5 px-4 py-3 transition-colors hover:bg-slate-50/80 sm:gap-3 sm:px-5`}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${colour}`}><Icon aria-hidden size={17} className={motion.icon} /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm leading-tight font-semibold break-words text-slate-900">{item.name}</p>
                   <p className="mt-1 text-xs text-slate-600">

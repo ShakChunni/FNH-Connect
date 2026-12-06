@@ -25,7 +25,13 @@ export interface AdminShift {
 export interface CashTrackingSummary {
   totalCollected: number;
   totalRefunded: number;
+  netCash: number;
+  totalVariance: number;
   activeShiftsCount: number;
+  closedShiftsCount: number;
+  totalShifts: number;
+  payments: number;
+  cashMovements: number;
 }
 
 export interface CashTrackingStaffOption {
@@ -42,6 +48,7 @@ export interface CashTrackingData {
   shifts: AdminShift[];
   summary: CashTrackingSummary;
   filterOptions: CashTrackingFilterOptions;
+  pagination: { page: number; pageSize: number; totalPages: number; total: number };
 }
 
 export interface CashMovementDetail {

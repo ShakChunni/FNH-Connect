@@ -1,13 +1,14 @@
 import Link from "next/link";
 import {
   Activity, ArrowDown, ArrowUpRight, Baby, Building2, CalendarDays,
-  ClipboardList, Microscope, Pill, Power, RefreshCw, Stethoscope,
+  ClipboardList, Grid2X2, Microscope, Pill, Power, RefreshCw, Stethoscope, Wallet,
 } from "lucide-react";
 import { DASHBOARD_WORKSPACES } from "@/lib/dashboardWorkspaces";
 import { canAccessApplicationPath, isAdminRole } from "@/lib/roles";
 import { formatBDT } from "@/lib/timezone";
 import type { DashboardSource, DashboardWorkload } from "../types";
 import styles from "../dashboard.module.css";
+import motion from "@/components/ui/icon-motion.module.css";
 
 export const workspaceVisuals = {
   admissions: { Icon: Building2, colour: "bg-teal-50 text-teal-800" },
@@ -17,6 +18,7 @@ export const workspaceVisuals = {
 };
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+const panel = "min-w-0 rounded-3xl border border-slate-200/90 bg-white p-3.5 shadow-xs sm:p-4 lg:p-5";
 
 export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, isError, onRefresh, onEndShift }: {
   firstName?: string;
@@ -29,26 +31,24 @@ export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, i
 }) {
   const date = snapshotAt ?? new Date();
   return (
-    <header className={`${styles.hero} ${styles.reveal} rounded-[1.6rem] px-5 py-6 text-white shadow-sm sm:px-8 sm:py-8`}>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <header className={`${styles.hero} ${styles.reveal} rounded-[1.7rem] border border-teal-100 px-4 py-5 text-slate-950 shadow-xs sm:px-7 sm:py-6`}>
+      <div className="flex flex-col gap-4 @[53rem]:flex-row @[53rem]:items-center @[53rem]:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <p className="inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2.5 text-[11px] font-semibold tracking-wider text-teal-50 uppercase">
-              <Activity aria-hidden size={13} /> General portal
-            </p>
-            <p className="text-xs font-medium text-teal-50/85">{roleName}</p>
-          </div>
-          <h1 className="mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-[2.55rem]">Front desk dashboard</h1>
-          <p className="mt-1.5 text-sm text-teal-50/90 sm:text-base">
-            {firstName ? `Welcome, ${firstName}. ` : ""}See today’s work and jump to the tools you need.
+          <p className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-white/80 px-2.5 text-[11px] font-semibold tracking-wider text-teal-900 uppercase">
+            <Activity aria-hidden size={13} /> General portal
+          </p>
+          <h1 className="mt-2 text-3xl leading-[1.08] font-semibold tracking-[-.045em] text-slate-950 sm:text-[2.85rem]">Front desk dashboard</h1>
+          <p className="mt-2 text-sm text-slate-700">
+            {firstName ? <><span className="font-semibold text-slate-900">Welcome, {firstName}.</span><span aria-hidden className="mx-1.5">·</span></> : null}
+            {roleName}
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-          <div className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-[#153a42] px-3 py-2.5">
-            <CalendarDays aria-hidden className="size-[18px] shrink-0 text-teal-100" />
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-teal-100 bg-white/85 px-2.5 py-2 sm:px-3">
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-800"><CalendarDays size={16} /></span>
             <div>
               <p className="text-sm font-semibold leading-tight">{formatBDT(date, "EEE, d MMM yyyy")}</p>
-              <p className="mt-0.5 text-xs text-teal-50/80">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {refreshing ? "Refreshing…" : isError ? "Refresh unavailable" : snapshotAt ? `Updated ${formatBDT(date, "h:mm a")} · Dhaka` : "Dhaka time"}
               </p>
             </div>
@@ -59,16 +59,16 @@ export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, i
             title="Refresh dashboard"
             disabled={refreshing}
             onClick={onRefresh}
-            className="grid size-11 place-items-center rounded-xl border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
+            className={`${motion.trigger} grid size-10 place-items-center rounded-xl border border-teal-100 bg-white text-teal-900 transition-colors hover:bg-teal-50 disabled:opacity-50 ${focusStyle}`}
           >
-            <RefreshCw aria-hidden className={`size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
+            <RefreshCw aria-hidden className={`${motion.icon} size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
           </button>
           {onEndShift && (
             <button
               type="button" onClick={onEndShift}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className={`${motion.trigger} inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-teal-100 bg-white px-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-teal-50 ${focusStyle}`}
             >
-              <Power aria-hidden size={15} /> End shift
+              <Power aria-hidden size={14} className={motion.icon} /> End shift
             </button>
           )}
         </div>
@@ -90,20 +90,20 @@ export function WorkspaceLinks({ role, sources }: { role: string; sources: Dashb
     links.push({ label: "Medicine Inventory", Icon: Pill, href: "/medicine-inventory", colour: "bg-violet-50 text-violet-800" });
   }
   return (
-    <nav aria-label="Quick access" className={`${styles.reveal} ${styles.revealNext}`}>
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-tight text-slate-800 sm:text-base">Quick access</h2>
-        <a href="#cash-tracker" className={`inline-flex min-h-8 items-center gap-1 rounded-md px-1 text-xs font-semibold text-teal-800 hover:underline ${focusStyle}`}>
-          Cash Tracker <ArrowDown aria-hidden size={13} />
+    <nav aria-label="Quick access" className={`${panel} ${styles.reveal} ${styles.revealNext}`}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-950 sm:text-lg"><Grid2X2 aria-hidden size={18} className="text-teal-800" /> Quick access</h2>
+        <a href="#cash-tracker" className={`${motion.trigger} inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-teal-50 px-2 text-xs font-semibold text-teal-900 hover:bg-teal-100 ${focusStyle}`}>
+          <Wallet aria-hidden size={13} className={motion.icon} /> Cash Tracker <ArrowDown aria-hidden size={12} />
         </a>
       </div>
-      <ul className="grid grid-cols-2 gap-2.5 @[42rem]:grid-cols-3 @[66rem]:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-2">
         {links.map(({ label, href, Icon, colour }) => (
           <li key={href} className="min-w-0">
-            <Link href={href} className={`group flex h-full min-h-[64px] items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 text-slate-800 transition-colors hover:border-teal-200 hover:bg-teal-50/40 sm:p-3 ${focusStyle}`}>
-              <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${colour}`}><Icon aria-hidden size={16} /></span>
+            <Link href={href} className={`${motion.trigger} group flex h-full min-h-[52px] items-center gap-1.5 rounded-[.9rem] border border-slate-100 bg-[#f8faf9] p-1.5 text-slate-900 transition-colors hover:border-teal-200 hover:bg-teal-50 sm:gap-2.5 sm:px-2.5 ${focusStyle}`}>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${colour}`}><Icon aria-hidden size={17} className={motion.icon} /></span>
               <span className="min-w-0 flex-1 text-xs leading-tight font-semibold sm:text-[13px]">{label}</span>
-              <ArrowUpRight aria-hidden size={13} className="hidden shrink-0 text-slate-500 transition-transform group-hover:text-teal-800 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 sm:inline" />
+              <ArrowUpRight aria-hidden size={13} className={`${motion.arrow} hidden shrink-0 text-slate-500 group-hover:text-teal-800 sm:inline`} />
             </Link>
           </li>
         ))}
@@ -119,25 +119,23 @@ export function TodayWorkload({ sources, workload, isLoading }: {
 }) {
   const counts = new Map(workload?.map(item => [item.source, item.today]));
   return (
-    <section aria-labelledby="today-workload" aria-busy={isLoading} className={`${styles.reveal} ${styles.revealLast}`}>
-      <div className="mb-3 flex items-end justify-between gap-2">
-        <div>
-          <h2 id="today-workload" className="text-base font-semibold text-slate-900 sm:text-lg">Today’s workload</h2>
-          <p className="text-xs text-slate-600 sm:text-sm">Records dated today in Bangladesh time.</p>
-        </div>
+    <section aria-labelledby="today-workload" aria-busy={isLoading} className={`${panel} ${styles.reveal} ${styles.revealLast}`}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="today-workload" className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-950 sm:text-lg"><Activity aria-hidden size={18} className="text-teal-800" /> Today’s workload</h2>
+        <p className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700">Bangladesh time</p>
       </div>
-      <dl className="grid grid-cols-2 gap-2.5 @[42rem]:grid-cols-4 sm:gap-3">
+      <dl className="grid grid-cols-2 gap-2">
         {sources.map(source => {
           const { Icon, colour } = workspaceVisuals[source];
           const count = counts.get(source);
           return (
-            <div key={source} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white px-3.5 pt-3.5 pb-4 shadow-xs sm:px-4">
-              <dt className="flex min-h-8 items-center gap-2 text-xs leading-tight font-medium text-slate-700 sm:text-sm">
-                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${colour}`}><Icon aria-hidden size={16} /></span>
+            <div key={source} className={`${motion.trigger} flex min-w-0 flex-col gap-0.5 rounded-2xl border border-slate-100 bg-[#f8faf9] p-2.5 transition-colors hover:border-teal-100 hover:bg-teal-50/45 sm:px-3`}>
+              <dt className="flex min-h-7 items-center gap-1.5 text-xs leading-tight font-medium text-slate-700 sm:text-sm">
+                <span className={`grid size-7 shrink-0 place-items-center rounded-lg ${colour}`}><Icon aria-hidden size={15} className={motion.icon} /></span>
                 {DASHBOARD_WORKSPACES[source].metric}
               </dt>
-              <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                {isLoading ? <span aria-label="Loading" className="block h-9 w-12 rounded-lg bg-slate-100 motion-safe:animate-pulse" />
+              <dd className="pl-0.5 text-2xl font-semibold tracking-tight tabular-nums text-slate-950 sm:text-[1.7rem]">
+                {isLoading ? <span aria-label="Loading" className="block h-8 w-10 rounded-lg bg-slate-100 motion-safe:animate-pulse" />
                   : count === undefined ? <span aria-label="Unavailable" className="text-slate-500">—</span>
                     : count.toLocaleString("en-BD")}
               </dd>

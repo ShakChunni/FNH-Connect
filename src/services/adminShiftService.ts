@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
+import { Prisma, type Shift } from "@prisma/client";
 import {
   GENERAL_TO_INFERTILITY_TRANSFER_MARKER,
   hasTransferredToInfertilityMarker,
@@ -30,163 +30,80 @@ function extractRefundReference(description?: string | null): string | null {
   return match ? match[1].toUpperCase() : null;
 }
 
-export async function getAdminShifts(filters: ShiftFilters) {
-  const where: any = {};
+const paymentInLedger: Prisma.PaymentWhereInput = {
+  OR: [{ notes: null }, { notes: { not: { contains: GENERAL_TO_INFERTILITY_TRANSFER_MARKER } } }],
+};
 
-  if (filters.staffId) {
-    where.staffId = filters.staffId;
-  }
+const movementInLedger: Prisma.CashMovementWhereInput = {
+  AND: [
+    { OR: [{ description: null }, { description: { not: { contains: GENERAL_TO_INFERTILITY_TRANSFER_MARKER } } }] },
+    { OR: [{ paymentId: null }, { payment: { is: paymentInLedger } }] },
+  ],
+};
 
-  if (filters.startDate || filters.endDate) {
-    where.startTime = {};
-    // Parse dates as Bangladesh time (UTC+6). When user selects "2026-01-02",
-    // they mean midnight Bangladesh time, not midnight UTC.
-    const BDT_OFFSET_MS = 6 * 60 * 60 * 1000;
-
-    if (filters.startDate) {
-      // Start of day in Bangladesh time, converted to UTC for DB query
-      const [year, month, day] = filters.startDate.split("-").map(Number);
-      const startBDT = new Date(Date.UTC(year, month - 1, day) - BDT_OFFSET_MS);
-      where.startTime.gte = startBDT;
-    }
-    if (filters.endDate) {
-      // End of day in Bangladesh time (start of next day), converted to UTC
-      const [year, month, day] = filters.endDate.split("-").map(Number);
-      const endBDT = new Date(
-        Date.UTC(year, month - 1, day + 1) - BDT_OFFSET_MS
-      );
-      where.startTime.lt = endBDT;
-    }
-  }
-
-  if (filters.status) {
-    where.isActive = filters.status === "Active";
-  }
-
-  if (filters.search) {
-    where.staff = {
-      fullName: { contains: filters.search, mode: "insensitive" },
-    };
-  }
-
-  // Exclude system-admin shifts if requested
-  if (filters.excludeSystemAdmin) {
-    where.staff = {
-      ...where.staff,
-      user: {
-        role: {
-          not: "system-admin",
-        },
-      },
-    };
-  }
-
-  const shifts = await prisma.shift.findMany({
-    where,
-    include: {
-      staff: {
-        select: {
-          id: true,
-          fullName: true,
-          role: true,
-          user: {
-            select: {
-              role: true,
-            },
-          },
-        },
-      },
-      payments: {
-        where: {
-          OR: [
-            { notes: null },
-            {
-              notes: {
-                not: {
-                  contains: GENERAL_TO_INFERTILITY_TRANSFER_MARKER,
-                },
-              },
-            },
-          ],
-        },
-        select: {
-          id: true,
-        },
-      },
-      cashMovements: {
-        where: {
-          OR: [
-            { description: null },
-            {
-              description: {
-                not: {
-                  contains: GENERAL_TO_INFERTILITY_TRANSFER_MARKER,
-                },
-              },
-            },
-          ],
-        },
-        select: {
-          id: true,
-        },
-      },
-    },
-    orderBy: {
-      startTime: "desc",
-    },
-  });
-
-  return shifts.map((shift) => ({
-    ...shift,
-    _count: {
-      payments: shift.payments.length,
-      cashMovements: shift.cashMovements.length,
-    },
-  }));
+function buildShiftWhere(filters: ShiftFilters): Prisma.ShiftWhereInput {
+  const { staffId, startDate, endDate, status, search, excludeSystemAdmin } = filters;
+  const midnight = (date: string) => new Date(`${date}T00:00:00+06:00`);
+  return {
+    staffId,
+    startTime: startDate || endDate ? {
+      gte: startDate ? midnight(startDate) : undefined,
+      lt: endDate ? new Date(midnight(endDate).getTime() + 86_400_000) : undefined,
+    } : undefined,
+    isActive: status ? status === "Active" : undefined,
+    staff: search || excludeSystemAdmin ? {
+      fullName: search ? { contains: search, mode: "insensitive" } : undefined,
+      user: excludeSystemAdmin ? { role: { not: "system-admin" } } : undefined,
+    } : undefined,
+  };
 }
 
-export async function getCashTrackingStaff(excludeSystemAdmin = true) {
-  const shifts = await prisma.shift.findMany({
-    distinct: ["staffId"],
-    where: excludeSystemAdmin
-      ? {
-          staff: {
-            user: {
-              role: {
-                not: "system-admin",
-              },
-            },
-          },
-        }
-      : undefined,
-    select: {
-      staff: {
+type CashReadClient = Pick<Prisma.TransactionClient, "shift" | "payment" | "cashMovement">;
+
+function shiftAmounts(shift: Shift) {
+  return {
+    openingCash: shift.openingCash.toNumber(),
+    closingCash: shift.closingCash.toNumber(),
+    systemCash: shift.systemCash.toNumber(),
+    variance: shift.variance.toNumber(),
+    totalCollected: shift.totalCollected.toNumber(),
+    totalRefunded: shift.totalRefunded.toNumber(),
+  };
+}
+
+async function readShiftRows(
+  db: CashReadClient, where: Prisma.ShiftWhereInput, slice?: { skip: number; take: number },
+) {
+  const shifts = await db.shift.findMany({
+    ...slice,
+    where,
+    include: {
+      staff: { select: { id: true, fullName: true, role: true } },
+      _count: {
         select: {
-          id: true,
-          fullName: true,
-          role: true,
+          payments: { where: paymentInLedger },
+          cashMovements: { where: movementInLedger },
         },
       },
     },
-    orderBy: {
-      staff: {
-        fullName: "asc",
-      },
-    },
+    orderBy: [{ startTime: "desc" }, { id: "desc" }],
   });
+  return shifts.map(shift => ({ ...shift, ...shiftAmounts(shift) }));
+}
 
-  const uniqueStaff = new Map<number, CashTrackingStaffOption>();
-  for (const shift of shifts) {
-    if (!uniqueStaff.has(shift.staff.id)) {
-      uniqueStaff.set(shift.staff.id, {
-        id: shift.staff.id,
-        fullName: shift.staff.fullName,
-        role: shift.staff.role,
-      });
-    }
-  }
+export function getAdminShifts(filters: ShiftFilters) {
+  return readShiftRows(prisma, buildShiftWhere(filters));
+}
 
-  return Array.from(uniqueStaff.values());
+export async function getCashTrackingStaff(excludeSystemAdmin = true): Promise<CashTrackingStaffOption[]> {
+  return prisma.staff.findMany({
+    where: {
+      shifts: { some: {} },
+      user: excludeSystemAdmin ? { role: { not: "system-admin" } } : undefined,
+    },
+    select: { id: true, fullName: true, role: true },
+    orderBy: [{ fullName: "asc" }, { id: "asc" }],
+  });
 }
 
 export async function getShiftDetails(id: number) {
@@ -351,87 +268,59 @@ export async function getShiftDetails(id: number) {
 
   return {
     ...shift,
+    ...shiftAmounts(shift),
     cashMovements: filteredCashMovements,
   };
 }
 
-export async function getCashTrackingSummary(filters?: ShiftFilters) {
-  // Build the same filter conditions as getAdminShifts
-  const where: any = {};
-
-  if (filters?.staffId) {
-    where.staffId = filters.staffId;
-  }
-
-  if (filters?.startDate || filters?.endDate) {
-    where.startTime = {};
-    // Parse dates as Bangladesh time (UTC+6) - same logic as getAdminShifts
-    const BDT_OFFSET_MS = 6 * 60 * 60 * 1000;
-
-    if (filters.startDate) {
-      const [year, month, day] = filters.startDate.split("-").map(Number);
-      const startBDT = new Date(Date.UTC(year, month - 1, day) - BDT_OFFSET_MS);
-      where.startTime.gte = startBDT;
-    }
-    if (filters.endDate) {
-      const [year, month, day] = filters.endDate.split("-").map(Number);
-      const endBDT = new Date(
-        Date.UTC(year, month - 1, day + 1) - BDT_OFFSET_MS
-      );
-      where.startTime.lt = endBDT;
-    }
-  }
-
-  if (filters?.status) {
-    where.isActive = filters.status === "Active";
-  }
-
-  if (filters?.search) {
-    where.staff = {
-      fullName: { contains: filters.search, mode: "insensitive" },
-    };
-  }
-
-  // Exclude system-admin shifts if requested
-  if (filters?.excludeSystemAdmin) {
-    where.staff = {
-      ...where.staff,
-      user: {
-        role: {
-          not: "system-admin",
-        },
-      },
-    };
-  }
-
-  // Get shifts matching filters to calculate accurate totals
-  const matchingShifts = await prisma.shift.findMany({
+async function summarizeShifts(db: CashReadClient, where: Prisma.ShiftWhereInput) {
+  const groups = await db.shift.groupBy({
     where,
-    select: {
-      id: true,
-      totalCollected: true,
-      totalRefunded: true,
-      isActive: true,
-    },
+    by: ["isActive"],
+    _count: { _all: true },
+    _sum: { totalCollected: true, totalRefunded: true, variance: true },
   });
-
-  // Calculate totals from the filtered shifts
-  let totalCollected = 0;
-  let totalRefunded = 0;
-  let activeShiftsCount = 0;
-
-  matchingShifts.forEach((shift) => {
-    const collected = shift.totalCollected?.toNumber() || 0;
-    const refunded = shift.totalRefunded?.toNumber() || 0;
-
-    totalCollected += collected;
-    totalRefunded += refunded;
-    if (shift.isActive) activeShiftsCount++;
-  });
-
+  const total = (field: "totalCollected" | "totalRefunded" | "variance") =>
+    groups.reduce((sum, group) => sum.plus(group._sum[field] ?? 0), new Prisma.Decimal(0));
+  const collected = total("totalCollected");
+  const refunded = total("totalRefunded");
+  const activeShiftsCount = groups.find(group => group.isActive)?._count._all ?? 0;
+  const closedShiftsCount = groups.find(group => !group.isActive)?._count._all ?? 0;
   return {
-    totalCollected,
-    totalRefunded,
+    totalCollected: collected.toNumber(),
+    totalRefunded: refunded.toNumber(),
+    netCash: collected.minus(refunded).toNumber(),
+    totalVariance: total("variance").toNumber(),
     activeShiftsCount,
+    closedShiftsCount,
+    totalShifts: activeShiftsCount + closedShiftsCount,
   };
+}
+
+export function getCashTrackingSummary(filters: ShiftFilters = {}) {
+  return summarizeShifts(prisma, buildShiftWhere(filters));
+}
+
+export async function getCashTrackingPage(filters: ShiftFilters, requestedPage: number, pageSize: number) {
+  const where = buildShiftWhere(filters);
+  const [ledger, staff] = await Promise.all([
+    // Rows and totals reflect the same snapshot, even if a shift is closed mid-request.
+    prisma.$transaction(async tx => {
+      const summary = await summarizeShifts(tx, where);
+      const totalPages = Math.max(1, Math.ceil(summary.totalShifts / pageSize));
+      const page = Math.min(requestedPage, totalPages);
+      const [shifts, payments, cashMovements] = await Promise.all([
+        readShiftRows(tx, where, { skip: (page - 1) * pageSize, take: pageSize }),
+        tx.payment.count({ where: { ...paymentInLedger, shift: { is: where } } }),
+        tx.cashMovement.count({ where: { ...movementInLedger, shift: { is: where } } }),
+      ]);
+      return {
+        shifts,
+        summary: { ...summary, payments, cashMovements },
+        pagination: { page, pageSize, totalPages, total: summary.totalShifts },
+      };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }),
+    getCashTrackingStaff(filters.excludeSystemAdmin),
+  ]);
+  return { ...ledger, filterOptions: { staff } };
 }

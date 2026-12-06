@@ -1,11 +1,8 @@
 import { authorizeAPIRequest } from "@/lib/apiAuthorization";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
-import {
-  getAdminShifts,
-  getCashTrackingSummary,
-  getCashTrackingStaff,
-} from "@/services/adminShiftService";
+import { getCashTrackingPage } from "@/services/adminShiftService";
+import { parseCashTrackingQuery } from "@/lib/cashTrackingPage";
 import { isAdminRole } from "@/lib/roles";
 
 export async function GET(request: NextRequest) {
@@ -18,47 +15,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { searchParams } = new URL(request.url);
-    const staffId = searchParams.get("staffId")
-      ? parseInt(searchParams.get("staffId")!)
-      : undefined;
-    const startDate = searchParams.get("startDate") || undefined;
-    const endDate = searchParams.get("endDate") || undefined;
-    const search = searchParams.get("search") || undefined;
-    const status = searchParams.get("status") as
-      | "Active"
-      | "Closed"
-      | undefined;
-
-    // Default to excluding system-admin shifts (pass includeSystemAdmin=true to include)
-    const excludeSystemAdmin =
-      searchParams.get("includeSystemAdmin") !== "true";
-
-    const filters = {
-      staffId,
-      startDate,
-      endDate,
-      status,
-      search,
-      excludeSystemAdmin,
-    };
-
-    const [shifts, summary, staff] = await Promise.all([
-      getAdminShifts(filters),
-      getCashTrackingSummary(filters),
-      getCashTrackingStaff(excludeSystemAdmin),
-    ]);
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        shifts,
-        summary,
-        filterOptions: {
-          staff,
-        },
-      },
-    });
+    const input = parseCashTrackingQuery(request.nextUrl.searchParams);
+    if (!input) return NextResponse.json({ success: false, error: "Choose a valid date range and filters." }, { status: 400 });
+    const data = await getCashTrackingPage(input.filters, input.page, input.pageSize);
+    return NextResponse.json({ success: true, data }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("GET /api/admin/cash-tracking error:", error);
     return NextResponse.json(

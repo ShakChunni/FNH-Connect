@@ -35,8 +35,8 @@ export default function Dashboard() {
   const registrations = <PatientCreationStats key={viewerKey} data={data?.patientCreationStats} isLoading={isLoading} isAdmin={isAdmin} />;
 
   return (
-    <div className="min-h-screen w-full min-w-0 bg-[#f5f7f6] pt-16 pb-8 sm:pt-12 lg:pt-3">
-      <div className="@container mx-auto flex w-full max-w-[1480px] flex-col gap-5 px-3 sm:gap-6 sm:px-5 xl:px-7">
+    <div className="min-h-screen w-full min-w-0 bg-[#f5f8f7] pt-16 pb-8 sm:pt-12 lg:pt-3">
+      <div className="@container mx-auto flex w-full max-w-[1480px] flex-col gap-4 px-3 sm:gap-5 sm:px-5 xl:px-7">
         <FrontDeskHeader
           firstName={user.firstName}
           roleName={getRoleDisplayName(user.role)}
@@ -49,14 +49,16 @@ export default function Dashboard() {
           }}
           onEndShift={normalizeRole(user.role) !== SystemRole.ADMIN ? () => setShowEndShift(true) : undefined}
         />
-        <WorkspaceLinks role={user.role} sources={sources} />
         {isError && (
           <div role="alert" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950">
             <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
             {data ? "Couldn’t refresh the dashboard. The figures are from the last successful update." : "Dashboard activity is unavailable right now. Use Refresh dashboard to try again."}
           </div>
         )}
-        <TodayWorkload sources={sources} workload={data?.workload} isLoading={isLoading} />
+        <div className="grid items-stretch gap-3 @[48rem]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:gap-4">
+          <WorkspaceLinks role={user.role} sources={sources} />
+          <TodayWorkload sources={sources} workload={data?.workload} isLoading={isLoading} />
+        </div>
         {isAdmin ? (
           <>
             {cash}

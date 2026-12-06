@@ -3,8 +3,8 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 94% 12%, #15605a 0%, transparent 53%),
-    linear-gradient(118deg, #112837 0%, #143d44 100%);
+    radial-gradient(ellipse at 96% 12%, #cfede1 0%, transparent 64%),
+    linear-gradient(118deg, #fffdf7 0%, #f3f9f6 100%);
 }
 
 .hero::before {
@@ -12,11 +12,9 @@
   z-index: -1;
   inset: 0;
   content: "";
-  background-image:
-    linear-gradient(#a3e8d21a 1px, transparent 1px),
-    linear-gradient(90deg, #a3e8d21a 1px, transparent 1px);
-  background-size: 29px 29px;
-  mask-image: linear-gradient(110deg, transparent 33%, #000 100%);
+  background-image: radial-gradient(#30766b35 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(105deg, transparent 60%, #000 100%);
 }
 
 .reveal {

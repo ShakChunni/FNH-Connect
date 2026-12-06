@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT } from "@/lib/statusStyles";
+import { formatBDT } from "@/lib/timezone";
 import CashMovementLog from "./CashMovementLog";
 
 interface ShiftDetailModalProps {
@@ -95,16 +96,7 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
     }).format(amount);
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString("en-BD", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-  };
+  const formatDate = (dateStr: string) => formatBDT(dateStr, "d MMM yyyy, h:mm a");
 
   return (
     <ModalShell
