@@ -80,21 +80,21 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:flex p-2 bg-indigo-50 rounded-xl text-indigo-600 border border-indigo-100/50">
+          <div className="hidden sm:flex p-2 bg-clinic-soft rounded-xl text-clinic border border-clinic-line">
             <ClipboardList size={16} />
           </div>
           <div>
-            <h4 className="text-2xs sm:text-xs font-black text-slate-800 uppercase tracking-wide leading-tight">
+            <h4 className="text-xs font-semibold text-slate-800 leading-tight">
               Clinical History
             </h4>
-            <p className="hidden sm:block text-2xs font-bold text-slate-500 mt-0.5 uppercase tracking-tight">
+            <p className="hidden sm:block text-xs font-medium text-slate-500 mt-0.5">
               Diagnostic & clinical observations
             </p>
           </div>
         </div>
         <div className="hidden md:flex items-center gap-2 px-2 py-1 bg-white border border-slate-100 rounded-lg">
           <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-          <span className="text-2xs font-bold text-slate-600">Active</span>
+          <span className="text-xs font-semibold text-slate-600">Active</span>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
         {sections.map((section, idx) => (
           <div
             key={idx}
-            className="group bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-100 shadow-sm hover:border-indigo-100 transition duration-200 flex flex-col gap-3 sm:gap-4"
+            className="group bg-white rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm hover:border-clinic-line transition duration-200 flex flex-col gap-3 sm:gap-4"
           >
             <div className="flex items-center gap-2 sm:gap-3">
               <div
@@ -116,7 +116,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                   strokeWidth={2.5}
                 />
               </div>
-              <h5 className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-wide">
+              <h5 className="text-xs font-medium text-slate-500">
                 {section.label}
               </h5>
             </div>

@@ -73,7 +73,7 @@ const TestItem = memo(
             </span>
           </div>
           <span
-            className={`text-xs font-bold ml-2 px-2.5 py-1 rounded-md shrink-0 transition-colors duration-200 ${
+            className={`text-xs font-semibold ml-2 px-2.5 py-1 rounded-md shrink-0 transition-colors duration-200 ${
               isSelected
                 ? "bg-green-100 text-green-700 shadow-sm"
                 : "bg-slate-100 text-slate-600"

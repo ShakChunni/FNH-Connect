@@ -170,16 +170,16 @@ const TableRow: React.FC<TableRowProps> = ({
           >
             <div className="text-slate-900 group-hover/name:text-clinic-ink transition-colors flex items-center gap-2">
               <span>{row.patientFullName}</span>
-              <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-slate-700">
+              <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                 {row.subjectLabel}
               </span>
             </div>
             {row.subjectType === "SPOUSE" ? (
-              <div className="text-2xs text-slate-500 leading-none mt-0.5">
+              <div className="text-xs text-slate-500 leading-none mt-0.5">
                 Test for: {row.subjectName || row.guardianName || "Spouse"}
               </div>
             ) : row.guardianName ? (
-              <div className="text-2xs text-slate-500 leading-none mt-0.5">
+              <div className="text-xs text-slate-500 leading-none mt-0.5">
                 Spouse: {row.guardianName}
               </div>
             ) : null}
@@ -247,7 +247,7 @@ const TableRow: React.FC<TableRowProps> = ({
           <span className="block text-sm font-semibold text-slate-900 truncate">
             {row.patientFullName}
           </span>
-          <span className="mt-0.5 inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-slate-700">
+          <span className="mt-0.5 inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
             {row.subjectLabel}
           </span>
         </button>

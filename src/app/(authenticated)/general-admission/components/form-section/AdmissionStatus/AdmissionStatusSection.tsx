@@ -51,7 +51,7 @@ const AdmissionStatusSection: React.FC = () => {
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
               Admission Status
             </h3>
-            <p className="text-amber-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
+            <p className="text-amber-700 text-xs font-medium leading-tight transition-colors mt-1">
               Current status and room information
             </p>
           </div>

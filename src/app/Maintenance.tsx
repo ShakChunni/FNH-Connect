@@ -88,7 +88,7 @@ const Maintenance = () => {
           <div className="flex flex-row items-center justify-center text-center mb-6 gap-6">
             {/* Remaining time */}
             <div className="flex flex-col items-center bg-orange-50 px-5 py-4 rounded-xl border border-orange-200">
-              <span className="flex items-center gap-2 text-sm text-slate-500 font-semibold mb-1">
+              <span className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-1">
                 <Clock className="w-4 h-4 text-orange-500" />
                 Time Remaining
               </span>

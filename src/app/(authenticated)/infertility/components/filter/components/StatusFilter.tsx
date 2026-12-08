@@ -17,7 +17,7 @@ export const StatusFilter: React.FC = () => {
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
+      <label className="flex items-center gap-2 text-xs font-medium text-slate-500 px-1">
         <CheckCircle2 className="w-3.5 h-3.5" />
         Investigation Status
       </label>
@@ -41,7 +41,7 @@ export const StatusFilter: React.FC = () => {
                 aria-hidden="true"
                 className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[option.tone]}`}
               />
-              <span className="text-xs font-bold">{option.label}</span>
+              <span className="text-xs font-semibold">{option.label}</span>
             </button>
           );
         })}

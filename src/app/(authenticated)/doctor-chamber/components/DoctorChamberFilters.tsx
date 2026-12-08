@@ -172,12 +172,12 @@ function DateRangeFilter({
             Back to presets
           </button>
           <div className="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-3">
-            <div className="text-2xs font-black uppercase tracking-widest text-slate-500">
+            <div className="text-xs font-medium text-slate-500">
               {tempRange.from && tempRange.to ? "Selected Range" : "Select Start & End Date"}
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex flex-col gap-1"><span className="text-2xs font-bold uppercase tracking-wider text-slate-500">From</span><span className="font-bold text-fnh-navy tabular-nums">{tempRange.from ? format(tempRange.from, "MMM dd, yyyy") : "—"}</span></div>
-              <div className="flex flex-col gap-1"><span className="text-2xs font-bold uppercase tracking-wider text-slate-500">To</span><span className="font-bold text-fnh-navy tabular-nums">{tempRange.to ? format(tempRange.to, "MMM dd, yyyy") : "—"}</span></div>
+              <div className="flex flex-col gap-1"><span className="text-xs font-medium text-slate-500">From</span><span className="font-semibold text-fnh-navy tabular-nums">{tempRange.from ? format(tempRange.from, "MMM dd, yyyy") : "—"}</span></div>
+              <div className="flex flex-col gap-1"><span className="text-xs font-medium text-slate-500">To</span><span className="font-semibold text-fnh-navy tabular-nums">{tempRange.to ? format(tempRange.to, "MMM dd, yyyy") : "—"}</span></div>
             </div>
             {(tempRange.from || tempRange.to) && (
               <button type="button" onClick={() => { setTempRange({ from: undefined, to: undefined }); onDateRangeChange("all"); }} className="mt-2 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50">Clear Selection</button>
@@ -233,7 +233,7 @@ export default function DoctorChamberFilters({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={DRAWER_TRANSITION}
-              className="fixed right-0 top-0 z-[100001] flex h-full w-full max-w-full flex-col overflow-hidden bg-white shadow-none sm:w-[400px] sm:rounded-l-[2rem] sm:shadow-xl"
+              className="fixed right-0 top-0 z-[100001] flex h-full w-full max-w-full flex-col overflow-hidden bg-white shadow-none sm:w-[400px] sm:rounded-l-2xl sm:shadow-xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby="doctor-chamber-filter-title"
@@ -250,10 +250,10 @@ export default function DoctorChamberFilters({
               </div>
 
               <div className="flex-1 space-y-5 overflow-y-auto p-6">
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
-                  <p className="text-2xs font-black uppercase tracking-widest text-indigo-700">Fixed doctor</p>
-                  <p className="mt-1 text-sm font-bold text-indigo-950">Dr Sufia Khatun</p>
-                  <p className="mt-1 text-xs text-indigo-800">This page only contains this private chamber&apos;s visits.</p>
+                <div className="rounded-xl border border-clinic-line bg-clinic-soft px-4 py-3">
+                  <p className="text-xs font-medium text-clinic-ink">Fixed doctor</p>
+                  <p className="mt-1 text-sm font-bold text-clinic-ink">Dr Sufia Khatun</p>
+                  <p className="mt-1 text-xs text-clinic-ink">This page only contains this private chamber&apos;s visits.</p>
                 </div>
                 <DateRangeFilter
                   dateRange={dateRange}

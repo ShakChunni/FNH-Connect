@@ -57,7 +57,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
             key={i}
             className="flex items-center px-6 py-3.5 gap-4 border-b border-slate-50"
           >
-            <div className="h-8 w-8 bg-purple-50 rounded-lg animate-pulse" />
+            <div className="h-8 w-8 bg-clinic-soft rounded-lg animate-pulse" />
             <div className="space-y-1 flex-1">
               <div className="h-4 w-40 bg-slate-100 rounded animate-pulse" />
               <div className="h-3 w-20 bg-slate-50 rounded animate-pulse" />
@@ -110,7 +110,7 @@ const GroupTable: React.FC<GroupTableProps> = ({
     <>
       <div className="clinic-panel overflow-hidden">
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-medium text-slate-500">
             {total} group{total !== 1 ? "s" : ""}
           </p>
         </div>

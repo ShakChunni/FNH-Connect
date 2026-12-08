@@ -319,10 +319,10 @@ const MedicineTable: React.FC = () => {
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+            <p className="text-xs font-medium text-slate-500">
               {formatNumber(total)} medicine{total !== 1 ? "s" : ""}
             </p>
-            <p className="text-2xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               {viewMode === "grouped"
                 ? `${groupedMedicines.length} group${groupedMedicines.length !== 1 ? "s" : ""} on this page`
                 : "List view"}
@@ -390,11 +390,11 @@ const MedicineTable: React.FC = () => {
                       >
                         {group.name}
                       </button>
-                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-2xs font-bold text-clinic-ink border border-clinic-line tabular-nums">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-xs font-semibold text-clinic-ink border border-clinic-line tabular-nums">
                         {group.medicines.length}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 text-2xs font-semibold text-slate-500">
+                    <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
                       <span>Total stock: {formatNumber(totalStock)}</span>
                       {lowStockCount > 0 && (
                         <span className="text-amber-700">

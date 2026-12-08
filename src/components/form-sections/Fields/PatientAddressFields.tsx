@@ -78,14 +78,14 @@ const PatientAddressFields: React.FC<PatientAddressFieldsProps> = ({
   return (
     <section
       aria-label="Patient address"
-      className="rounded-xl border-2 border-indigo-100 bg-indigo-50/40 p-3 sm:p-4"
+      className="rounded-xl border-2 border-clinic-line bg-clinic-soft p-3 sm:p-4"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-100 text-indigo-600">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-clinic-tint text-clinic">
             <MapPin className="h-3.5 w-3.5" />
           </span>
-          <span className="text-xs font-semibold text-indigo-800 sm:text-sm">
+          <span className="text-xs font-semibold text-clinic-ink sm:text-sm">
             Patient Address
           </span>
         </div>
@@ -142,20 +142,20 @@ const PatientAddressFields: React.FC<PatientAddressFieldsProps> = ({
                 : "border-slate-300 bg-white"
             }`}
           />
-          <p className="mt-1.5 rounded-md border border-indigo-100 bg-indigo-50 px-2 py-1.5 text-xs font-semibold leading-4 text-indigo-700">
+          <p className="mt-1.5 rounded-md border border-clinic-line bg-clinic-soft px-2 py-1.5 text-xs font-semibold leading-4 text-clinic-ink">
             Do not type the district here again. Select it once in the dropdown
             above, then enter only village, union, upazila, road or house
             details in this box.
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 lg:col-span-2">
+        <div className="rounded-xl border border-slate-100 bg-white px-3 py-2.5 sm:px-4 sm:py-3 lg:col-span-2">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-2xs font-bold uppercase tracking-[0.12em] text-indigo-600 sm:text-xs">
+            <p className="text-xs font-semibold text-clinic">
               Exact address on report / receipt
             </p>
             {district ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-2xs font-semibold text-green-700">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">
                 <Check className="h-3 w-3" /> Ready
               </span>
             ) : null}

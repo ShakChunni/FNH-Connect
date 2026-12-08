@@ -153,7 +153,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             exit="exit"
             className="fixed inset-0 z-101 flex items-center justify-center p-4"
           >
-            <div className="bg-white rounded-3xl shadow-xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col">
               {/* Global Modal Header */}
               <ModalHeader
                 icon={User}

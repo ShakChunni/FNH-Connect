@@ -100,7 +100,7 @@ function StockBadge({
       className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 ring-1 ring-inset ${toneClass}`}
     >
       <Boxes className="h-3.5 w-3.5 shrink-0" />
-      <span className="text-xs font-bold tabular-nums">{stock}</span>
+      <span className="text-xs font-semibold tabular-nums">{stock}</span>
     </div>
   );
 }
@@ -233,7 +233,7 @@ function MedicineLookupInput({
 
   return (
     <div className="relative min-w-0">
-      <div className="mb-1 flex min-w-0 items-center gap-1 text-2xs">
+      <div className="mb-1 flex min-w-0 items-center gap-1 text-xs">
         {item.medicineId ? (
           <>
             <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-700" />
@@ -311,21 +311,21 @@ function MedicineLookupInput({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-900">
+                    <p className="truncate text-xs font-semibold text-slate-900">
                       {displayName}
                     </p>
-                    <p className="truncate text-2xs text-slate-500">
+                    <p className="truncate text-xs text-slate-500">
                       {medicine.genericName}
                       {medicine.strength ? ` · ${medicine.strength}` : ""}
                       {medicine.dosageForm ? ` · ${medicine.dosageForm}` : ""}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-xs font-bold tabular-nums text-emerald-700">
+                    <p className="text-xs font-semibold tabular-nums text-emerald-700">
                       {currency(Number(medicine.defaultSalePrice))}/unit
                     </p>
                     <p
-                      className={`text-2xs font-semibold ${
+                      className={`text-xs font-semibold ${
                         medicine.currentStock > 0
                           ? "text-slate-500"
                           : "text-red-600"
@@ -365,7 +365,7 @@ function RowWarning({ item }: { item: AdmissionMedicineChargeItem }) {
       {messages.map((message) => (
         <span
           key={message}
-          className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-2xs font-semibold text-amber-700"
+          className="inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-700"
         >
           <TriangleAlert className="h-2.5 w-2.5" />
           {message}
@@ -384,14 +384,14 @@ function UnitPriceField({
 }) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-2xs font-bold text-slate-500">
+      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
         ৳
       </span>
       <NumberInput
         value={roundToTwoDecimals(value)}
         readOnly
         aria-label="Unit price"
-        className={`h-9 w-full rounded-lg border pl-6 pr-2 text-right text-xs font-bold tabular-nums outline-none ${
+        className={`h-9 w-full rounded-lg border pl-6 pr-2 text-right text-xs font-semibold tabular-nums outline-none ${
           hasMedicine
             ? "border-slate-200 bg-slate-50 text-slate-800"
             : "border-slate-200 bg-slate-100 text-slate-500"
@@ -410,7 +410,7 @@ function TotalField({
 }) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-2xs font-bold text-emerald-700">
+      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-700">
         ৳
       </span>
       <NumberInput
@@ -468,25 +468,25 @@ export const AdmissionMedicineItemsTable: React.FC<
                   : "Gynecology medicines"}
               </h4>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <span className="text-2xs text-slate-500">
+                <span className="text-xs text-slate-500">
                   {items.length} item{items.length !== 1 ? "s" : ""} ·{" "}
                   {items.reduce((sum, i) => sum + i.quantity, 0)} unit
                   {items.reduce((sum, i) => sum + i.quantity, 0) !== 1
                     ? "s"
                     : ""}
                 </span>
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-100 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
                   <CheckCircle2 className="h-2.5 w-2.5" />
                   {matchedCount} matched
                 </span>
                 {unmatchedCount > 0 && (
-                  <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-100 px-1.5 py-0.5 text-2xs font-semibold text-amber-700">
+                  <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-700">
                     <TriangleAlert className="h-2.5 w-2.5" />
                     {unmatchedCount} need selection
                   </span>
                 )}
                 {inventoryOnly && (
-                  <span className="inline-flex items-center gap-0.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-2xs font-semibold text-slate-700">
+                  <span className="inline-flex items-center gap-0.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
                     Not billed
                   </span>
                 )}
@@ -575,7 +575,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                       key={rowKey}
                       className="border-b border-slate-100 align-top last:border-b-0 hover:bg-slate-50/60"
                     >
-                      <td className="px-3 py-3 text-2xs font-bold tabular-nums text-slate-500">
+                      <td className="px-3 py-3 text-xs font-semibold tabular-nums text-slate-500">
                         {index + 1}
                       </td>
                       <td className="px-3 py-3">
@@ -604,19 +604,19 @@ export const AdmissionMedicineItemsTable: React.FC<
                         ) : (
                           <div className="flex h-9 w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-slate-300">
                             <Boxes className="h-3.5 w-3.5 shrink-0" />
-                            <span className="text-xs font-bold">—</span>
+                            <span className="text-xs font-semibold">—</span>
                           </div>
                         )}
                       </td>
                       <td className="px-3 py-3">
                         {item.groupName ? (
-                          <span className="inline-flex h-9 w-full items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 text-2xs font-semibold text-blue-700">
+                          <span className="inline-flex h-9 w-full items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700">
                             <Layers className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{item.groupName}</span>
                           </span>
                         ) : (
                           <div className="flex h-9 w-full items-center rounded-lg border border-slate-200 bg-slate-100 px-2.5 text-slate-300">
-                            <span className="text-xs font-bold">—</span>
+                            <span className="text-xs font-semibold">—</span>
                           </div>
                         )}
                       </td>
@@ -669,7 +669,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                     <>
                       <td
                         colSpan={6}
-                        className="px-3 py-2.5 text-right text-xs font-bold text-slate-600 uppercase tracking-wider"
+                        className="px-3 py-2.5 text-right text-xs font-semibold text-slate-600"
                       >
                         Total units dispensed
                       </td>
@@ -682,7 +682,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                     <>
                       <td
                         colSpan={7}
-                        className="px-3 py-2.5 text-right text-xs font-bold text-slate-600 uppercase tracking-wider"
+                        className="px-3 py-2.5 text-right text-xs font-semibold text-slate-600"
                       >
                         Total — {items.length} item{items.length !== 1 ? "s" : ""}
                       </td>
@@ -716,11 +716,11 @@ export const AdmissionMedicineItemsTable: React.FC<
               return (
                 <div
                   key={cardKey}
-                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                  className="rounded-xl border border-slate-100 bg-white p-3"
                 >
                   <div className="mb-2.5 flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-2xs font-bold uppercase tracking-wider tabular-nums text-slate-500">
+                      <p className="text-xs font-medium tabular-nums text-slate-500">
                         #{index + 1}
                       </p>
                       <p className="truncate text-sm font-bold text-slate-800">
@@ -758,7 +758,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                       />
                     ) : null}
                     {item.groupName ? (
-                      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-2xs font-semibold text-blue-700">
+                      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
                         <Layers className="h-3 w-3 shrink-0" />
                         <span className="truncate">{item.groupName}</span>
                       </span>
@@ -771,7 +771,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                     }`}
                   >
                     <div>
-                      <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="mb-1 text-xs font-medium text-slate-500">
                         Qty
                       </p>
                       <QuantityStepper
@@ -786,7 +786,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                     {!inventoryOnly && (
                       <>
                         <div>
-                          <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                          <p className="mb-1 text-xs font-medium text-slate-500">
                             Unit price
                           </p>
                           <UnitPriceField
@@ -795,7 +795,7 @@ export const AdmissionMedicineItemsTable: React.FC<
                           />
                         </div>
                         <div>
-                          <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                          <p className="mb-1 text-xs font-medium text-slate-500">
                             Total
                           </p>
                           <TotalField
@@ -833,7 +833,7 @@ export const AdmissionMedicineItemsTable: React.FC<
 
       {/* Footer note */}
       <div className="border-t border-emerald-100 bg-emerald-50/40 px-4 py-2">
-        <p className="text-2xs text-slate-500">
+        <p className="text-xs text-slate-500">
           Quantity can be adjusted; unit price is locked from pharmacy inventory and totals update automatically.
         </p>
       </div>

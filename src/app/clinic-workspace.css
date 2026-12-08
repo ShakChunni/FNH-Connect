@@ -60,21 +60,20 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
   }
 }
 
+/* Page headers: white behind the title, portal tint easing in behind the actions */
 .clinic-page-heading {
-  background:
-    radial-gradient(ellipse at 100% 0%, var(--clinic-tint), transparent 66%),
-    linear-gradient(112deg, var(--clinic-cream), white);
+  background: linear-gradient(100deg, white 30%, var(--clinic-soft) 100%);
 }
 
 .clinic-panel {
   border: 1px solid #e2e8f0;
-  border-radius: 1.375rem;
+  border-radius: 1rem;
   background: white;
-  box-shadow: 0 1px 3px #28394f08;
+  box-shadow: 0 1px 2px #28394f08;
 }
 
 .clinic-modal-header {
-  background: linear-gradient(110deg, white 40%, var(--clinic-soft));
+  background: white;
 }
 
 .clinic-dialog {
@@ -99,14 +98,14 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
   min-width: 0;
   padding: clamp(.75rem, 2vw, 1.5rem);
   border: 1px solid #e2e8f0;
-  border-radius: 1.125rem;
+  border-radius: 1rem;
   background: white;
 }
 
 .clinic-profile-card {
   border: 1px solid var(--clinic-line);
-  border-radius: 1.125rem;
-  background: linear-gradient(120deg, var(--clinic-soft), white 56%);
+  border-radius: 1rem;
+  background: white;
   overflow: hidden;
 }
 

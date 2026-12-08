@@ -74,10 +74,10 @@ const InfertilityCashTrackingPage = () => {
                   <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
                     <DollarSign className="w-5 h-5 text-emerald-700" />
                   </div>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-500">Net Infertility Cash</span>
+                  <span className="text-xs font-medium text-slate-500">Net Infertility Cash</span>
                 </div>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">{hasData ? formatCurrency(summary.totalCollected) : "—"}</p>
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">Total collected from investigations</p>
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{hasData ? formatCurrency(summary.totalCollected) : "—"}</p>
+                <p className="text-xs font-medium mt-1 text-slate-500">Total collected from investigations</p>
               </div>
 
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
@@ -85,23 +85,23 @@ const InfertilityCashTrackingPage = () => {
                   <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
                     <TrendingUp className="w-5 h-5 text-blue-700" />
                   </div>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-500">Total Investigations</span>
+                  <span className="text-xs font-medium text-slate-500">Total Investigations</span>
                 </div>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                   {hasData ? shifts.reduce((sum, s) => sum + ((s as any).infertilityPaymentsCount || 0), 0) : "—"}
                 </p>
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">Number of paid investigations</p>
+                <p className="text-xs font-medium mt-1 text-slate-500">Number of paid investigations</p>
               </div>
 
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center">
-                    <Users className="w-5 h-5 text-indigo-700" />
+                  <div className="w-10 h-10 bg-clinic-soft rounded-xl flex items-center justify-center">
+                    <Users className="w-5 h-5 text-clinic-ink" />
                   </div>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-500">Active Shifts</span>
+                  <span className="text-xs font-medium text-slate-500">Active Shifts</span>
                 </div>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">{hasData ? summary.activeShiftsCount : "—"}</p>
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">Staff currently collecting cash</p>
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{hasData ? summary.activeShiftsCount : "—"}</p>
+                <p className="text-xs font-medium mt-1 text-slate-500">Staff currently collecting cash</p>
               </div>
             </div>
           </div>

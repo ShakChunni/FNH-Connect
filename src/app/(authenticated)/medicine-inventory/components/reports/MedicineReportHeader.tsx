@@ -122,13 +122,13 @@ export const MedicineReportHeader: React.FC<MedicineReportHeaderProps> = ({
       >
         <div className="clinic-modal-header border-b border-clinic-line px-3.5 py-2.5">
           <p className="text-xs font-semibold text-slate-950">Print &amp; Export Report</p>
-          <p className="text-2xs text-slate-500">
+          <p className="text-xs text-slate-500">
             Choose a section to preview PDF or download Excel.
           </p>
         </div>
 
         <div className="max-h-[calc(min(78vh,34rem)-3.5rem)] overflow-y-auto p-2">
-          <div className="mb-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg bg-clinic-soft px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-clinic-ink border border-clinic-line/70">
+          <div className="mb-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg bg-clinic-soft px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 border border-clinic-line/70">
             <span>Report section</span>
             <span className="grid grid-cols-3 gap-1.5 text-center">
               <span className="w-9">PDF</span>
@@ -152,10 +152,10 @@ export const MedicineReportHeader: React.FC<MedicineReportHeaderProps> = ({
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-fnh-navy-dark">
+                        <p className="truncate text-xs font-semibold text-fnh-navy-dark">
                           {option.label}
                         </p>
-                        <p className="truncate text-2xs text-slate-500">
+                        <p className="truncate text-xs text-slate-500">
                           {option.description}
                         </p>
                       </div>

@@ -107,7 +107,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
   }
 
   return (
-    <section aria-label="Dashboard Cash Tracker" className="flex h-full min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <section aria-label="Dashboard Cash Tracker" className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <CashTrackerHeader
         ledgerLabel={ledgerLabel}
         adminOverview={canSelectStaff}

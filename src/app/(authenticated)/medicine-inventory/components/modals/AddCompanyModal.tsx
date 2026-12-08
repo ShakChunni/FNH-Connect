@@ -138,7 +138,7 @@ const AddCompanyModal: React.FC<AddCompanyModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[500px] h-auto max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[500px] h-auto max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"

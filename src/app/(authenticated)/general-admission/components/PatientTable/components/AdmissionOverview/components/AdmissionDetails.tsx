@@ -83,16 +83,16 @@ export const AdmissionDetails: React.FC<AdmissionDetailsProps> = ({
   return (
     <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       {/* Header */}
-      <div className="bg-purple-600 px-3 py-2.5 sm:px-5 sm:py-4 flex items-center justify-between">
+      <div className="bg-clinic px-3 py-2.5 sm:px-5 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ClipboardList size={14} className="text-white sm:w-4 sm:h-4" />
-          <h4 className="text-2xs sm:text-sm font-bold text-white uppercase tracking-wide">
+          <h4 className="text-xs sm:text-sm font-semibold text-white">
             Details
           </h4>
         </div>
         <span
           className={cn(
-            "px-2 py-0.5 sm:px-3 sm:py-1 rounded-md sm:rounded-lg text-2xs sm:text-xs font-bold ring-1 ring-inset",
+            "px-2 py-0.5 sm:px-3 sm:py-1 rounded-md sm:rounded-lg text-xs font-semibold ring-1 ring-inset",
             TONE_BADGE[tone]
           )}
         >
@@ -120,7 +120,7 @@ export const AdmissionDetails: React.FC<AdmissionDetailsProps> = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wide mb-0.5 sm:mb-1">
+              <p className="text-xs font-medium text-slate-500 mb-0.5 sm:mb-1">
                 {item.label}
               </p>
               <p
@@ -130,7 +130,7 @@ export const AdmissionDetails: React.FC<AdmissionDetailsProps> = ({
                 {item.value}
               </p>
               {item.subtitle && (
-                <p className="text-2xs sm:text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {item.subtitle}
                 </p>
               )}
@@ -158,7 +158,7 @@ export const AdmissionDetails: React.FC<AdmissionDetailsProps> = ({
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wide mb-0.5 sm:mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-0.5 sm:mb-1">
                     {item.label}
                   </p>
                   <p className="text-xs sm:text-sm font-bold text-slate-800">
@@ -190,7 +190,7 @@ export const AdmissionDetails: React.FC<AdmissionDetailsProps> = ({
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wide mb-0.5 sm:mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-0.5 sm:mb-1">
                     {item.label}
                   </p>
                   <p className="text-xs sm:text-sm font-medium text-slate-700 whitespace-pre-wrap">

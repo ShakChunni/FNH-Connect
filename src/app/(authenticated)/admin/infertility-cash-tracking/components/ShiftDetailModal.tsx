@@ -51,7 +51,7 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[95%] sm:max-w-5xl h-[90vh] rounded-3xl overflow-hidden flex flex-col"
+      className="w-full max-w-[95%] sm:max-w-5xl h-[90vh] rounded-2xl overflow-hidden flex flex-col"
     >
       <ModalHeader
         icon={Wallet}
@@ -72,7 +72,7 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
             {/* Header Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">Staff Member</p>
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">Staff Member</p>
                 <div className="flex items-center gap-2">
                   <User size={14} className="text-teal-500 shrink-0" />
                   <p className="font-bold text-slate-900 text-sm sm:text-base truncate">{shift.staff.fullName}</p>
@@ -80,7 +80,7 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">Shift Timing</p>
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">Shift Timing</p>
                 <div className="flex items-center gap-2">
                   <Clock size={14} className="text-blue-500 shrink-0" />
                   <p className="font-bold text-slate-900 text-xs sm:text-[13px] tabular-nums">{formatDate(shift.startTime)}</p>
@@ -88,21 +88,21 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-teal-500">
-                <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">Infertility Collection</p>
-                <p className="text-base sm:text-lg font-black text-emerald-700 tabular-nums">{formatCurrency(shift.totalCollected)}</p>
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">Infertility Collection</p>
+                <p className="text-base sm:text-lg font-bold text-emerald-700 tabular-nums">{formatCurrency(shift.totalCollected)}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-4">
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-                  <h5 className="text-2xs sm:text-xs font-black text-slate-900 mb-5 flex items-center gap-2 uppercase tracking-wider">
+                  <h5 className="text-xs font-semibold text-slate-900 mb-5 flex items-center gap-2">
                     <FileText size={16} className="text-teal-600" />
                     Session Summary
                   </h5>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center pb-3 border-b border-slate-50">
-                      <span className="text-2xs sm:text-xs font-medium text-slate-500 uppercase tracking-tight">Department Collection</span>
+                      <span className="text-xs font-medium text-slate-500 tracking-tight">Department Collection</span>
                       <span className="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">+{formatCurrency(shift.totalCollected)}</span>
                     </div>
                   </div>
@@ -112,7 +112,7 @@ const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
               <div className="lg:col-span-8">
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[400px]">
                   <div className="px-5 py-3 sm:px-6 sm:py-4 bg-fnh-navy flex items-center justify-between">
-                    <h5 className="text-2xs sm:text-xs font-black text-white uppercase tracking-widest flex items-center gap-2">
+                    <h5 className="text-xs font-semibold text-white flex items-center gap-2">
                       <Receipt size={16} />
                       Department Logs
                     </h5>

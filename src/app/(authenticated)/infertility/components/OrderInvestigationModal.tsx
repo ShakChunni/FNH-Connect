@@ -245,7 +245,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
       isOpen={isOpen}
       onClose={handleClose}
       ariaLabel="Order Investigation"
-      className="clinic-dialog h-[min(92dvh,54rem)] w-full max-w-4xl rounded-2xl sm:rounded-3xl"
+      className="clinic-dialog h-[min(92dvh,54rem)] w-full max-w-4xl rounded-2xl"
     >
       <div ref={popupRef} className="flex h-full flex-col">
         <ModalHeader
@@ -261,7 +261,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
           <div className="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <p className="text-2xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Patient Name
                 </p>
                 <p className="text-sm font-semibold text-slate-700">
@@ -269,7 +269,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
                 </p>
               </div>
               <div>
-                <p className="text-2xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Case Number
                 </p>
                 <p className="text-sm font-semibold text-slate-700">
@@ -277,7 +277,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
                 </p>
               </div>
               <div>
-                <p className="text-2xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-medium text-slate-500">
                   Current Status
                 </p>
                 <p className="text-sm font-semibold text-slate-700">
@@ -336,7 +336,7 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
                     {existingInvestigations.map((investigation) => (
                       <div
                         key={investigation.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-3"
+                        className="rounded-xl bg-slate-50/70 px-3 py-3"
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
@@ -345,16 +345,16 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
                                 {investigation.testNumber}
                               </span>
                               <span
-                                className={`rounded-md px-2 py-0.5 text-2xs font-bold uppercase tracking-wide ${
+                                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                                   investigation.subjectType === "SPOUSE"
                                     ? "bg-rose-100 text-rose-700"
-                                    : "bg-indigo-100 text-indigo-700"
+                                    : "bg-clinic-tint text-clinic-ink"
                                 }`}
                               >
                                 {investigation.subjectLabel}
                               </span>
                               <span
-                                className={`rounded-md px-2 py-0.5 text-2xs font-bold uppercase tracking-wide ${
+                                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                                   investigation.isCompleted
                                     ? "bg-emerald-100 text-emerald-700"
                                     : "bg-amber-100 text-amber-700"

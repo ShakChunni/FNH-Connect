@@ -533,7 +533,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
       <button
         type="button"
         onClick={handleOpen}
-        className="inline-flex items-center justify-center gap-2 rounded-xl border border-clinic-line bg-white px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-clinic-ink shadow-sm transition hover:bg-clinic-soft  "
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-clinic-line bg-white px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-clinic-ink shadow-sm transition hover:bg-clinic-soft  "
       >
         <Wallet className="h-4 w-4" />
         Cash Tracker
@@ -542,7 +542,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
       <ModalShell
         isOpen={isOpen}
         onClose={handleClose}
-        className="w-full max-w-[95%] sm:max-w-[620px] h-[88%] rounded-3xl overflow-hidden flex flex-col"
+        className="w-full max-w-[95%] sm:max-w-[620px] h-[88%] rounded-2xl overflow-hidden flex flex-col"
       >
         <ModalHeader
           icon={Wallet}
@@ -710,12 +710,12 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                 />
 
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                  <div className="text-2xs font-black uppercase tracking-widest text-slate-500">
+                  <div className="text-xs font-medium text-slate-500">
                     Selected Range
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="block text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs font-medium text-slate-500">
                         From
                       </span>
                       <span className="font-bold text-fnh-navy">
@@ -725,7 +725,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                       </span>
                     </div>
                     <div>
-                      <span className="block text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs font-medium text-slate-500">
                         To
                       </span>
                       <span className="font-bold text-fnh-navy">
@@ -740,7 +740,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleClearRange}
-                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                     >
                       Clear
                     </button>
@@ -748,7 +748,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                       type="button"
                       onClick={handleConfirmRange}
                       disabled={!tempRange.from || !tempRange.to}
-                      className="flex-1 rounded-lg bg-fnh-blue px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-fnh-blue-dark disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex-1 rounded-lg bg-fnh-blue px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-fnh-blue-dark disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Confirm
                     </button>

@@ -69,10 +69,10 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
         onClose={onClose}
         extra={
           <div className="flex flex-col items-end gap-0.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-            <span className="text-2xs font-black text-slate-500 uppercase tracking-widest">
+            <span className="text-xs font-medium text-slate-500">
               Last Updated
             </span>
-            <span className="text-xs font-black text-slate-700">
+            <span className="text-xs font-bold text-slate-700">
               {formatCompactMetadataDateTime(patient.updatedAt)}
             </span>
           </div>
@@ -80,27 +80,27 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2 sm:py-1 bg-teal-50 border border-teal-100 rounded-md">
-            <span className="text-2xs sm:text-2xs font-bold text-teal-700 uppercase">
+            <span className="text-xs font-semibold text-teal-700">
               Test No
             </span>
-            <span className="text-2xs sm:text-2xs font-bold text-teal-700 font-mono">
+            <span className="text-xs font-semibold text-teal-700 font-mono">
               {patient.testNumber}
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 bg-slate-50 border border-slate-100 rounded-md">
             <Clock className="w-2.5 h-2.5 text-slate-500" />
-            <span className="text-2xs font-bold text-slate-500 uppercase">
+            <span className="text-xs font-medium text-slate-500">
               Test Date
             </span>
-            <span className="text-2xs font-bold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               {formatDateWithTime(patient.testDate).date}
             </span>
-            <span className="text-2xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               {formatDateWithTime(patient.testDate).time}
             </span>
           </div>
           <div
-            className={`flex items-center gap-1 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md text-2xs sm:text-2xs font-bold uppercase ${
+            className={`flex items-center gap-1 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md text-xs font-semibold ${
               patient.isCompleted
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                 : "bg-amber-50 text-amber-700 border border-amber-100"
@@ -109,24 +109,24 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             {patient.isCompleted ? "Done" : "Pending"}
           </div>
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-emerald-50 border border-emerald-100 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-700 uppercase shrink-0">
+            <span className="text-xs font-semibold text-emerald-700 shrink-0">
               Added
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-emerald-700 truncate max-w-[170px]">
+            <span className="text-xs font-semibold text-emerald-700 truncate max-w-[170px]">
               {patient.createdByName || "Unknown"}
             </span>
-            <span className="text-2xs sm:text-2xs text-emerald-700 truncate max-w-[140px]">
+            <span className="text-xs text-emerald-700 truncate max-w-[140px]">
               • {formatCompactMetadataDateTime(patient.createdAt)}
             </span>
           </div>
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase shrink-0">
+            <span className="text-xs font-semibold text-clinic-ink shrink-0">
               Edited
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-clinic-ink truncate max-w-[170px]">
+            <span className="text-xs font-semibold text-clinic-ink truncate max-w-[170px]">
               {patient.lastModifiedByName || "Unknown"}
             </span>
-            <span className="text-2xs sm:text-2xs text-clinic-ink truncate max-w-[140px]">
+            <span className="text-xs text-clinic-ink truncate max-w-[140px]">
               • {formatCompactMetadataDateTime(patient.updatedAt)}
             </span>
           </div>
@@ -157,7 +157,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </div>
 
       {/* Custom Footer with Print Button */}
-      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-2xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print Button */}
           <button

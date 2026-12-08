@@ -192,7 +192,7 @@ const EditDataInfertility: React.FC<EditDataProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Edit HSI Patient"
-            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-6xl"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-2xl max-w-6xl"
             onClick={(e) => e.stopPropagation()}
             variants={modalVariants}
             initial="hidden"

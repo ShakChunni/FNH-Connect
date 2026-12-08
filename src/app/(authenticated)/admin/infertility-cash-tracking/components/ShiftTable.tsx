@@ -93,19 +93,19 @@ const ShiftTable: React.FC<ShiftTableProps> = ({
                     </div>
                     <div>
                       <p className="font-bold text-slate-900 text-sm">{shift.staff.fullName}</p>
-                      <p className="text-2xs text-slate-500 font-medium uppercase">{shift.staff.role}</p>
+                      <p className="text-xs text-slate-500 font-medium">{shift.staff.role}</p>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     {formatDate(shift.startTime)}
                   </div>
                 </td>
                 <td className="px-6 py-4 text-right">
                   <p className="font-bold text-slate-900 text-sm tabular-nums">{formatCurrency(shift.systemCash)}</p>
-                  <p className="text-2xs text-slate-500">{(shift as any).infertilityPaymentsCount || 0} collections</p>
+                  <p className="text-xs text-slate-500">{(shift as any).infertilityPaymentsCount || 0} collections</p>
                 </td>
                 <td className="px-6 py-4 text-center">
                   <StatusBadge status={shift.isActive ? "Active" : "Closed"} />

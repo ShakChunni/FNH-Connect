@@ -232,7 +232,7 @@ const SaleTable: React.FC = () => {
       <div className="clinic-panel overflow-hidden">
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-medium text-slate-500">
             {formatNumber(totalSaleLines)} sale line
             {totalSaleLines !== 1 ? "s" : ""}
           </p>
@@ -302,7 +302,7 @@ const SaleTable: React.FC = () => {
                           <ChevronRight className="h-4 w-4" />
                         </motion.span>
                         <span>
-                          <span className="block text-sm font-black text-slate-900">
+                          <span className="block text-sm font-bold text-slate-900">
                             {group.patientName}
                           </span>
                           {group.phoneNumber ? (
@@ -314,7 +314,7 @@ const SaleTable: React.FC = () => {
                       </button>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                         <Layers3 className="h-3.5 w-3.5" />
                         {formatNumber(group.sales.length)} line
                         {group.sales.length !== 1 ? "s" : ""}
@@ -332,7 +332,7 @@ const SaleTable: React.FC = () => {
                     </td>
                     <td className="px-6 py-4" />
                     <td className="px-6 py-4 text-right">
-                      <span className="text-sm font-black tabular-nums text-blue-700">
+                      <span className="text-sm font-bold tabular-nums text-blue-700">
                         {formatCurrency(group.totalAmount)}
                       </span>
                     </td>
@@ -372,7 +372,7 @@ const SaleTable: React.FC = () => {
                                 {group.sales.map((sale, index) => (
                                   <div
                                     key={sale.id}
-                                    className="grid grid-cols-[minmax(180px,1.35fr)_minmax(130px,1fr)_90px_110px_120px_minmax(150px,1fr)] items-center gap-4 rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm transition-colors hover:border-blue-100"
+                                    className="grid grid-cols-[minmax(180px,1.35fr)_minmax(130px,1fr)_90px_110px_120px_minmax(150px,1fr)] items-center gap-4 rounded-xl border border-slate-100 bg-white px-4 py-3 transition-colors hover:border-blue-100"
                                   >
                                     <div className="min-w-0">
                                       <p className="truncate text-sm font-bold text-slate-900">
@@ -381,7 +381,7 @@ const SaleTable: React.FC = () => {
                                       {getMedicineGenericSubtitle(
                                         sale.medicine,
                                       ) ? (
-                                        <p className="truncate text-2xs text-slate-500">
+                                        <p className="truncate text-xs text-slate-500">
                                           {getMedicineGenericSubtitle(
                                             sale.medicine,
                                           )}
@@ -393,7 +393,7 @@ const SaleTable: React.FC = () => {
                                         {sale.medicine.group?.name ||
                                           "Unknown Group"}
                                       </p>
-                                      <p className="truncate text-2xs text-slate-500">
+                                      <p className="truncate text-xs text-slate-500">
                                         {sale.purchase.company?.name ||
                                           "Unknown Company"}
                                       </p>
@@ -404,7 +404,7 @@ const SaleTable: React.FC = () => {
                                     <span className="text-right text-xs font-semibold tabular-nums text-slate-600">
                                       {formatCurrency(getSaleUnitPrice(sale))}
                                     </span>
-                                    <span className="text-right text-sm font-black tabular-nums text-blue-700">
+                                    <span className="text-right text-sm font-bold tabular-nums text-blue-700">
                                       {formatCurrency(
                                         getSaleTotalAmount(sale),
                                       )}
@@ -412,22 +412,22 @@ const SaleTable: React.FC = () => {
                                     <div className="min-w-0">
                                       <div className="flex flex-wrap gap-1">
                                         {sale.packageCode ? (
-                                          <span className="truncate rounded-md border border-pink-100 bg-pink-50 px-1.5 py-0.5 text-2xs font-semibold text-pink-700">
+                                          <span className="truncate rounded-md border border-pink-100 bg-pink-50 px-1.5 py-0.5 text-xs font-semibold text-pink-700">
                                             {sale.operationName ||
                                               sale.packageCode}
                                           </span>
                                         ) : null}
                                         {sale.admission?.admissionNumber ? (
-                                          <span className="truncate rounded-md border border-emerald-100 bg-emerald-50 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">
+                                          <span className="truncate rounded-md border border-emerald-100 bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
                                             {sale.admission.admissionNumber}
                                           </span>
                                         ) : !sale.packageCode ? (
-                                          <span className="text-2xs font-semibold text-slate-500">
+                                          <span className="text-xs font-semibold text-slate-500">
                                             Walk-in
                                           </span>
                                         ) : null}
                                       </div>
-                                      <p className="mt-1 text-2xs font-medium tabular-nums text-slate-500">
+                                      <p className="mt-1 text-xs font-medium tabular-nums text-slate-500">
                                         {formatDate(sale.saleDate)} · Sale #
                                         {sale.id}
                                       </p>
@@ -470,7 +470,7 @@ const SaleTable: React.FC = () => {
                       <ChevronRight className="h-4 w-4" />
                     </motion.span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-black text-slate-900">
+                      <p className="truncate text-sm font-bold text-slate-900">
                         {group.patientName}
                       </p>
                       {group.phoneNumber ? (
@@ -481,7 +481,7 @@ const SaleTable: React.FC = () => {
                     </div>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-                    <span className="rounded-lg bg-blue-50 px-2 py-1 font-bold text-blue-700">
+                    <span className="rounded-lg bg-blue-50 px-2 py-1 font-semibold text-blue-700">
                       {formatNumber(group.sales.length)} line
                       {group.sales.length !== 1 ? "s" : ""}
                     </span>
@@ -493,7 +493,7 @@ const SaleTable: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <span className="shrink-0 text-sm font-black tabular-nums text-blue-700">
+                <span className="shrink-0 text-sm font-bold tabular-nums text-blue-700">
                   {formatCurrency(group.totalAmount)}
                 </span>
               </button>
@@ -525,12 +525,12 @@ const SaleTable: React.FC = () => {
                                 </p>
                               ) : null}
                               {sale.packageCode ? (
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-md border border-pink-100 bg-pink-50 px-2 py-0.5 text-2xs font-semibold text-pink-700">
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-md border border-pink-100 bg-pink-50 px-2 py-0.5 text-xs font-semibold text-pink-700">
                                   {sale.operationName || sale.packageCode} package
                                 </span>
                               ) : null}
                               {sale.admission?.admissionNumber ? (
-                                <span className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-2xs font-semibold text-emerald-700">
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                                   Admission: {sale.admission.admissionNumber}
                                 </span>
                               ) : null}

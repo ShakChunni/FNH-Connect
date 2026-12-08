@@ -70,7 +70,7 @@ const TestItem = memo(
             </span>
           </div>
           <span
-            className={`text-xs font-bold tabular-nums ml-2 px-2.5 py-1 rounded-md shrink-0 transition-colors duration-150 ${
+            className={`text-xs font-semibold tabular-nums ml-2 px-2.5 py-1 rounded-md shrink-0 transition-colors duration-150 ${
               isSelected
                 ? "bg-emerald-100 text-emerald-800"
                 : "bg-slate-100 text-slate-600"
@@ -242,7 +242,7 @@ export const TestFilter: React.FC = () => {
               {testNames.slice(0, 5).map((name) => (
                 <span
                   key={name}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-800 text-2xs font-medium rounded-md border border-emerald-200"
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-800 text-xs font-medium rounded-md border border-emerald-200"
                 >
                   <span className="truncate max-w-[150px]">{name}</span>
                   <button
@@ -256,7 +256,7 @@ export const TestFilter: React.FC = () => {
                 </span>
               ))}
               {selectedCount > 5 && (
-                <span className="inline-flex items-center px-2 py-1 bg-slate-100 text-slate-600 text-2xs font-medium rounded-md">
+                <span className="inline-flex items-center px-2 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-md">
                   +{selectedCount - 5} more
                 </span>
               )}

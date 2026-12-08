@@ -123,7 +123,7 @@ const PackageManagerSkeleton: React.FC = () => (
           <div className="h-3 w-20 rounded bg-slate-200" />
           <div className="h-2.5 w-28 rounded bg-slate-200/80" />
         </div>
-        <div className="h-8 w-14 rounded-lg bg-indigo-100" />
+        <div className="h-8 w-14 rounded-lg bg-clinic-tint" />
       </div>
       <div className="flex gap-2 overflow-hidden md:block md:space-y-2">
         {[0, 1, 2].map((item) => (
@@ -158,7 +158,7 @@ const PackageManagerSkeleton: React.FC = () => (
             <div className="h-3 w-32 rounded bg-slate-200" />
             <div className="h-2.5 w-56 max-w-full rounded bg-slate-200/70" />
           </div>
-          <div className="h-8 w-20 rounded-lg bg-indigo-100" />
+          <div className="h-8 w-20 rounded-lg bg-clinic-tint" />
         </div>
         <div className="space-y-3 p-3 sm:p-4">
           {[0, 1, 2].map((item) => (
@@ -472,7 +472,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
           >
             <motion.div
               ref={popupRef}
-              className="flex h-[100dvh] max-h-none w-full max-w-6xl flex-col overflow-hidden bg-white shadow-xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl"
+              className="flex h-[100dvh] max-h-none w-full max-w-6xl flex-col overflow-hidden bg-white shadow-xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
               variants={modalVariants}
               initial="hidden"
               animate="visible"
@@ -519,8 +519,8 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
               <aside className="shrink-0 border-b border-slate-100 bg-slate-50/70 p-3 md:min-h-0 md:border-b-0 md:border-r md:p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold text-slate-800">Packages</p>
-                    <p className="text-2xs text-slate-500">Used by medicine sales</p>
+                    <p className="text-xs font-semibold text-slate-800">Packages</p>
+                    <p className="text-xs text-slate-500">Used by medicine sales</p>
                   </div>
                   <button
                     type="button"
@@ -546,13 +546,13 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                               : "border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50"
                           }`}
                         >
-                          <span className="block truncate text-xs font-bold text-slate-800">
+                          <span className="block truncate text-xs font-semibold text-slate-800">
                             {definition.name}
                           </span>
-                          <span className="mt-1 block truncate font-mono text-2xs text-slate-500">
+                          <span className="mt-1 block truncate font-mono text-xs text-slate-500">
                             {definition.code}
                           </span>
-                          <span className="mt-1 block text-2xs text-slate-500">
+                          <span className="mt-1 block text-xs text-slate-500">
                             {definition.items.length} medicine items · {definition.departmentName}
                           </span>
                         </button>
@@ -600,7 +600,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block">
-                    <span className="mb-1.5 block text-2xs font-semibold text-slate-700">Package code *</span>
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Package code *</span>
                     <input
                       value={draft.code}
                       onChange={(event) => updateDraft("code", event.target.value)}
@@ -610,7 +610,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-2xs font-semibold text-slate-700">Display name *</span>
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Display name *</span>
                     <input
                       value={draft.name}
                       onChange={(event) => updateDraft("name", event.target.value)}
@@ -620,7 +620,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-2xs font-semibold text-slate-700">Operation name *</span>
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Operation name *</span>
                     <input
                       value={draft.operationName}
                       onChange={(event) => updateDraft("operationName", event.target.value)}
@@ -630,7 +630,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                     />
                   </label>
                   <div className="block">
-                    <span className="mb-1.5 block text-2xs font-semibold text-slate-700">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">
                       Department *
                     </span>
                     <div className="relative">
@@ -680,7 +680,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                             (department) =>
                               department.id === draft.departmentId,
                           ) && (
-                            <div className="mb-1 rounded-lg bg-amber-50 px-3 py-2 text-2xs font-medium text-amber-800">
+                            <div className="mb-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
                               Current legacy department: {draft.departmentName}
                             </div>
                           )}
@@ -741,7 +741,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                               All Departments
                             </span>
                             <span
-                              className={`block text-2xs ${
+                              className={`block text-xs ${
                                 draft.departmentName === "All Departments"
                                   ? "text-blue-100"
                                   : "text-slate-400"
@@ -762,8 +762,8 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                 <div className="mt-6 rounded-2xl border border-slate-200">
                   <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-3 py-3 sm:px-4">
                     <div>
-                      <p className="text-xs font-bold text-slate-800">Package medicines</p>
-                      <p className="text-2xs text-slate-500">Add the catalog spelling and optional alternate names.</p>
+                      <p className="text-xs font-semibold text-slate-800">Package medicines</p>
+                      <p className="text-xs text-slate-500">Add the catalog spelling and optional alternate names.</p>
                     </div>
                     <button
                       type="button"
@@ -787,7 +787,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                         className="grid overflow-hidden gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_90px_auto] sm:items-end"
                       >
                         <label className="block">
-                          <span className="mb-1 block text-2xs font-semibold text-slate-600">Template / catalog name *</span>
+                          <span className="mb-1 block text-xs font-semibold text-slate-600">Template / catalog name *</span>
                           <input
                             value={item.templateName}
                             onChange={(event) => updateItem(index, "templateName", event.target.value)}
@@ -797,7 +797,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                           />
                         </label>
                         <label className="block">
-                          <span className="mb-1 block text-2xs font-semibold text-slate-600">Aliases (comma separated)</span>
+                          <span className="mb-1 block text-xs font-semibold text-slate-600">Aliases (comma separated)</span>
                           <input
                             value={item.aliasesText}
                             onChange={(event) => updateItem(index, "aliasesText", event.target.value)}
@@ -807,7 +807,7 @@ const ManageMedicinePackagesModal: React.FC<ManageMedicinePackagesModalProps> = 
                           />
                         </label>
                         <label className="block">
-                          <span className="mb-1 block text-2xs font-semibold text-slate-600">Quantity *</span>
+                          <span className="mb-1 block text-xs font-semibold text-slate-600">Quantity *</span>
                           <input
                             type="number"
                             min={1}

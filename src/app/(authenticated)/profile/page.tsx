@@ -29,7 +29,7 @@ function ProfileField({ label, value, icon: Icon }: ProfileFieldProps) {
         <Icon className="w-4 h-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-2xs font-black uppercase tracking-widest text-slate-500 mb-0.5">
+        <p className="text-xs font-medium text-slate-500 mb-0.5">
           {label}
         </p>
         <p className="text-sm font-semibold text-slate-800 truncate">
@@ -64,7 +64,7 @@ export default async function ProfilePage() {
           <div className="px-1 sm:px-2 lg:px-4 pb-2 lg:pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-fnh-navy-dark tracking-tight">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-fnh-navy-dark tracking-tight">
                   Profile
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -81,7 +81,7 @@ export default async function ProfilePage() {
                   {/* Header card: identity + access level + status together */}
                   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-700 text-xl font-black leading-none text-white shadow-sm">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-700 text-xl font-bold leading-none text-white shadow-sm">
                         <span className="leading-none">
                           {initials.toUpperCase()}
                         </span>
@@ -89,7 +89,7 @@ export default async function ProfilePage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="truncate text-xl font-black text-slate-900">
+                          <h2 className="truncate text-xl font-bold text-slate-900">
                             {user.fullName || user.username}
                           </h2>
                           <StatusBadge status={user.isActive ? "Active" : "Inactive"} />
@@ -100,7 +100,7 @@ export default async function ProfilePage() {
                         </p>
 
                         <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
                             <ShieldCheck className="h-3.5 w-3.5" />
                             {getRoleDisplayName(user.role)}
                           </span>
@@ -158,7 +158,7 @@ export default async function ProfilePage() {
                         <Mail className="w-5 h-5 text-sky-700" />
                       </div>
                       <div>
-                        <h3 className="text-base font-black text-fnh-navy-dark">
+                        <h3 className="text-base font-bold text-fnh-navy-dark">
                           Contact Details
                         </h3>
                         <p className="text-xs text-slate-500">
@@ -179,7 +179,7 @@ export default async function ProfilePage() {
                         <KeyRound className="w-5 h-5 text-emerald-700" />
                       </div>
                       <div>
-                        <h3 className="text-base font-black text-fnh-navy-dark">
+                        <h3 className="text-base font-bold text-fnh-navy-dark">
                           Change Password
                         </h3>
                         <p className="text-xs text-slate-500">

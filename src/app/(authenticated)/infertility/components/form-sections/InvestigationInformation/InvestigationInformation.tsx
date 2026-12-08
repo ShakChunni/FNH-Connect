@@ -193,7 +193,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
               Investigation Information
             </h3>
-            <p className="text-clinic-ink text-2xs sm:text-xs font-medium leading-tight">
+            <p className="text-clinic-ink text-xs font-medium leading-tight">
               Select tests and configure payment details
             </p>
           </div>
@@ -226,7 +226,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex min-h-[104px] flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3">
-              <p className="text-2xs font-black uppercase tracking-[0.18em] text-slate-500">
+              <p className="text-xs font-medium text-slate-500">
                 Current Investigation Subject
               </p>
               <p className="mt-1 text-sm font-bold text-slate-900">
@@ -241,7 +241,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
               </p>
             </div>
             <div className="flex min-h-[104px] flex-col justify-center rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3">
-              <p className="mb-2 text-2xs font-black uppercase tracking-[0.18em] text-slate-500">
+              <p className="mb-2 text-xs font-medium text-slate-500">
                 Ordered By
               </p>
               <OrderingDoctorDropdown
@@ -280,7 +280,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
         <div>
           <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Test Date{" "}
-            <span className="text-2xs font-normal text-slate-500">
+            <span className="text-xs font-normal text-slate-500">
               (Auto-filled)
             </span>
           </label>
@@ -319,7 +319,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
           <div>
             <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Test Charge (BDT){" "}
-              <span className="text-2xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-slate-500">
                 (Auto-calculated)
               </span>
             </label>
@@ -412,7 +412,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
           <div>
             <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Grand Total (BDT){" "}
-              <span className="text-2xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-slate-500">
                 (After Discount)
               </span>
             </label>
@@ -464,7 +464,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
             <div>
               <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Due Amount (BDT){" "}
-                <span className="text-2xs font-normal text-slate-500">
+                <span className="text-xs font-normal text-slate-500">
                   (Auto-calculated)
                 </span>
               </label>

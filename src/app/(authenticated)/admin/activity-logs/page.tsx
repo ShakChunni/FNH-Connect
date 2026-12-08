@@ -120,40 +120,40 @@ const ActivityLogsPage = () => {
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
-                    <Activity className="w-4 h-4 text-indigo-600" />
+                    <Activity className="w-4 h-4 text-clinic" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Total Actions
                   </span>
                 </div>
                 {isLoading ? (
                   <div className="h-8 w-20 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black text-slate-900 tabular-nums">
+                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
                     {hasData ? summary.totalActions.toLocaleString() : "—"}
                   </p>
                 )}
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">
+                <p className="text-xs font-medium mt-1 text-slate-500">
                   In selected period
                 </p>
               </div>
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
-                    <Users className="w-4 h-4 text-violet-600" />
+                    <Users className="w-4 h-4 text-clinic" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Unique Users
                   </span>
                 </div>
                 {isLoading ? (
                   <div className="h-8 w-12 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black text-slate-900 tabular-nums">
+                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
                     {hasData ? summary.uniqueUsers : "—"}
                   </p>
                 )}
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">
+                <p className="text-xs font-medium mt-1 text-slate-500">
                   Active in logs
                 </p>
               </div>
@@ -162,18 +162,18 @@ const ActivityLogsPage = () => {
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
                     <LogIn className="w-4 h-4 text-emerald-700" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Login Events
                   </span>
                 </div>
                 {isLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-black text-slate-900 tabular-nums">
+                  <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
                     {hasData ? summary.loginCount : "—"}
                   </p>
                 )}
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">
+                <p className="text-xs font-medium mt-1 text-slate-500">
                   Successful logins
                 </p>
               </div>
@@ -182,18 +182,18 @@ const ActivityLogsPage = () => {
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
                     <Zap className="w-4 h-4 text-amber-700" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Last Activity
                   </span>
                 </div>
                 {isLoading ? (
                   <div className="h-8 w-20 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-lg sm:text-xl lg:text-xl xl:text-2xl font-black text-slate-900 tabular-nums">
+                  <p className="text-lg sm:text-xl lg:text-xl xl:text-2xl font-bold text-slate-900 tabular-nums">
                     {hasData ? formatRelativeTime(summary.lastActivity) : "—"}
                   </p>
                 )}
-                <p className="text-2xs sm:text-xs font-medium mt-1 text-slate-500">
+                <p className="text-xs font-medium mt-1 text-slate-500">
                   Most recent log
                 </p>
               </div>

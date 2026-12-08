@@ -207,7 +207,7 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
         )}
         {!value && searchQuery && !disabled && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <Check className="w-4 h-4 text-purple-500 opacity-0" />
+            <Check className="w-4 h-4 text-clinic opacity-0" />
           </div>
         )}
       </div>
@@ -233,7 +233,7 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
               {/* Loading */}
               {isLoading && (
                 <div className="flex items-center justify-center py-6">
-                  <Loader2 className="w-5 h-5 text-purple-500 animate-spin" />
+                  <Loader2 className="w-5 h-5 text-clinic animate-spin" />
                   <span className="ml-2 text-sm text-slate-500">Loading...</span>
                 </div>
               )}
@@ -245,12 +245,12 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
                     <button
                       key={group.id}
                       onClick={() => handleSelectGroup(group)}
-                      className={`w-full px-4 py-3 text-left hover:bg-purple-50 transition-colors flex items-center gap-3 cursor-pointer ${
-                        value === group.id ? "bg-purple-50" : ""
+                      className={`w-full px-4 py-3 text-left hover:bg-clinic-soft transition-colors flex items-center gap-3 cursor-pointer ${
+                        value === group.id ? "bg-clinic-soft" : ""
                       }`}
                     >
-                      <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center shrink-0">
-                        <Layers className="w-4 h-4 text-purple-600" />
+                      <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center shrink-0">
+                        <Layers className="w-4 h-4 text-clinic" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-slate-900 truncate">
@@ -263,7 +263,7 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
                         )}
                       </div>
                       {value === group.id && (
-                        <Check className="w-4 h-4 text-purple-600 shrink-0" />
+                        <Check className="w-4 h-4 text-clinic shrink-0" />
                       )}
                     </button>
                   ))}
@@ -295,10 +295,10 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
                   {onAddNew && (
                     <button
                       onClick={handleAddNew}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-clinic-soft hover:bg-clinic-tint rounded-lg transition-colors cursor-pointer"
                     >
-                      <PlusCircle className="w-4 h-4 text-purple-600" />
-                      <span className="text-sm font-semibold text-purple-700">
+                      <PlusCircle className="w-4 h-4 text-clinic" />
+                      <span className="text-sm font-semibold text-clinic-ink">
                         Add &quot;{searchQuery}&quot; as new group
                       </span>
                     </button>
@@ -311,10 +311,10 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
                 <div className="border-t border-slate-100 p-2">
                   <button
                     onClick={handleAddNew}
-                    className="w-full flex items-center justify-center gap-2 px-3 py-2 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 hover:bg-clinic-soft rounded-lg transition-colors cursor-pointer"
                   >
-                    <PlusCircle className="w-4 h-4 text-purple-600" />
-                    <span className="text-xs font-semibold text-purple-700">
+                    <PlusCircle className="w-4 h-4 text-clinic" />
+                    <span className="text-xs font-semibold text-clinic-ink">
                       Add new group
                     </span>
                   </button>

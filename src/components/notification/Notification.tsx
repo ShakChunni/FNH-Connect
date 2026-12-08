@@ -51,7 +51,7 @@ const Notification: React.FC<NotificationProps> = ({
           animate={{ opacity: 1, y: 0, transition: tween(DURATION.slow) }}
           exit={{ opacity: 0, y: 3, transition: tween(DURATION.fast) }}
           role={type === "error" ? "alert" : "status"}
-          className="flex w-full items-center gap-3 rounded-[1.375rem] border border-white/15 bg-fnh-navy-dark bg-gradient-to-br from-white/[0.07] to-transparent py-3 pl-3.5 pr-2.5 shadow-[0_12px_32px_-10px_rgba(2,6,23,0.65)] sm:w-auto sm:min-w-[280px] sm:max-w-md"
+          className="flex w-full items-center gap-3 rounded-2xl border border-white/15 bg-fnh-navy-dark py-3 pl-3.5 pr-2.5 shadow-[0_12px_32px_-10px_rgba(2,6,23,0.65)] sm:w-auto sm:min-w-[280px] sm:max-w-md"
         >
           <span
             aria-hidden="true"

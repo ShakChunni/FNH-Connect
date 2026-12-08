@@ -85,7 +85,7 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
         ? formatDate(patient.updatedAt)
         : formatDate(patient.reportDate),
       icon: Calendar,
-      color: "bg-purple-50 text-purple-600 border-purple-100",
+      color: "bg-clinic-soft text-clinic border-clinic-line",
     },
   ];
 
@@ -94,7 +94,7 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
       {/* Header */}
       <div className="bg-teal-600 px-3 py-2.5 sm:px-5 sm:py-4 flex items-center gap-2">
         <ClipboardList size={14} className="text-white sm:w-4 sm:h-4" />
-        <h4 className="text-2xs sm:text-sm font-bold text-white uppercase tracking-wide">
+        <h4 className="text-xs sm:text-sm font-bold text-white">
           Test Info
         </h4>
       </div>
@@ -118,13 +118,13 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wide mb-0.5 sm:mb-1">
+              <p className="text-xs font-medium text-slate-500 mb-0.5 sm:mb-1">
                 {item.label}
               </p>
               {item.isBadge ? (
                 <span
                   className={cn(
-                    "inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg ring-1 ring-inset text-2xs sm:text-xs font-bold uppercase",
+                    "inline-flex items-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg ring-1 ring-inset text-xs font-semibold",
                     TONE_BADGE[patient.isCompleted ? "success" : "warning"]
                   )}
                 >
@@ -148,14 +148,14 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
   const renderInvestigationsCard = () => (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-full">
       {/* Header */}
-      <div className="bg-indigo-600 px-3 py-2.5 sm:px-5 sm:py-4 flex items-center justify-between">
+      <div className="bg-clinic px-3 py-2.5 sm:px-5 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <FlaskConical size={14} className="text-white sm:w-4 sm:h-4" />
-          <h4 className="text-2xs sm:text-sm font-bold text-white uppercase tracking-wide">
+          <h4 className="text-xs sm:text-sm font-bold text-white">
             Investigations Ordered
           </h4>
         </div>
-        <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-white/20 rounded-md sm:rounded-lg text-2xs sm:text-xs font-bold text-white">
+        <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-white/20 rounded-md sm:rounded-lg text-xs font-semibold text-white">
           {tests.length} {tests.length === 1 ? "Test" : "Tests"}
         </span>
       </div>
@@ -173,10 +173,10 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
           {visibleTests.map((test, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl bg-indigo-50/50 border border-indigo-100/50 hover:bg-indigo-50 transition-colors"
+              className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg sm:rounded-xl bg-clinic-soft border border-clinic-line hover:bg-clinic-soft transition-colors"
             >
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-indigo-100 flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-2xs sm:text-xs font-bold text-indigo-600">
+              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-clinic-tint flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-xs font-semibold text-clinic">
                   {idx + 1}
                 </span>
               </div>
@@ -185,13 +185,13 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
                   {test.name}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-2xs sm:text-2xs font-medium text-indigo-700 uppercase">
+                  <span className="text-xs font-medium text-clinic-ink">
                     {test.category}
                   </span>
                   {test.price > 0 && (
                     <>
                       <span className="text-slate-300">•</span>
-                      <span className="text-2xs sm:text-2xs font-bold text-slate-500">
+                      <span className="text-xs font-semibold text-slate-500">
                         ৳{test.price.toLocaleString()}
                       </span>
                     </>
@@ -206,7 +206,7 @@ export const TestDetails: React.FC<TestDetailsProps> = ({
         {hasMoreTests && (
           <button
             onClick={() => setShowAllTests(!showAllTests)}
-            className="mt-3 sm:mt-4 w-full h-9 sm:h-10 flex items-center justify-center gap-1.5 px-4 rounded-lg sm:rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-2xs sm:text-xs transition-colors"
+            className="mt-3 sm:mt-4 w-full h-9 sm:h-10 flex items-center justify-center gap-1.5 px-4 rounded-lg sm:rounded-xl bg-clinic-soft hover:bg-clinic-tint text-clinic-ink font-semibold text-xs transition-colors"
           >
             {showAllTests ? (
               <>

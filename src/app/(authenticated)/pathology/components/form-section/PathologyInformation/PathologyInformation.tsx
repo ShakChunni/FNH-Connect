@@ -169,7 +169,7 @@ const PathologyInformation: React.FC = () => {
         <div>
           <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Test Date{" "}
-            <span className="text-2xs font-normal text-slate-500">
+            <span className="text-xs font-normal text-slate-500">
               (Auto-filled)
             </span>
           </label>
@@ -208,7 +208,7 @@ const PathologyInformation: React.FC = () => {
           <div>
             <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Test Charge (BDT){" "}
-              <span className="text-2xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-slate-500">
                 (Auto-calculated)
               </span>
             </label>
@@ -282,7 +282,7 @@ const PathologyInformation: React.FC = () => {
               <div className="mt-2 p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Patient saves:</span>
-                  <span className="font-bold text-emerald-700 tabular-nums">
+                  <span className="font-semibold text-emerald-700 tabular-nums">
                     ৳{(pathologyInfo.discountAmount || 0).toLocaleString()}
                     {pathologyInfo.discountType === "percentage" &&
                       discountInput !== "" &&
@@ -301,7 +301,7 @@ const PathologyInformation: React.FC = () => {
           <div>
             <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Grand Total (BDT){" "}
-              <span className="text-2xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-slate-500">
                 (After Discount)
               </span>
             </label>
@@ -353,7 +353,7 @@ const PathologyInformation: React.FC = () => {
             <div>
               <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Due Amount (BDT){" "}
-                <span className="text-2xs font-normal text-slate-500">
+                <span className="text-xs font-normal text-slate-500">
                   (Auto-calculated)
                 </span>
               </label>

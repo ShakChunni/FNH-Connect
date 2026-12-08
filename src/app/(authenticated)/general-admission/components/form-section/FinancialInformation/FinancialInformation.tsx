@@ -135,7 +135,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
               Financial Information
             </h3>
-            <p className="text-green-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
+            <p className="text-green-700 text-xs font-medium leading-tight transition-colors mt-1">
               Charges, discounts, and payment details
             </p>
           </div>
@@ -149,7 +149,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
             <h4 className="text-red-800 font-semibold text-xs sm:text-sm">
               Admission Canceled
             </h4>
-            <p className="text-red-700 text-2xs sm:text-xs mt-0.5">
+            <p className="text-red-700 text-xs mt-0.5">
               All charges have been set to ৳0. If any payment was made, please
               process a refund manually.
             </p>
@@ -284,7 +284,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
             <div className="mt-2 p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-600">Patient saves:</span>
-                <span className="font-bold tabular-nums text-emerald-700">
+                <span className="font-semibold tabular-nums text-emerald-700">
                   ৳
                   {(financialData.discountAmount || 0).toLocaleString(
                     undefined,
@@ -306,7 +306,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
         <div>
           <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Grand Total (BDT){" "}
-            <span className="text-2xs font-normal text-slate-500">
+            <span className="text-xs font-normal text-slate-500">
               (After Discount)
             </span>
           </label>
@@ -349,7 +349,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
           <div>
             <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Due Amount (BDT){" "}
-              <span className="text-2xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-slate-500">
                 (Auto-calculated)
               </span>
             </label>

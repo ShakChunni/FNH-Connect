@@ -131,7 +131,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <label className="flex items-center gap-2 px-1 text-xs font-medium text-slate-500">
         <Calendar className="h-3.5 w-3.5" />
         Report period
       </label>
@@ -205,12 +205,12 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           </button>
 
           <div className="rounded-xl border border-clinic-line bg-clinic-soft/60 p-3">
-            <p className="text-2xs font-black uppercase tracking-widest text-clinic-ink">
+            <p className="text-xs font-medium text-clinic-ink">
               {tempRange.from ? "Select end date" : "Select start date"}
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
               <div>
-                <span className="block text-2xs font-bold uppercase text-slate-500">
+                <span className="block text-xs font-medium text-slate-500">
                   From
                 </span>
                 <span className="font-bold text-slate-800">
@@ -220,7 +220,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 </span>
               </div>
               <div>
-                <span className="block text-2xs font-bold uppercase text-slate-500">
+                <span className="block text-xs font-medium text-slate-500">
                   To
                 </span>
                 <span className="font-bold text-slate-800">

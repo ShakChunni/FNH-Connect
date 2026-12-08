@@ -74,7 +74,7 @@ const TableRow: React.FC<TableRowProps> = ({
               {row.patientFullName} <ArrowUpRight aria-hidden size={13} className="shrink-0 text-clinic-ink" />
             </button>
             {row.guardianName && (
-              <div className="text-2xs text-slate-500 leading-none mt-0.5">
+              <div className="text-xs text-slate-500 leading-none mt-0.5">
                 Guardian: {row.guardianName}
               </div>
             )}

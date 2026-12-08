@@ -102,7 +102,7 @@ const PhysicalMeasurements: React.FC = () => {
   return (
     <div className="mb-6 border-t border-slate-200 pt-6 mt-6">
       <div className="flex items-center gap-2 mb-2">
-        <Ruler size={20} className="text-purple-500" />
+        <Ruler size={20} className="text-clinic" />
         <span className="text-base sm:text-lg font-bold text-slate-800">
           Physical Measurements
         </span>
@@ -146,7 +146,7 @@ const PhysicalMeasurements: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleHeightUnitChange("cm")}
-                className={`relative z-10 px-2 py-0.5 text-2xs sm:text-xs font-bold rounded-full transition-colors duration-200 cursor-pointer ${
+                className={`relative z-10 px-2 py-0.5 text-xs font-semibold rounded-full transition-colors duration-200 cursor-pointer ${
                   heightUnit === "cm"
                     ? "text-white"
                     : "text-slate-500 hover:text-slate-700"
@@ -157,7 +157,7 @@ const PhysicalMeasurements: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleHeightUnitChange("ft")}
-                className={`relative z-10 px-2 py-0.5 text-2xs sm:text-xs font-bold rounded-full transition-colors duration-200 cursor-pointer ${
+                className={`relative z-10 px-2 py-0.5 text-xs font-semibold rounded-full transition-colors duration-200 cursor-pointer ${
                   heightUnit === "ft"
                     ? "text-white"
                     : "text-slate-500 hover:text-slate-700"

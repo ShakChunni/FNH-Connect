@@ -36,7 +36,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
     <>
       {/* Net Cash Display */}
       <div className={`p-3.5 sm:p-4 rounded-2xl mb-2.5 shrink-0 ${ledger === "hsi" ? "bg-[var(--clinic-hsi-deep)]" : "bg-fnh-navy"}`}>
-        <p className="text-2xs sm:text-xs text-white/70 font-medium mb-0.5">
+        <p className="text-xs text-white/70 font-medium mb-0.5">
           {ledger === "hsi" ? "HSI net collection" : "General net collection"}
         </p>
         <div className="flex items-end gap-2 flex-wrap">
@@ -44,7 +44,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
             {formatCurrency(netCash)}
           </p>
           <div
-            className={`flex items-center gap-0.5 text-2xs sm:text-2xs font-semibold px-1.5 py-0.5 rounded-md mb-0.5 ${
+            className={`flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-md mb-0.5 ${
               isPositiveNet
                 ? "bg-emerald-400/20 text-emerald-300"
                 : "bg-red-400/20 text-red-300"
@@ -65,7 +65,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
         <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-100">
           <div className="flex items-center gap-1 mb-0.5">
             <TrendingUp className="w-3 h-3 text-emerald-600" />
-            <p className="text-2xs sm:text-2xs font-medium text-emerald-700">
+            <p className="text-xs font-medium text-emerald-700">
               Collected
             </p>
           </div>
@@ -77,7 +77,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
         <div className="p-2.5 sm:p-3 rounded-xl bg-red-50 border border-red-100">
           <div className="flex items-center gap-1 mb-0.5">
             <TrendingDown className="w-3 h-3 text-red-600" />
-            <p className="text-2xs sm:text-2xs font-medium text-red-700">
+            <p className="text-xs font-medium text-red-700">
               Refunded
             </p>
           </div>

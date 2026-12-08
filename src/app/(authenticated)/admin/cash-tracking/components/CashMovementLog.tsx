@@ -57,10 +57,10 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
     return (
       <div className="h-full min-h-[350px] flex flex-col items-center justify-center text-slate-500">
         <Receipt size={48} className="mb-4 opacity-10" />
-        <p className="text-sm font-bold uppercase tracking-widest text-slate-500">
+        <p className="text-sm font-bold text-slate-500">
           No cash movements recorded
         </p>
-        <p className="text-2xs font-medium text-slate-500 mt-1">
+        <p className="text-xs font-medium text-slate-500 mt-1">
           Everything looks quiet for this shift.
         </p>
       </div>
@@ -127,13 +127,13 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                     {/* Info */}
                     <div className="space-y-1 sm:space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <p className="text-2xs sm:text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[150px] sm:max-w-none">
+                        <p className="text-xs font-semibold text-slate-900 tracking-tight truncate max-w-[150px] sm:max-w-none">
                           {movement.description ||
                             movement.movementType.replace("_", " ")}
                         </p>
                         <span
                           className={cn(
-                            "text-2xs font-black px-1.5 py-0.5 rounded-md uppercase tracking-widest ring-1 ring-inset shrink-0",
+                            "text-xs font-semibold px-1.5 py-0.5 rounded-md ring-1 ring-inset shrink-0",
                             TONE_BADGE[
                               isCollection ? "success" : isRefund ? "danger" : "info"
                             ]
@@ -147,7 +147,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                         <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
                           <div className="flex items-center gap-1.5 shrink-0">
                             <User size={10} className="text-fnh-blue sm:w-3" />
-                            <p className="text-2xs font-bold text-slate-700 truncate max-w-[120px] sm:max-w-[200px]">
+                            <p className="text-xs font-semibold text-slate-700 truncate max-w-[120px] sm:max-w-[200px]">
                               {patient.fullName}
                             </p>
                           </div>
@@ -157,7 +157,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                                 size={10}
                                 className="text-fnh-navy sm:w-3"
                               />
-                              <p className="text-2xs font-bold text-slate-500">
+                              <p className="text-xs font-semibold text-slate-500">
                                 #{movement.payment?.receiptNumber || movement._refundSource?.registrationId}
                               </p>
                             </div>
@@ -165,7 +165,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1 text-2xs text-slate-500 font-medium italic">
+                      <div className="flex items-center gap-1 text-xs text-slate-500 font-medium italic">
                         <Clock size={10} />
                         {formatTime(movement.timestamp)}
                       </div>
@@ -177,7 +177,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                     <div className="text-right">
                       <p
                         className={cn(
-                          "text-sm sm:text-base font-black font-mono tabular-nums leading-none",
+                          "text-sm sm:text-base font-bold font-mono tabular-nums leading-none",
                           isCollection
                             ? "text-emerald-700"
                             : isRefund
@@ -188,7 +188,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                         {isCollection ? "+" : isRefund ? "-" : ""}
                         {formatCurrency(movement.amount)}
                       </p>
-                      <p className="text-2xs font-black text-slate-500 tracking-wider mt-1 uppercase">
+                      <p className="text-xs font-medium text-slate-500 mt-1">
                         BDT
                       </p>
                     </div>
@@ -220,7 +220,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                 {/* Click to view hint - shows on first few items */}
                 {index < 2 && (
                   <div className="absolute bottom-1 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden sm:block">
-                    <span className="text-2xs font-bold text-slate-500 uppercase tracking-widest">
+                    <span className="text-xs font-medium text-slate-500">
                       Click for details
                     </span>
                   </div>

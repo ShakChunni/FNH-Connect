@@ -128,14 +128,14 @@ const UserManagementPage = () => {
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
                     <Users className="w-4 h-4 text-blue-700" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Total Users
                   </span>
                 </div>
                 {statsLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tabular-nums truncate min-w-0">
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tabular-nums truncate min-w-0">
                     {stats ? stats.totalUsers : "—"}
                   </p>
                 )}
@@ -145,14 +145,14 @@ const UserManagementPage = () => {
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
                     <UserCheck className="w-4 h-4 text-emerald-700" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Active
                   </span>
                 </div>
                 {statsLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tabular-nums truncate min-w-0">
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tabular-nums truncate min-w-0">
                     {stats ? stats.activeUsers : "—"}
                   </p>
                 )}
@@ -162,14 +162,14 @@ const UserManagementPage = () => {
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
                     <UserX className="w-4 h-4 text-slate-600" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Archived
                   </span>
                 </div>
                 {statsLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tabular-nums truncate min-w-0">
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tabular-nums truncate min-w-0">
                     {stats ? stats.archivedUsers : "—"}
                   </p>
                 )}
@@ -177,16 +177,16 @@ const UserManagementPage = () => {
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
-                    <Shield className="w-4 h-4 text-violet-600" />
+                    <Shield className="w-4 h-4 text-clinic" />
                   </div>
-                  <span className="text-2xs sm:text-xs font-black uppercase tracking-widest text-slate-500">
+                  <span className="text-xs font-medium text-slate-500">
                     Admins
                   </span>
                 </div>
                 {statsLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
-                  <p className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tabular-nums truncate min-w-0">
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tabular-nums truncate min-w-0">
                     {stats ? (stats.byRole?.["admin"] || 0) + (stats.byRole?.["system-admin"] || 0) : "—"}
                   </p>
                 )}
@@ -246,7 +246,7 @@ const UserManagementPage = () => {
                     className="flex items-center justify-between gap-1.5 min-w-[160px] px-3 py-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-semibold text-slate-700 transition-colors cursor-pointer border border-slate-100"
                   >
                     <div className="flex items-center gap-1.5">
-                      <Shield className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                      <Shield className="w-3.5 h-3.5 text-clinic shrink-0" />
                       <span className="truncate">{selectedRoleLabel}</span>
                     </div>
                     <ChevronDown

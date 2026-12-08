@@ -447,7 +447,7 @@ export default function DoctorChamberForm({
             role="dialog"
             aria-modal="true"
             aria-label="Chamber visit form"
-            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-6xl"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-2xl max-w-6xl"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -486,15 +486,15 @@ export default function DoctorChamberForm({
                           ) : patientResults.length === 0 ? (
                             <p className="px-3 py-3 text-sm text-slate-500">No matching patient found. Enter new information below.</p>
                           ) : patientResults.map((result) => (
-                            <button key={result.id} type="button" onClick={() => selectPatient(result)} className="flex w-full cursor-pointer items-start justify-between rounded-lg px-3 py-2 text-left transition-colors hover:bg-indigo-50">
+                            <button key={result.id} type="button" onClick={() => selectPatient(result)} className="flex w-full cursor-pointer items-start justify-between rounded-lg px-3 py-2 text-left transition-colors hover:bg-clinic-soft">
                               <span><span className="block text-sm font-semibold text-slate-800">{result.fullName}</span><span className="block text-xs text-slate-500">{result.phoneNumber || "No phone"} · {result.gender || "Gender not recorded"}</span></span>
-                              <span className="text-xs font-medium text-indigo-600">Use record</span>
+                              <span className="text-xs font-medium text-clinic">Use record</span>
                             </button>
                           ))}
                       </DropdownPortal>
                     </div>
 
-                    {patient.id && <div className="rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs text-indigo-800">Editing central patient record #{patient.id}. Changes here update the same patient everywhere.</div>}
+                    {patient.id && <div className="rounded-xl border border-clinic-line bg-clinic-soft px-3 py-2 text-xs text-clinic-ink">Editing central patient record #{patient.id}. Changes here update the same patient everywhere.</div>}
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div><label className={labelClassName}>First Name<span className="text-red-600">*</span></label><input className={filledInputClassName(patient.firstName)} value={patient.firstName} onChange={(event) => updatePatient("firstName", event.target.value)} disabled={isBusy} /></div>
@@ -520,7 +520,7 @@ export default function DoctorChamberForm({
                         />
                       </div>
                       <div className="md:col-span-2">
-                        <label className={labelClassName}><Calendar className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />Date of Birth</label>
+                        <label className={labelClassName}><Calendar className="mr-1 inline h-3.5 w-3.5 text-clinic" />Date of Birth</label>
                         <div className={isBusy ? "pointer-events-none opacity-60" : undefined}>
                           <DobDropdown
                             value={dateValueAsDate(patient.dateOfBirth)}
@@ -531,7 +531,7 @@ export default function DoctorChamberForm({
                         </div>
                       </div>
                       <div>
-                        <label className={labelClassName}><Phone className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />Phone Number</label>
+                        <label className={labelClassName}><Phone className="mr-1 inline h-3.5 w-3.5 text-clinic" />Phone Number</label>
                         <div className={isBusy ? "pointer-events-none opacity-60" : undefined}>
                           <ContactPhoneInput
                             value={patient.phoneNumber}
@@ -542,7 +542,7 @@ export default function DoctorChamberForm({
                         </div>
                       </div>
                       <div>
-                        <label className={labelClassName}><Mail className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />Email</label>
+                        <label className={labelClassName}><Mail className="mr-1 inline h-3.5 w-3.5 text-clinic" />Email</label>
                         <div className={isBusy ? "pointer-events-none opacity-60" : undefined}>
                           <ContactEmailInput
                             value={patient.email}
@@ -562,11 +562,11 @@ export default function DoctorChamberForm({
                     />
 
                     <div className="mt-6 border-t border-slate-200 pt-6">
-                      <h4 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-800"><UserCheck className="h-4 w-4 text-indigo-500" />Guardian Information</h4>
+                      <h4 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-800"><UserCheck className="h-4 w-4 text-clinic" />Guardian Information</h4>
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div><label className={labelClassName}>Guardian Name</label><input className={filledInputClassName(patient.guardianName)} value={patient.guardianName} onChange={(event) => updatePatient("guardianName", event.target.value)} disabled={isBusy} /></div>
                         <div>
-                          <label className={labelClassName}><Phone className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />Guardian Phone</label>
+                          <label className={labelClassName}><Phone className="mr-1 inline h-3.5 w-3.5 text-clinic" />Guardian Phone</label>
                           <div className={isBusy ? "pointer-events-none opacity-60" : undefined}>
                             <ContactPhoneInput
                               value={patient.guardianPhone}
@@ -587,7 +587,7 @@ export default function DoctorChamberForm({
                           />
                         </div>
                         <div>
-                          <label className={labelClassName}><Mail className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />Guardian Email</label>
+                          <label className={labelClassName}><Mail className="mr-1 inline h-3.5 w-3.5 text-clinic" />Guardian Email</label>
                           <div className={isBusy ? "pointer-events-none opacity-60" : undefined}>
                             <ContactEmailInput
                               value={patient.guardianEmail}
@@ -606,21 +606,21 @@ export default function DoctorChamberForm({
                 <section id="doctor-chamber-doctor" className="clinic-form-group scroll-mt-4">
                   <SectionHeader section="doctor" />
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div><label className={labelClassName}>Consulting Doctor</label><input className={`${inputClassName} border-2 border-purple-200 bg-purple-50 text-purple-900`} value={DOCTOR_CHAMBER_CONFIG.doctorDisplayName} readOnly /></div>
-                    <div><label className={labelClassName}>Department / Chamber</label><input className={`${inputClassName} border-2 border-purple-200 bg-purple-50 text-purple-900`} value={DOCTOR_CHAMBER_CONFIG.departmentName} readOnly /></div>
+                    <div><label className={labelClassName}>Consulting Doctor</label><input className={`${inputClassName} border-2 border-clinic-line bg-clinic-soft text-clinic-ink`} value={DOCTOR_CHAMBER_CONFIG.doctorDisplayName} readOnly /></div>
+                    <div><label className={labelClassName}>Department / Chamber</label><input className={`${inputClassName} border-2 border-clinic-line bg-clinic-soft text-clinic-ink`} value={DOCTOR_CHAMBER_CONFIG.departmentName} readOnly /></div>
                   </div>
                 </section>
 
                 <section id="doctor-chamber-billing" className="clinic-form-group scroll-mt-4">
                   <SectionHeader section="billing" />
                   <div className="space-y-4 sm:space-y-5">
-                    <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-3 sm:p-4">
+                    <div className="rounded-2xl border border-clinic-line bg-clinic-soft p-3 sm:p-4">
                       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold text-indigo-950 sm:text-base">Tests / Investigations</p>
-                          <p className="mt-1 text-xs font-medium text-indigo-700">Select every investigation the patient will receive.</p>
+                          <p className="text-sm font-bold text-clinic-ink sm:text-base">Tests / Investigations</p>
+                          <p className="mt-1 text-xs font-medium text-clinic-ink">Select every investigation the patient will receive.</p>
                         </div>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-2xs font-bold text-indigo-700 shadow-sm">{selectedTests.length} selected</span>
+                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-clinic-ink shadow-sm">{selectedTests.length} selected</span>
                       </div>
                       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                         {DOCTOR_CHAMBER_TESTS.map((test) => {
@@ -633,16 +633,16 @@ export default function DoctorChamberForm({
                               aria-checked={isSelected}
                               onClick={() => toggleTest(test.code)}
                               disabled={isBusy}
-                              className={`flex min-h-[74px] cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-3 text-left transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? "border-indigo-500 bg-white shadow-sm" : "border-white bg-white hover:border-indigo-200"}`}
+                              className={`flex min-h-[74px] cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-3 text-left transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? "border-clinic bg-white shadow-sm" : "border-white bg-white hover:border-clinic-line"}`}
                             >
-                              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${isSelected ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-transparent"}`}>
+                              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${isSelected ? "border-clinic bg-clinic text-white" : "border-slate-300 bg-white text-transparent"}`}>
                                 <Check className="h-3.5 w-3.5" />
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-xs font-bold leading-5 text-slate-800 sm:text-sm">{test.name}</span>
-                                <span className="mt-0.5 block text-2xs font-semibold uppercase tracking-wide text-slate-500">{test.code}</span>
+                                <span className="mt-0.5 block text-xs font-semibold text-slate-500">{test.code}</span>
                               </span>
-                              <span className="shrink-0 text-right text-xs font-bold tabular-nums text-indigo-700 sm:text-sm">৳ {test.amount.toLocaleString("en-BD")}</span>
+                              <span className="shrink-0 text-right text-xs font-semibold tabular-nums text-clinic-ink sm:text-sm">৳ {test.amount.toLocaleString("en-BD")}</span>
                             </button>
                           );
                         })}
@@ -657,7 +657,7 @@ export default function DoctorChamberForm({
                     <div className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 sm:grid-cols-[1fr_140px_90px]">
                       <div><p className="font-semibold text-slate-800">Chamber Visit Charge</p><p className="text-xs text-slate-600">Fixed consultation / visit charge.</p></div>
                       <span className="text-right text-sm font-bold tabular-nums text-slate-900 sm:text-left">৳ {DOCTOR_CHAMBER_CONFIG.visitingCharge.toLocaleString("en-BD")}</span>
-                      <span className="hidden text-right text-xs font-bold text-emerald-700 sm:block">FIXED</span>
+                      <span className="hidden text-right text-xs font-semibold text-emerald-700 sm:block">FIXED</span>
                     </div>
 
                     <div className="overflow-hidden rounded-xl border border-slate-200">
@@ -674,7 +674,7 @@ export default function DoctorChamberForm({
                           >
                             <input value={fee.feeName} onChange={(event) => updateFee(index, "feeName", event.target.value)} className={inputClassName} placeholder="Charge name" disabled={isBusy} aria-label="Additional charge name" />
                             <NumberInput min="0" step="0.01" value={fee.amountText} onChange={(event) => updateFee(index, "amountText", event.target.value)} className={`${inputClassName} w-32 sm:w-full`} placeholder="0" disabled={isBusy} aria-label="Additional charge amount in BDT" />
-                            <span className="hidden text-right text-xs font-bold text-indigo-600 sm:block">Manual</span>
+                            <span className="hidden text-right text-xs font-semibold text-clinic sm:block">Manual</span>
                             <button type="button" onClick={() => setFees((current) => current.filter((_, feeIndex) => feeIndex !== index))} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50" title="Remove charge" aria-label="Remove charge" disabled={isBusy}><Trash2 className="h-4 w-4" /></button>
                           </motion.div>
                         ))}
@@ -705,7 +705,7 @@ export default function DoctorChamberForm({
                         <span className="text-slate-500">Discount is capped at the subtotal.</span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_260px]"><label><span className={labelClassName}><FileText className="mr-1 inline h-3.5 w-3.5 text-emerald-700" />Notes / Report Remarks</span><textarea className={`${inputClassName} min-h-24 resize-y`} value={notes} onChange={(event) => setNotes(event.target.value)} disabled={isBusy} placeholder="Optional notes for the printed chamber form" /></label><div className="rounded-2xl bg-green-900 p-4 text-white"><p className="text-xs font-bold uppercase tracking-wider text-green-200">Subtotal</p><p className="mt-1 text-lg font-semibold tabular-nums text-green-100">৳ {subtotal.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 text-xs text-green-200">Discount: − ৳ {calculatedDiscountAmount.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 border-t border-green-700 pt-2 text-xs font-bold uppercase tracking-wider text-green-200">Grand Total</p><p className="mt-1 text-2xl font-bold tabular-nums">৳ {estimatedTotal.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 text-xs text-green-200">Selected tests + fixed visit + additional charges − discount</p></div></div>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_260px]"><label><span className={labelClassName}><FileText className="mr-1 inline h-3.5 w-3.5 text-emerald-700" />Notes / Report Remarks</span><textarea className={`${inputClassName} min-h-24 resize-y`} value={notes} onChange={(event) => setNotes(event.target.value)} disabled={isBusy} placeholder="Optional notes for the printed chamber form" /></label><div className="rounded-2xl bg-green-900 p-4 text-white"><p className="text-xs font-medium text-green-200">Subtotal</p><p className="mt-1 text-lg font-semibold tabular-nums text-green-100">৳ {subtotal.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 text-xs text-green-200">Discount: − ৳ {calculatedDiscountAmount.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 border-t border-green-700 pt-2 text-xs font-medium text-green-200">Grand Total</p><p className="mt-1 text-2xl font-bold tabular-nums">৳ {estimatedTotal.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="mt-2 text-xs text-green-200">Selected tests + fixed visit + additional charges − discount</p></div></div>
                   </div>
                 </section>
 

@@ -118,7 +118,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
             exit="exit"
           >
             <motion.div
-              className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] p-6 sm:p-8"
+              className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] p-6 sm:p-8"
               variants={modalVariants}
               initial="hidden"
               animate="visible"
@@ -136,7 +136,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   — it won&apos;t be shown again.
                 </p>
                 <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 text-left mb-6">
-                  <p className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-medium text-amber-700 mb-1">
                     New Password
                   </p>
                   <div className="flex items-center justify-between gap-2">
@@ -183,7 +183,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] lg:max-w-[35%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] lg:max-w-[35%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"

@@ -121,7 +121,7 @@ export default function ViewSwitcher({
             <div className="p-2.5">
               {portalViews.length > 1 && (
                 <div className="mb-2 border-b border-white/10 pb-2">
-                  <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
+                  <p className="px-2 pb-1.5 text-xs font-medium text-white/45">
                     Switch Portal
                   </p>
                   <div className="space-y-1">
@@ -154,7 +154,7 @@ export default function ViewSwitcher({
                             <p className="truncate text-xs font-semibold sm:text-sm">
                               {view.label}
                             </p>
-                            <p className="truncate text-[11px] text-white/55">
+                            <p className="truncate text-xs text-white/55">
                               {view.subtitle}
                             </p>
                           </div>
@@ -183,7 +183,7 @@ export default function ViewSwitcher({
                   <p className="truncate text-xs font-semibold sm:text-sm">
                     Profile
                   </p>
-                  <p className="truncate text-[11px] text-white/55">
+                  <p className="truncate text-xs text-white/55">
                     Account details &amp; password
                   </p>
                 </div>
@@ -201,7 +201,7 @@ export default function ViewSwitcher({
                   <p className="truncate text-xs font-semibold sm:text-sm">
                     Logout
                   </p>
-                  <p className="truncate text-[11px] text-rose-200/70">
+                  <p className="truncate text-xs text-rose-200/70">
                     Sign out of your account
                   </p>
                 </div>

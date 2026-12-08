@@ -88,10 +88,10 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
         onClose={onClose}
         extra={
           <div className="flex flex-col items-end gap-0.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-            <span className="text-2xs font-black text-slate-500 uppercase tracking-widest">
+            <span className="text-xs font-medium text-slate-500">
               Last Updated
             </span>
-            <span className="text-xs font-black text-slate-700">
+            <span className="text-xs font-semibold text-slate-700">
               {formatCompactMetadataDateTime(patient.updatedAt)}
             </span>
           </div>
@@ -99,22 +99,22 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2 sm:py-1 bg-slate-50 border border-slate-200 rounded-md">
-            <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase">
+            <span className="text-xs font-medium text-slate-500">
               Adm No
             </span>
-            <span className="text-2xs sm:text-2xs font-bold text-slate-800 font-mono tabular-nums">
+            <span className="text-xs font-semibold text-slate-800 font-mono tabular-nums">
               {patient.admissionNumber}
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 bg-slate-50 border border-slate-100 rounded-md">
             <Clock className="w-2.5 h-2.5 text-slate-500" />
-            <span className="text-2xs font-bold text-slate-500 uppercase">
+            <span className="text-xs font-medium text-slate-500">
               Admitted
             </span>
-            <span className="text-2xs font-bold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               {formatDateWithTime(patient.dateAdmitted).date}
             </span>
-            <span className="text-2xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               {formatDateWithTime(patient.dateAdmitted).time}
             </span>
           </div>
@@ -124,24 +124,24 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
             label={statusOption?.label || patient.status}
           />
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-50 border border-slate-200 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase shrink-0">
+            <span className="text-xs font-medium text-slate-500 shrink-0">
               Added
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-slate-700 truncate max-w-[170px]">
+            <span className="text-xs font-semibold text-slate-700 truncate max-w-[170px]">
               {patient.createdByName || "Unknown"}
             </span>
-            <span className="text-2xs sm:text-2xs text-slate-500 truncate max-w-[140px]">
+            <span className="text-xs text-slate-500 truncate max-w-[140px]">
               • {formatCompactMetadataDateTime(patient.createdAt)}
             </span>
           </div>
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-50 border border-slate-200 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase shrink-0">
+            <span className="text-xs font-medium text-slate-500 shrink-0">
               Edited
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-slate-700 truncate max-w-[170px]">
+            <span className="text-xs font-semibold text-slate-700 truncate max-w-[170px]">
               {patient.lastModifiedByName || "Unknown"}
             </span>
-            <span className="text-2xs sm:text-2xs text-slate-500 truncate max-w-[140px]">
+            <span className="text-xs text-slate-500 truncate max-w-[140px]">
               • {formatCompactMetadataDateTime(patient.updatedAt)}
             </span>
           </div>
@@ -171,7 +171,7 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
       </div>
 
       {/* Custom Footer with Print Buttons */}
-      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-2xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-2">

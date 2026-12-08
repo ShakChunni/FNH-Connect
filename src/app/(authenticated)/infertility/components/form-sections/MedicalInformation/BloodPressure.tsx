@@ -21,7 +21,7 @@ const BloodPressure: React.FC = () => {
   return (
     <div className="mb-6 border-t border-slate-200 pt-6 mt-6">
       <div className="flex items-center gap-2 mb-2">
-        <Droplets size={20} className="text-purple-500" />
+        <Droplets size={20} className="text-clinic" />
         <span className="text-base sm:text-lg font-bold text-slate-800">
           Blood Pressure
         </span>

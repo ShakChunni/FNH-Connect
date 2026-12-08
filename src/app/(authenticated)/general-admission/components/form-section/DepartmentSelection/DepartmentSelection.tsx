@@ -31,7 +31,7 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-purple-900 focus:ring-2 focus:ring-purple-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-clinic focus:ring-2 focus:ring-clinic/20 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
     return (value: string | number | null, disabled: boolean = false) => {
       if (disabled) {
         return `bg-slate-200 border-2 border-slate-300 cursor-not-allowed ${baseStyle}`;

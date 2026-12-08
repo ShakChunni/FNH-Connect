@@ -129,7 +129,7 @@ const PurchaseTable: React.FC = () => {
       <div className="clinic-panel overflow-hidden">
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-medium text-slate-500">
             {formatNumber(total)} purchase{total !== 1 ? "s" : ""}
           </p>
         </div>

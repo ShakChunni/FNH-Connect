@@ -63,7 +63,7 @@ function UserProfileSection({
         parentRef={profileRef}
       />
 
-      <div className="clinic-rail-panel rounded-3xl p-1.5">
+      <div className="clinic-rail-panel rounded-2xl p-1.5">
         <button
           type="button"
           aria-label="Account menu"
@@ -90,7 +90,7 @@ function UserProfileSection({
                 <p className="truncate text-sm font-semibold leading-tight text-white">
                   {displayName}
                 </p>
-                <p className="mt-0.5 truncate text-[11px] font-medium text-white/55">
+                <p className="mt-0.5 truncate text-xs font-medium text-white/55">
                   {getRoleDisplayName(user.role)}
                 </p>
               </div>
@@ -247,7 +247,7 @@ export default function DesktopSidebar({
           isExpanded
             ? "w-(--sidebar-expanded-width)"
             : "w-(--sidebar-collapsed-width)"
-        } ${isExpanded && !isPinned ? "rounded-r-3xl shadow-2xl shadow-black/35" : ""}`}
+        } ${isExpanded && !isPinned ? "rounded-r-2xl shadow-2xl shadow-black/35" : ""}`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
@@ -263,7 +263,7 @@ export default function DesktopSidebar({
         >
           {/* First Container: Logo, Text, Pin Button, and Navigation */}
           <div
-            className="clinic-rail-panel relative flex min-h-0 flex-col overflow-hidden rounded-3xl p-2.5"
+            className="clinic-rail-panel relative flex min-h-0 flex-col overflow-hidden rounded-2xl p-2.5"
           >
             <div
               className={`relative z-10 mb-3 flex items-center gap-2.5 border-b border-white/10 pb-3 ${
@@ -323,7 +323,7 @@ export default function DesktopSidebar({
                       <span className="block truncate text-sm font-semibold tracking-tight text-white">
                         {portal === "infertility" ? "HSI Center" : "FNH Connect"}
                       </span>
-                      <span className="mt-0.5 block truncate text-[11px] font-medium text-white/55">
+                      <span className="mt-0.5 block truncate text-xs font-medium text-white/55">
                         {portal === "infertility" ? "Fertility portal" : "Hospital portal"}
                       </span>
                     </div>
@@ -351,7 +351,7 @@ export default function DesktopSidebar({
             </div>
 
             {isExpanded && (
-              <p className="px-2 pb-2 text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">
+              <p className="px-2 pb-2 text-xs font-medium text-white/45">
                 Workspace
               </p>
             )}
@@ -428,7 +428,7 @@ export default function DesktopSidebar({
           )}
           <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-sm text-amber-800 font-medium">
-              ⚠️ This will log you out from ALL devices
+              This will log you out from ALL devices
             </p>
             <p className="text-xs text-amber-700 mt-1">
               Ending your shift will invalidate all your active sessions across

@@ -155,7 +155,7 @@ export const StaffFilter: React.FC<StaffFilterProps> = ({
                     <p className="truncate">{member.fullName}</p>
                     <p
                       className={cn(
-                        "text-2xs truncate uppercase tracking-tight",
+                        "text-xs truncate tracking-tight",
                         isSelected ? "text-white/80" : "text-slate-500",
                       )}
                     >

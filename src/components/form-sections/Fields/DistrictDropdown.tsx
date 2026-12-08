@@ -144,7 +144,7 @@ const DistrictDropdown: React.FC<DistrictDropdownProps> = ({
           } text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm`}
         >
           {isAutofilled && value ? (
-            <MapPin className="w-3.5 h-3.5 text-indigo-500" />
+            <MapPin className="w-3.5 h-3.5 text-clinic" />
           ) : null}
           {value || "Select district"}
         </span>

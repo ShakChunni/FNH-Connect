@@ -148,7 +148,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -165,7 +165,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
               <div className="space-y-6">
-                <div className="bg-indigo-50/50 rounded-2xl p-4 sm:p-5 border border-indigo-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-2">

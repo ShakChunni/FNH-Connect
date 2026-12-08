@@ -345,7 +345,7 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
               Medicines
             </h3>
-            <p className="text-emerald-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
+            <p className="text-emerald-700 text-xs font-medium leading-tight transition-colors mt-1">
               {medicineBillingEnabled
                 ? "Legacy billable medicines — these rows affect the admission invoice."
                 : "Inventory-only — stock is deducted but no charge is added to admission billing."}
@@ -372,7 +372,7 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
             <h4 className="text-red-800 font-semibold text-xs sm:text-sm">
               Admission Canceled
             </h4>
-            <p className="text-red-700 text-2xs sm:text-xs mt-0.5">
+            <p className="text-red-700 text-xs mt-0.5">
               All medicines have been cleared. Stock was already restored
               when the admission was canceled.
             </p>

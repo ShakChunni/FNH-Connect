@@ -81,7 +81,7 @@ export default function CashTrackingPage() {
         <CashLedgerHeader refreshing={isFetching} onRefresh={() => void refetch()} />
         <CashLedgerOverview summary={data?.summary} period={period} loading={isLoading} />
 
-        <section aria-labelledby="cash-ledger-filters" className="min-w-0 rounded-[1.375rem] border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+        <section aria-labelledby="cash-ledger-filters" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 id="cash-ledger-filters" className="flex items-center gap-2 text-sm font-semibold text-slate-900">

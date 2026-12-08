@@ -128,14 +128,14 @@ export function MobileLogin() {
         style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
       >
         <div className="leading-tight">
-          <p className="text-lg font-black tracking-tight text-white">
+          <p className="text-lg font-bold tracking-tight text-white">
             Welcome
           </p>
-          <p className="mt-1 text-2xs font-bold uppercase tracking-[0.22em] text-white/45">
+          <p className="mt-1 text-xs font-semibold text-white/45">
             Select a portal to sign in
           </p>
         </div>
-        <p className="text-2xs font-bold uppercase tracking-[0.25em] text-white/30">
+        <p className="text-xs font-semibold text-white/30">
           Secure
         </p>
       </header>
@@ -181,7 +181,7 @@ export function MobileLogin() {
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => handlePortalChange(portal)}
                   className={cn(
-                    "relative h-12 px-3 rounded-xl text-xs font-black uppercase tracking-wider",
+                    "relative h-12 px-3 rounded-xl text-xs font-semibold",
                     "flex items-center justify-center gap-2",
                     "transition-colors duration-200 cursor-pointer select-none",
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/80",
@@ -219,7 +219,7 @@ export function MobileLogin() {
                 <PortalIcon className={cn("w-6 h-6", meta.accentText)} />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-black tracking-tight leading-tight text-white">
+                <h1 className="text-xl font-bold tracking-tight leading-tight text-white">
                   {meta.title}
                 </h1>
                 <p className="mt-1 text-xs text-white/60 leading-relaxed">
@@ -236,7 +236,7 @@ export function MobileLogin() {
                   className={cn(
                     "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full",
                     "bg-white/5 border border-white/10",
-                    "text-2xs font-black uppercase tracking-wider text-white/70",
+                    "text-xs font-semibold text-white/70",
                   )}
                 >
                   <Icon className={cn("w-3 h-3", meta.accentText)} />
@@ -266,7 +266,7 @@ export function MobileLogin() {
           </div>
         </div>
 
-        <p className="mt-5 text-center text-2xs font-bold uppercase tracking-[0.28em] text-white/30">
+        <p className="mt-5 text-center text-xs font-semibold text-white/30">
           {APP_VERSION}
         </p>
       </main>

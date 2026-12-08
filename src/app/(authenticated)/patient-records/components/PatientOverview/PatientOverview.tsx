@@ -37,19 +37,19 @@ const InfoRow = ({
   const variantStyles = {
     default: "bg-slate-50 text-slate-700",
     success: "bg-emerald-50 text-emerald-700",
-    primary: "bg-indigo-50 text-clinic-ink",
+    primary: "bg-clinic-soft text-clinic-ink",
   };
 
   const iconStyles = {
     default: "text-slate-500",
     success: "text-emerald-500",
-    primary: "text-indigo-500",
+    primary: "text-clinic",
   };
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-transparent transition-colors hover:border-slate-200 hover:bg-white hover:shadow-sm",
+        "flex flex-col gap-1 p-2 sm:p-3 rounded-lg sm:rounded-xl border border-transparent transition-colors hover:border-slate-200 hover:bg-white",
         variantStyles[variant],
       )}
     >
@@ -58,7 +58,7 @@ const InfoRow = ({
           size={10}
           className={cn("shrink-0 sm:w-3 sm:h-3", iconStyles[variant])}
         />
-        <span className="text-2xs sm:text-2xs font-bold uppercase tracking-wider opacity-60">
+        <span className="text-xs font-medium opacity-60">
           {label}
         </span>
       </div>
@@ -136,16 +136,16 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       >
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-slate-50 border border-slate-100 rounded-md">
-            <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase">
+            <span className="text-xs font-medium text-slate-500">
               ID
             </span>
-            <span className="text-2xs sm:text-2xs font-bold text-slate-700 font-mono tabular-nums">
+            <span className="text-xs font-semibold text-slate-700 font-mono tabular-nums">
               #{patient.id.toString().padStart(4, "0")}
             </span>
           </div>
           <div
             className={cn(
-              "px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-2xs sm:text-2xs font-bold uppercase border",
+              "px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-xs font-semibold border",
               isFemale
                 ? "bg-pink-50 text-pink-600 border-pink-100"
                 : "bg-blue-50 text-blue-600 border-blue-100",
@@ -154,24 +154,24 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
             {patient.gender}
           </div>
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-emerald-50 border border-emerald-100 rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-700 uppercase shrink-0">
+            <span className="text-xs font-semibold text-emerald-700 shrink-0">
               Added
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-emerald-700 truncate max-w-[180px]">
+            <span className="text-xs font-semibold text-emerald-700 truncate max-w-[180px]">
               {patient.createdByName || "Unknown"}
             </span>
-            <span className="text-2xs sm:text-2xs text-emerald-700 truncate max-w-[150px]">
+            <span className="text-xs text-emerald-700 truncate max-w-[150px]">
               • {formatDateTimeCompactBDT(patient.createdAt)}
             </span>
           </div>
           <div className="hidden lg:flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md min-w-0">
-            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase shrink-0">
+            <span className="text-xs font-semibold text-clinic-ink shrink-0">
               Edited
             </span>
-            <span className="text-2xs sm:text-2xs font-semibold text-clinic-ink truncate max-w-[180px]">
+            <span className="text-xs font-semibold text-clinic-ink truncate max-w-[180px]">
               {patient.lastEditedByName || "—"}
             </span>
-            <span className="text-2xs sm:text-2xs text-clinic-ink truncate max-w-[150px]">
+            <span className="text-xs text-clinic-ink truncate max-w-[150px]">
               •{" "}
               {formatDateTimeCompactBDT(
                 patient.lastEditedAt || patient.updatedAt,
@@ -211,7 +211,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
                         </span>
                       </div>
                       {patient.bloodGroup && (
-                        <div className="flex items-center gap-1 sm:gap-1.5 text-red-600 font-bold text-xs sm:text-sm bg-red-50 px-1.5 sm:px-2 py-0.5 rounded-md border border-red-100">
+                        <div className="flex items-center gap-1 sm:gap-1.5 text-red-600 font-semibold text-xs sm:text-sm bg-red-50 px-1.5 sm:px-2 py-0.5 rounded-md border border-red-100">
                           <Droplets className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           {patient.bloodGroup}
                         </div>
@@ -241,7 +241,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
             {/* Address Section */}
             <div className="space-y-2 sm:space-y-3">
-              <h3 className="text-2xs sm:text-xs font-black text-slate-500 uppercase tracking-widest px-1">
+              <h3 className="text-xs font-medium text-slate-500 px-1">
                 Residential Details
               </h3>
               <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/50 min-h-[100px] sm:min-h-[130px] h-full">
@@ -250,7 +250,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
                     <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wider block mb-0.5 sm:mb-1">
+                    <span className="text-xs font-medium text-slate-500 block mb-0.5 sm:mb-1">
                       Current Address
                     </span>
                     <p className="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed break-words">
@@ -263,17 +263,17 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
 
             {/* Guardian Section */}
             <div className="space-y-2 sm:space-y-3">
-              <h3 className="text-2xs sm:text-xs font-black text-slate-500 uppercase tracking-widest px-1">
+              <h3 className="text-xs font-medium text-slate-500 px-1">
                 Guardian Information
               </h3>
               <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/50 min-h-[100px] sm:min-h-[130px] h-full">
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center gap-2 sm:gap-3 p-1.5 sm:p-2 bg-slate-50 rounded-lg sm:rounded-xl">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500" />
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-clinic-soft flex items-center justify-center shrink-0">
+                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-clinic" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase tracking-wider block leading-none mb-0.5">
+                      <span className="text-xs font-medium text-slate-500 block leading-none mb-0.5">
                         Guardian Name
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-slate-700 truncate">
@@ -285,18 +285,18 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
                   {patient.guardianGender && (
                     <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                       <div className="px-2 sm:px-3 py-1.5 sm:py-2 bg-slate-50/50 rounded-lg">
-                        <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase block mb-0.5">
+                        <span className="text-xs font-medium text-slate-500 block mb-0.5">
                           Gender
                         </span>
-                        <span className="text-2xs sm:text-xs font-semibold text-slate-600">
+                        <span className="text-xs font-semibold text-slate-600">
                           {patient.guardianGender}
                         </span>
                       </div>
                       <div className="px-2 sm:px-3 py-1.5 sm:py-2 bg-slate-50/50 rounded-lg">
-                        <span className="text-2xs sm:text-2xs font-bold text-slate-500 uppercase block mb-0.5">
+                        <span className="text-xs font-medium text-slate-500 block mb-0.5">
                           DOB
                         </span>
-                        <span className="text-2xs sm:text-xs font-semibold text-slate-600">
+                        <span className="text-xs font-semibold text-slate-600">
                           {formatDate(patient.guardianDOB)}
                         </span>
                       </div>
@@ -313,7 +313,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       <div className="clinic-modal-footer p-3 sm:p-4 lg:px-8 lg:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500 order-2 sm:order-1">
           <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <span className="text-2xs sm:text-2xs font-bold uppercase tracking-widest">
+          <span className="text-xs font-medium">
             Registered: {formatDateTimeBDT(patient.createdAt)}
           </span>
         </div>

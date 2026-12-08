@@ -275,9 +275,9 @@ const PatientSearch: React.FC = () => {
               )}
               {!loading && patients.length > 0 && (
                 <>
-                  <div className="px-4 py-2 bg-indigo-50 border-b border-indigo-100">
-                    <p className="text-xs font-medium text-indigo-700 flex items-center gap-1">
-                      <User className="w-3 h-3 text-indigo-500" />
+                  <div className="px-4 py-2 bg-clinic-soft border-b border-clinic-line">
+                    <p className="text-xs font-medium text-clinic-ink flex items-center gap-1">
+                      <User className="w-3 h-3 text-clinic" />
                       Results
                     </p>
                   </div>
@@ -288,7 +288,7 @@ const PatientSearch: React.FC = () => {
                         e.preventDefault();
                         handleSelectPatient(patient);
                       }}
-                      className="px-4 py-3 cursor-pointer hover:bg-indigo-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0"
+                      className="px-4 py-3 cursor-pointer hover:bg-clinic-soft flex items-center gap-3 border-b border-slate-100 last:border-b-0"
                     >
                       <User className="w-5 h-5 text-slate-500 shrink-0" />
                       <div className="min-w-0 flex-1">
@@ -300,7 +300,7 @@ const PatientSearch: React.FC = () => {
                         </p>
                         {patient.address ? (
                           <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 break-words">
-                            <MapPin className="w-3 h-3 text-indigo-500 shrink-0" />
+                            <MapPin className="w-3 h-3 text-clinic shrink-0" />
                             <span className="whitespace-normal">
                               {patient.address}
                             </span>
@@ -324,10 +324,10 @@ const PatientSearch: React.FC = () => {
                       e.preventDefault();
                       handleAddNew();
                     }}
-                    className="px-4 py-3 cursor-pointer hover:bg-indigo-50 flex items-center gap-3 border-t border-slate-200"
+                    className="px-4 py-3 cursor-pointer hover:bg-clinic-soft flex items-center gap-3 border-t border-slate-200"
                   >
-                    <PlusCircle className="w-5 h-5 text-indigo-600 shrink-0" />
-                    <p className="font-medium text-indigo-700 text-sm">
+                    <PlusCircle className="w-5 h-5 text-clinic shrink-0" />
+                    <p className="font-medium text-clinic-ink text-sm">
                       Add &quot;{searchQuery}&quot; as a new patient
                     </p>
                   </div>
@@ -361,14 +361,14 @@ const PatientSearch: React.FC = () => {
         </label>
         <div className="sm:hidden">
           {patientStatus === "new" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-              <PlusCircle className="w-3 h-3 mr-1 text-indigo-500" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+              <PlusCircle className="w-3 h-3 mr-1 text-clinic" />
               New
             </span>
           )}
           {patientStatus === "global-filled" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-              <User className="w-3 h-3 mr-1 text-indigo-500" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+              <User className="w-3 h-3 mr-1 text-clinic" />
               Auto-filled
             </span>
           )}
@@ -405,8 +405,8 @@ const PatientSearch: React.FC = () => {
         )}
         <div className="hidden sm:flex absolute right-10 top-1/2 -translate-y-1/2 flex-row gap-2">
           {patientStatus === "new" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm pointer-events-none whitespace-nowrap">
-              <PlusCircle className="w-3 h-3 mr-1 text-indigo-500" />
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm pointer-events-none whitespace-nowrap">
+              <PlusCircle className="w-3 h-3 mr-1 text-clinic" />
               Adding as a new patient
             </span>
           )}

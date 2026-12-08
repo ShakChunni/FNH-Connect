@@ -77,7 +77,7 @@ const DeleteStaffModal: React.FC<DeleteStaffModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] lg:max-w-[35%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[40%] lg:max-w-[35%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"

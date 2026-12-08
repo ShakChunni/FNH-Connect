@@ -234,7 +234,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -257,12 +257,12 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                 )}
 
                 {/* Identity Section */}
-                <div className="bg-purple-50/50 rounded-2xl p-4 sm:p-5 border border-purple-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <User className="w-4 h-4 text-purple-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <User className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-purple-900">Identity</h3>
+                    <h3 className="text-sm font-bold text-clinic-ink">Identity</h3>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>

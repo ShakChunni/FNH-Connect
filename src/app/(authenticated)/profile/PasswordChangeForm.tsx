@@ -36,7 +36,7 @@ function PasswordField({
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={id}
-          className="block text-xs font-black uppercase tracking-wider text-fnh-navy-dark/80"
+          className="block text-xs font-medium text-slate-500"
         >
           {label}
         </label>
@@ -287,7 +287,7 @@ export function PasswordChangeForm() {
         type="submit"
         disabled={isLoading}
         className={cn(
-          "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black text-white transition-colors",
+          "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white transition-colors",
           isLoading
             ? "bg-blue-600/70 cursor-not-allowed"
             : "bg-blue-600 hover:bg-blue-700 shadow-sm",

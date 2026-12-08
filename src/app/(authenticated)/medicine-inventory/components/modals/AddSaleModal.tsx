@@ -568,7 +568,7 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
         >
           <motion.div
             ref={popupRef}
-            className=" flex h-[100dvh] max-h-none w-full max-w-full flex-col bg-white shadow-lg sm:h-auto sm:max-h-[94vh] sm:max-w-[95%] sm:rounded-3xl md:max-w-[90%] lg:max-w-[85%] xl:max-w-[78%]"
+            className=" flex h-[100dvh] max-h-none w-full max-w-full flex-col bg-white shadow-lg sm:h-auto sm:max-h-[94vh] sm:max-w-[95%] sm:rounded-2xl md:max-w-[90%] lg:max-w-[85%] xl:max-w-[78%]"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -590,12 +590,12 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
             >
               <div className="space-y-4 sm:space-y-5">
                 {/* Patient + department admission context */}
-                <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3 sm:p-5">
+                <div className="rounded-2xl border border-clinic-line bg-clinic-soft p-3 sm:p-5">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
-                      <User className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <User className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-indigo-900">
+                    <h3 className="text-sm font-bold text-clinic-ink">
                       Patient
                     </h3>
                   </div>
@@ -634,11 +634,11 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                         {formData.packageContext.slice(0, 4).map((admission) => (
                             <span
                               key={admission.admissionId}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-indigo-200 text-indigo-700 rounded-lg text-xs font-semibold"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-clinic-line text-clinic-ink rounded-lg text-xs font-semibold"
                             >
                               <Stethoscope className="w-3.5 h-3.5" />
                               {admission.departmentName} · {admission.admissionNumber}
-                              <span className="text-indigo-700 font-normal">
+                              <span className="text-clinic-ink font-normal">
                                 ({admission.status})
                               </span>
                             </span>
@@ -658,7 +658,7 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                       <button
                         type="button"
                         onClick={() => void refetchPackageContext()}
-                        className="font-bold underline underline-offset-2"
+                        className="font-semibold underline underline-offset-2"
                       >
                         Retry
                       </button>
@@ -670,8 +670,8 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                 <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold text-slate-800">Sale actions</p>
-                      <p className="text-2xs text-slate-500">Add manually or apply a department preset.</p>
+                      <p className="text-xs font-semibold text-slate-800">Sale actions</p>
+                      <p className="text-xs text-slate-500">Add manually or apply a department preset.</p>
                     </div>
                     <Package className="h-4 w-4 text-slate-400" />
                   </div>
@@ -709,7 +709,7 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                       type="button"
                       onClick={handleClearAllRows}
                       disabled={isSubmitting}
-                      className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:col-span-1"
+                      className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:col-span-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Clear
@@ -719,7 +719,7 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
 
                   {packageOptions.length > 0 && (
                     <div className="space-y-2 border-t border-slate-200 pt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-medium text-slate-500">
                         Available presets
                       </p>
                       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -743,10 +743,10 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                               )}
                             </span>
                             <span className="min-w-0">
-                              <span className="block truncate text-xs font-bold">
+                              <span className="block truncate text-xs font-semibold">
                                 {pkg.operationName}
                               </span>
-                              <span className="mt-0.5 flex items-center gap-1 truncate text-2xs font-medium text-pink-700">
+                              <span className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-pink-700">
                                 <Building2 className="h-3 w-3 shrink-0" />
                                 {pkg.departmentName} · {admission.admissionNumber}
                               </span>
@@ -769,7 +769,7 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                     <button
                       type="button"
                       onClick={() => void refetchPackageSummaries()}
-                      className="font-bold underline underline-offset-2"
+                      className="font-semibold underline underline-offset-2"
                     >
                       Retry
                     </button>
@@ -873,10 +873,10 @@ const AddSaleModal: React.FC<AddSaleModalProps> = ({ isOpen, onClose }) => {
                       )}
                     </div>
                     <div className="text-right">
-                      <p className="text-2xs uppercase font-bold tracking-widest text-slate-500">
+                      <p className="text-xs font-medium text-slate-500">
                         Direct sale total
                       </p>
-                      <p className="text-lg font-black tabular-nums text-blue-700">
+                      <p className="text-lg font-bold tabular-nums text-blue-700">
                         {formatCurrency(totalAmount)}
                       </p>
                     </div>

@@ -231,7 +231,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
           <div key={row.id} className="p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-2xs font-semibold text-slate-500 tabular-nums">
+                <p className="text-xs font-semibold text-slate-500 tabular-nums">
                   #{serial}
                 </p>
                 <button
@@ -251,7 +251,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Admission #
                 </dt>
                 <dd className="mt-0.5 font-mono tabular-nums text-fnh-navy break-all">
@@ -259,7 +259,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Admitted
                 </dt>
                 <dd className="mt-0.5 text-slate-700">
@@ -267,26 +267,26 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Department
                 </dt>
                 <dd className="mt-0.5 text-slate-700">{row.departmentName}</dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Doctor
                 </dt>
                 <dd className="mt-0.5 text-slate-700">
                   {row.doctorName}
                   {row.doctorSpecialization && (
-                    <span className="block text-2xs text-slate-500">
+                    <span className="block text-xs text-slate-500">
                       {row.doctorSpecialization}
                     </span>
                   )}
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Total (BDT)
                 </dt>
                 <dd className="mt-0.5 font-semibold tabular-nums text-emerald-700">
@@ -294,7 +294,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-2xs font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="text-xs font-medium text-slate-500">
                   Due (BDT)
                 </dt>
                 <dd

@@ -18,7 +18,7 @@ export const workspaceVisuals = {
 };
 
 const focusStyle = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
-const panel = "min-w-0 rounded-3xl border border-slate-200/90 bg-white p-3.5 shadow-xs sm:p-4 lg:p-5";
+const panel = "min-w-0 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs sm:p-4 lg:p-5";
 
 export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, isError, onRefresh, onEndShift }: {
   firstName?: string;
@@ -31,13 +31,10 @@ export function FrontDeskHeader({ firstName, roleName, snapshotAt, refreshing, i
 }) {
   const date = snapshotAt ?? new Date();
   return (
-    <header className={`${styles.hero} ${styles.reveal} rounded-[1.7rem] border border-teal-100 px-4 py-5 text-slate-950 shadow-xs sm:px-7 sm:py-6`}>
+    <header className={`clinic-page-heading ${styles.reveal} rounded-2xl border border-clinic-line px-4 py-5 text-slate-950 shadow-xs sm:px-6`}>
       <div className="flex flex-col gap-4 @[53rem]:flex-row @[53rem]:items-center @[53rem]:justify-between">
         <div className="min-w-0">
-          <p className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-white/80 px-2.5 text-[11px] font-semibold tracking-wider text-teal-900 uppercase">
-            <Activity aria-hidden size={13} /> General portal
-          </p>
-          <h1 className="mt-2 text-3xl leading-[1.08] font-semibold tracking-[-.045em] text-slate-950 sm:text-[2.85rem]">Front desk dashboard</h1>
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">Front desk dashboard</h1>
           <p className="mt-2 text-sm text-slate-700">
             {firstName ? <><span className="font-semibold text-slate-900">Welcome, {firstName}.</span><span aria-hidden className="mx-1.5">·</span></> : null}
             {roleName}
@@ -100,7 +97,7 @@ export function WorkspaceLinks({ role, sources }: { role: string; sources: Dashb
       <ul className="grid grid-cols-2 gap-2">
         {links.map(({ label, href, Icon, colour }) => (
           <li key={href} className="min-w-0">
-            <Link href={href} className={`${motion.trigger} group flex h-full min-h-[52px] items-center gap-1.5 rounded-[.9rem] border border-slate-100 bg-[#f8faf9] p-1.5 text-slate-900 transition-colors hover:border-teal-200 hover:bg-teal-50 sm:gap-2.5 sm:px-2.5 ${focusStyle}`}>
+            <Link href={href} className={`${motion.trigger} group flex h-full min-h-[52px] items-center gap-1.5 rounded-xl border border-slate-100 bg-[#f8faf9] p-1.5 text-slate-900 transition-colors hover:border-teal-200 hover:bg-teal-50 sm:gap-2.5 sm:px-2.5 ${focusStyle}`}>
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${colour}`}><Icon aria-hidden size={17} className={motion.icon} /></span>
               <span className="min-w-0 flex-1 text-xs leading-tight font-semibold sm:text-[13px]">{label}</span>
               <ArrowUpRight aria-hidden size={13} className={`${motion.arrow} hidden shrink-0 text-slate-500 group-hover:text-teal-800 sm:inline`} />
@@ -122,7 +119,7 @@ export function TodayWorkload({ sources, workload, isLoading }: {
     <section aria-labelledby="today-workload" aria-busy={isLoading} className={`${panel} ${styles.reveal} ${styles.revealLast}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="today-workload" className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-950 sm:text-lg"><Activity aria-hidden size={18} className="text-teal-800" /> Today’s workload</h2>
-        <p className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700">Bangladesh time</p>
+        <p className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">Bangladesh time</p>
       </div>
       <dl className="grid grid-cols-2 gap-2">
         {sources.map(source => {

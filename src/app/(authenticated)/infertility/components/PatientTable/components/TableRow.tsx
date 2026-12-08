@@ -192,13 +192,13 @@ const TableRow: React.FC<TableRowProps> = ({
             <div className="text-slate-900 group-hover/name:text-clinic-ink transition-colors flex items-center gap-2">
               {row.patientFullName}
             </div>
-            <div className="text-2xs text-slate-500 leading-none mt-0.5">
+            <div className="text-xs text-slate-500 leading-none mt-0.5">
               {row.patientGender || "Female"}{" "}
               {row.patientAge ? `, ${row.patientAge}y` : ""}
               {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
             </div>
             {(row.testCount ?? 0) > 0 ? (
-              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-2xs font-semibold text-clinic-ink">
+              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-xs font-semibold text-clinic-ink">
                 <Beaker size={10} />
                 {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
               </div>
@@ -213,7 +213,7 @@ const TableRow: React.FC<TableRowProps> = ({
               {row.hospitalName || "Self / Direct"}
             </span>
             {row.hospitalType && (
-              <div className="text-2xs text-slate-500">
+              <div className="text-xs text-slate-500">
                 {row.hospitalType}
               </div>
             )}
@@ -225,7 +225,7 @@ const TableRow: React.FC<TableRowProps> = ({
           <div>
             <div className="text-slate-700">{row.husbandName || "Not recorded"}</div>
             {row.husbandAge && (
-              <div className="text-2xs text-slate-500">{row.husbandAge}y</div>
+              <div className="text-xs text-slate-500">{row.husbandAge}y</div>
             )}
           </div>
         );
@@ -239,7 +239,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "infertilityType":
         return row.infertilityType ? (
-          <span className="inline-flex px-2 py-0.5 text-2xs font-bold uppercase tracking-wider rounded-md bg-slate-100 text-slate-700">
+          <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700">
             {row.infertilityType}
           </span>
         ) : (
@@ -289,14 +289,14 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "createdAt":
         return (
-          <div className="text-slate-600 text-2xs">
+          <div className="text-slate-600 text-xs">
             {formatDate(row.createdAt)}
           </div>
         );
 
       case "updatedAt":
         return (
-          <div className="text-slate-600 text-2xs">
+          <div className="text-slate-600 text-xs">
             {formatDate(row.updatedAt)}
           </div>
         );
@@ -328,7 +328,7 @@ const TableRow: React.FC<TableRowProps> = ({
             {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
           </span>
           {hasTests ? (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-2xs font-semibold text-clinic-ink">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-xs font-semibold text-clinic-ink">
               <Beaker size={10} />
               {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
             </span>

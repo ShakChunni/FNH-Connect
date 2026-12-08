@@ -289,7 +289,7 @@ export const MedicineSearch: React.FC<MedicineSearchProps> = ({
               {/* Group Filter */}
               {!isLoading && (
                 <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/60">
-                  <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">
                     Filter by Group
                   </label>
                   <button
@@ -299,7 +299,7 @@ export const MedicineSearch: React.FC<MedicineSearchProps> = ({
                     className="w-full h-9 px-2.5 flex items-center justify-between gap-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none cursor-pointer"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Layers className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                      <Layers className="w-3.5 h-3.5 text-clinic shrink-0" />
                       <span className="truncate">
                         {selectedGroupId
                           ? groups.find((group) => group.id === selectedGroupId)

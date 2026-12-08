@@ -111,7 +111,7 @@ export function DateRangePresets({
             onClick={() => handleSelect(preset.value)}
             disabled={disabled}
             className={cn(
-              "h-9 px-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer",
+              "h-9 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
               isActive
                 ? "bg-fnh-navy text-white shadow-sm"
                 : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-100"
@@ -126,7 +126,7 @@ export function DateRangePresets({
           type="button"
           onClick={() => handleSelect("clear")}
           disabled={disabled}
-          className="h-9 px-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+          className="h-9 px-2.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
         >
           Clear
         </button>

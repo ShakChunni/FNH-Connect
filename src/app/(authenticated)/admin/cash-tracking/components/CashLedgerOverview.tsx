@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Banknote, Clock3, Receipt, RefreshCw, Scale, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, Clock3, Receipt, RefreshCw, Scale } from "lucide-react";
 import type { CashTrackingSummary } from "../types";
 import motion from "@/components/ui/icon-motion.module.css";
 
@@ -8,14 +8,10 @@ const money = new Intl.NumberFormat("en-BD", {
 
 export function CashLedgerHeader({ refreshing, onRefresh }: { refreshing: boolean; onRefresh: () => void }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-[1.625rem] border border-teal-100 bg-white px-4 py-5 shadow-xs sm:px-6 sm:py-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#e0f4ee,transparent_65%)]" />
+    <header className="clinic-page-heading relative isolate overflow-hidden rounded-2xl border border-clinic-line px-4 py-5 shadow-xs sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-teal-900">
-            <Wallet aria-hidden size={13} /> Finance · General ledger
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Cash tracking</h1>
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">Cash tracking</h1>
           <p className="mt-1 text-sm text-slate-600">Review staff shifts, collections and refunds.</p>
         </div>
         <button type="button" onClick={onRefresh} disabled={refreshing}
@@ -37,7 +33,7 @@ export function CashLedgerOverview({ summary, period, loading }: {
   const number = (value?: number) => value === undefined ? "—" : value.toLocaleString("en-BD");
   const metrics = [
     { label: "Shifts", icon: Clock3, tone: "bg-sky-50 text-sky-800", value: number(summary?.totalShifts), detail: summary ? `${number(summary.activeShiftsCount)} open · ${number(summary.closedShiftsCount)} closed` : "Open and closed shifts" },
-    { label: "Ledger entries", icon: Receipt, tone: "bg-indigo-50 text-indigo-800", value: number(summary && summary.payments + summary.cashMovements), detail: summary ? `${number(summary.payments)} payments · ${number(summary.cashMovements)} movements` : "Payments and movements" },
+    { label: "Ledger entries", icon: Receipt, tone: "bg-clinic-soft text-clinic-ink", value: number(summary && summary.payments + summary.cashMovements), detail: summary ? `${number(summary.payments)} payments · ${number(summary.cashMovements)} movements` : "Payments and movements" },
     { label: "Recorded variance", icon: Scale, tone: "bg-amber-50 text-amber-900", value: cash(summary?.totalVariance), detail: "Counted cash minus expected cash" },
   ];
   return (
@@ -47,7 +43,7 @@ export function CashLedgerOverview({ summary, period, loading }: {
         <p className="text-xs font-medium text-slate-600">{period} · Totals across every page</p>
       </div>
       <div className="grid min-w-0 gap-3 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
-        <dl className={`${motion.trigger} min-w-0 rounded-[1.375rem] bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
+        <dl className={`${motion.trigger} min-w-0 rounded-2xl bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
           <div>
             <dt className="flex items-center gap-2 text-sm font-medium text-teal-50">
               <Banknote aria-hidden className={`${motion.icon} size-[18px]`} /> Net cash
@@ -67,7 +63,7 @@ export function CashLedgerOverview({ summary, period, loading }: {
             </div>
           </div>
         </dl>
-        <dl className="divide-y divide-slate-100 rounded-[1.375rem] border border-slate-200 bg-white px-3.5 shadow-xs sm:px-4">
+        <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3.5 shadow-xs sm:px-4">
           {metrics.map(({ label, icon: Icon, tone, value, detail }) => (
             <div key={label} className={`${motion.trigger} flex items-center gap-2.5 py-2.5 sm:py-3`}>
               <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}><Icon aria-hidden className={`${motion.icon} size-4`} /></span>

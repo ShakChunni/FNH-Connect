@@ -5,7 +5,6 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Microscope } from "lucide-react";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataPathology from "./components/AddNewData/AddNewDataPathology";
 import EditDataPathology from "./components/EditData/EditDataPathology";
@@ -175,8 +174,6 @@ const PathologyManagement = React.memo(() => {
           <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="Pathology Patients"
-              eyebrow="Laboratory"
-              icon={Microscope}
               subtitle="Record test orders, check results, and review receipts."
               actions={
                 <NewPatientButton

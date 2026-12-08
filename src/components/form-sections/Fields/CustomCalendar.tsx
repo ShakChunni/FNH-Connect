@@ -4,26 +4,26 @@ import { format } from "date-fns";
 
 const colorClasses = {
   indigo: {
-    border: "border-indigo-200",
+    border: "border-clinic-line",
     headerBg: "bg-white",
     headerText: "text-slate-900",
-    todayBg: "bg-indigo-100",
-    todayText: "text-indigo-700",
-    todayBorder: "border-indigo-300",
-    selectedBg: "bg-indigo-500",
+    todayBg: "bg-clinic-tint",
+    todayText: "text-clinic-ink",
+    todayBorder: "border-clinic-line",
+    selectedBg: "bg-clinic",
     selectedText: "text-white",
     selectedShadow: "shadow-sm",
     dayText: "text-slate-700",
-    dayHoverBg: "hover:bg-indigo-50",
-    dayHoverText: "hover:text-indigo-600",
+    dayHoverBg: "hover:bg-clinic-soft",
+    dayHoverText: "hover:text-clinic",
     disabledText: "text-slate-300",
-    chevron: "text-indigo-600",
-    chevronHover: "hover:bg-indigo-50",
-    monthYearHover: "hover:bg-indigo-50",
+    chevron: "text-clinic",
+    chevronHover: "hover:bg-clinic-soft",
+    monthYearHover: "hover:bg-clinic-soft",
     dropdownBg: "bg-white",
-    dropdownBorder: "border-indigo-200",
+    dropdownBorder: "border-clinic-line",
     dropdownShadow: "shadow-lg",
-    dropdownItemHover: "hover:bg-indigo-50",
+    dropdownItemHover: "hover:bg-clinic-soft",
   },
   emerald: {
     border: "border-emerald-200",
@@ -70,26 +70,26 @@ const colorClasses = {
     dropdownItemHover: "hover:bg-amber-50",
   },
   purple: {
-    border: "border-purple-200",
+    border: "border-clinic-line",
     headerBg: "bg-white",
     headerText: "text-slate-900",
-    todayBg: "bg-purple-100",
-    todayText: "text-purple-700",
-    todayBorder: "border-purple-300",
-    selectedBg: "bg-purple-500",
+    todayBg: "bg-clinic-tint",
+    todayText: "text-clinic-ink",
+    todayBorder: "border-clinic-line",
+    selectedBg: "bg-clinic",
     selectedText: "text-white",
     selectedShadow: "shadow-sm",
     dayText: "text-slate-700",
-    dayHoverBg: "hover:bg-purple-50",
-    dayHoverText: "hover:text-purple-600",
+    dayHoverBg: "hover:bg-clinic-soft",
+    dayHoverText: "hover:text-clinic",
     disabledText: "text-slate-300",
-    chevron: "text-purple-600",
-    chevronHover: "hover:bg-purple-50",
-    monthYearHover: "hover:bg-purple-50",
+    chevron: "text-clinic",
+    chevronHover: "hover:bg-clinic-soft",
+    monthYearHover: "hover:bg-clinic-soft",
     dropdownBg: "bg-white",
-    dropdownBorder: "border-purple-200",
+    dropdownBorder: "border-clinic-line",
     dropdownShadow: "shadow-lg",
-    dropdownItemHover: "hover:bg-purple-50",
+    dropdownItemHover: "hover:bg-clinic-soft",
   },
   rose: {
     border: "border-rose-200",
@@ -297,14 +297,14 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
 
   return (
     <div
-      className={`bg-white ${colors.border} border rounded-3xl ${colors.dropdownShadow} p-4 w-[300px] max-w-[calc(100vw-1rem)]`}
+      className={`bg-white ${colors.border} border rounded-2xl ${colors.dropdownShadow} p-4 w-[300px] max-w-[calc(100vw-1rem)]`}
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between mb-4">
         <button
           type="button"
           onClick={handlePrevMonth}
-          className={`flex h-9 w-9 items-center justify-center ${colors.chevronHover} rounded-3xl transition-colors`}
+          className={`flex h-9 w-9 items-center justify-center ${colors.chevronHover} rounded-2xl transition-colors`}
           aria-label="Previous month"
         >
           <ChevronLeft className={`w-4 h-4 ${colors.chevron}`} />
@@ -314,7 +314,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
           <button
             type="button"
             onClick={handleMonthYearClick}
-            className={`px-3 py-2 ${colors.monthYearHover} rounded-3xl transition-colors flex items-center gap-2`}
+            className={`px-3 py-2 ${colors.monthYearHover} rounded-2xl transition-colors flex items-center gap-2`}
             aria-haspopup="listbox"
             aria-expanded={showYearDropdown}
           >
@@ -331,7 +331,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
           {showYearDropdown && (
             <div
               data-year-dropdown="true"
-              className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-2 ${colors.dropdownBg} ${colors.dropdownBorder} border rounded-3xl ${colors.dropdownShadow} z-50 w-24 max-h-40 overflow-y-auto`}
+              className={`absolute top-full left-1/2 transform -translate-x-1/2 mt-2 ${colors.dropdownBg} ${colors.dropdownBorder} border rounded-2xl ${colors.dropdownShadow} z-50 w-24 max-h-40 overflow-y-auto`}
               onScroll={handleYearDropdownScroll}
               ref={yearListRef}
               onClick={(e) => e.stopPropagation()}
@@ -345,7 +345,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
                   onClick={(e) => handleYearItemClick(e, year)}
                   className={`w-full px-3 py-2 text-sm ${
                     colors.dropdownItemHover
-                  } transition-colors first:rounded-t-3xl last:rounded-b-3xl ${
+                  } transition-colors first:rounded-t-xl last:rounded-b-xl ${
                     year === currentDate.getFullYear()
                       ? `${colors.selectedBg} ${colors.selectedText}`
                       : colors.headerText
@@ -363,7 +363,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
         <button
           type="button"
           onClick={handleNextMonth}
-          className={`flex h-9 w-9 items-center justify-center ${colors.chevronHover} rounded-3xl transition-colors`}
+          className={`flex h-9 w-9 items-center justify-center ${colors.chevronHover} rounded-2xl transition-colors`}
           aria-label="Next month"
         >
           <ChevronRight className={`w-4 h-4 ${colors.chevron}`} />
@@ -395,7 +395,7 @@ const CustomCalendar: React.FC<CustomCalendarProps> = ({
             onClick={() => handleDayClick(day)}
             disabled={isDisabled(day)}
             className={[
-              "w-9 h-9 text-sm rounded-3xl font-medium flex items-center justify-center",
+              "w-9 h-9 text-sm rounded-2xl font-medium flex items-center justify-center",
               isDisabled(day)
                 ? `${colors.disabledText} cursor-not-allowed`
                 : isSelected(day)

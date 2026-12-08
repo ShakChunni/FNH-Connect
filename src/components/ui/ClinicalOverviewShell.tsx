@@ -15,7 +15,7 @@ export function ClinicalOverviewShell({ isOpen, onClose, label, compact = false,
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel={label}
-      className={`clinic-dialog w-full max-h-[92dvh] rounded-2xl sm:rounded-3xl ${compact ? "max-w-3xl" : "h-[min(92dvh,54rem)] max-w-6xl"}`}
+      className={`clinic-dialog w-full max-h-[92dvh] rounded-2xl ${compact ? "max-w-3xl" : "h-[min(92dvh,54rem)] max-w-6xl"}`}
     >
       {children}
     </ModalShell>

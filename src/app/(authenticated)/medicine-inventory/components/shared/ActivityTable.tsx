@@ -162,7 +162,7 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
       <div className="clinic-panel overflow-hidden">
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-medium text-slate-500">
             {formatNumber(total)} activit{total !== 1 ? "ies" : "y"}
           </p>
         </div>
@@ -301,12 +301,12 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
                   {record.type === "purchase" ? (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold ring-1 ring-inset ${TONE_BADGE.success}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.success}`}>
                       <TrendingUp className="w-3 h-3" />
                       Purchase
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
                       <ShoppingCart className="w-3 h-3" />
                       Sale
                     </span>

@@ -157,7 +157,7 @@ export function ConfirmModal({
             <motion.div
               role="alertdialog"
               aria-modal="true"
-              className="clinic-dialog relative w-full max-w-[430px] max-h-[calc(100dvh-1.5rem)] flex flex-col overflow-y-auto rounded-[1.75rem] bg-white"
+              className="clinic-dialog relative w-full max-w-[430px] max-h-[calc(100dvh-1.5rem)] flex flex-col overflow-y-auto rounded-2xl bg-white"
               variants={modalVariants}
               onClick={(e) => e.stopPropagation()}
             >

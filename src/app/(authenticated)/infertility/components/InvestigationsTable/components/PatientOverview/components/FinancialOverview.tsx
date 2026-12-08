@@ -52,10 +52,10 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
       label: "Grand Total",
       value: patient.grandTotal,
       icon: CreditCard,
-      bg: "bg-indigo-50",
-      border: "border-indigo-100",
-      color: "text-indigo-600",
-      valueColor: "text-indigo-700",
+      bg: "bg-clinic-soft",
+      border: "border-clinic-line",
+      color: "text-clinic",
+      valueColor: "text-clinic-ink",
     },
   ];
 
@@ -67,10 +67,10 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
           <Wallet size={16} />
         </div>
         <div>
-          <h4 className="text-2xs sm:text-xs font-black text-slate-800 uppercase tracking-wide leading-tight">
+          <h4 className="text-xs font-semibold text-slate-800 leading-tight">
             Financial Overview
           </h4>
-          <p className="hidden sm:block text-2xs font-bold text-slate-500 mt-0.5 uppercase tracking-tight">
+          <p className="hidden sm:block text-xs font-medium text-slate-500 mt-0.5">
             Payment summary & billing
           </p>
         </div>
@@ -91,7 +91,7 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
               <stat.icon size={12} className={stat.color} />
               <p
                 className={cn(
-                  "text-2xs sm:text-2xs font-bold uppercase tracking-wide",
+                  "text-xs font-medium",
                   stat.color
                 )}
               >
@@ -99,7 +99,7 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
               </p>
             </div>
             <p
-              className={cn("text-base sm:text-xl font-black", stat.valueColor)}
+              className={cn("text-base sm:text-xl font-bold", stat.valueColor)}
             >
               {stat.prefix || ""}
               {formatCurrency(stat.value)}
@@ -116,24 +116,24 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
             <div className="space-y-0.5 sm:space-y-1">
               <div className="flex items-center gap-1 text-slate-500">
                 <TrendingDown size={10} strokeWidth={2.5} />
-                <span className="text-2xs sm:text-2xs font-bold uppercase tracking-tight">
+                <span className="text-xs font-medium">
                   Paid
                 </span>
               </div>
-              <p className="text-sm sm:text-lg font-black text-emerald-700">
+              <p className="text-sm sm:text-lg font-bold text-emerald-700">
                 {formatCurrency(patient.paidAmount)}
               </p>
             </div>
             <div className="space-y-0.5 sm:space-y-1">
               <div className="flex items-center gap-1 text-slate-500">
                 <AlertCircle size={10} strokeWidth={2.5} />
-                <span className="text-2xs sm:text-2xs font-bold uppercase tracking-tight">
+                <span className="text-xs font-medium">
                   Due
                 </span>
               </div>
               <p
                 className={cn(
-                  "text-sm sm:text-lg font-black",
+                  "text-sm sm:text-lg font-bold",
                   calculatedDueAmount > 0 ? "text-red-600" : "text-slate-500"
                 )}
               >
@@ -145,7 +145,7 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
           {/* Status Badge */}
           <div
             className={cn(
-              "flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-2xs sm:text-xs font-bold transition-colors",
+              "flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-xs font-semibold transition-colors",
               calculatedDueAmount > 0
                 ? "bg-red-100 text-red-700"
                 : "bg-emerald-100 text-emerald-700"

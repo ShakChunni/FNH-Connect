@@ -115,7 +115,7 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
             className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none"
           >
             <div
-              className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 w-full max-w-lg pointer-events-auto flex flex-col max-h-[90vh]"
+              className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 w-full max-w-lg pointer-events-auto flex flex-col max-h-[90vh]"
               onClick={(e) => e.stopPropagation()}
             >
               <ModalHeader
@@ -139,10 +139,10 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={cn("text-2xs font-black uppercase tracking-widest mb-1", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-blue-700")}>
+                      <p className={cn("text-xs font-medium mb-1", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-blue-700")}>
                         Department Revenue
                       </p>
-                      <p className={cn("text-3xl font-black font-mono tabular-nums", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-blue-700")}>
+                      <p className={cn("text-3xl font-bold font-mono tabular-nums", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-blue-700")}>
                         {isCollection ? "+" : isRefund ? "-" : ""}
                         {formatCurrency(movement.amount)}
                       </p>
@@ -158,21 +158,21 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
                     <Clock size={18} className="text-blue-500" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-0.5">Transaction Time</p>
+                    <p className="text-xs font-medium text-slate-500 mb-0.5">Transaction Time</p>
                     <p className="text-sm font-bold text-slate-800">{formatDateTime(movement.timestamp)}</p>
                   </div>
                 </div>
 
                 {departments.length > 0 && (
                   <div className="flex items-start gap-3 p-4 bg-white rounded-2xl border border-slate-200">
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
-                      <Building2 size={18} className="text-purple-500" />
+                    <div className="w-10 h-10 rounded-xl bg-clinic-soft flex items-center justify-center shrink-0">
+                      <Building2 size={18} className="text-clinic" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-1">Department</p>
+                      <p className="text-xs font-medium text-slate-500 mb-1">Department</p>
                       <div className="flex flex-wrap gap-1.5">
                         {departments.map((dept, idx) => (
-                          <span key={idx} className="text-xs font-bold text-purple-700 bg-purple-100 px-2.5 py-1 rounded-lg">{dept}</span>
+                          <span key={idx} className="text-xs font-semibold text-clinic-ink bg-clinic-tint px-2.5 py-1 rounded-lg">{dept}</span>
                         ))}
                       </div>
                     </div>
@@ -185,10 +185,10 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
                       <Stethoscope size={18} className="text-teal-500" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-1">Ordered By</p>
+                      <p className="text-xs font-medium text-slate-500 mb-1">Ordered By</p>
                       <div className="flex flex-wrap gap-1.5">
                         {doctors.map((doc, idx) => (
-                          <span key={idx} className="text-xs font-bold text-teal-700 bg-teal-100 px-2.5 py-1 rounded-lg">{doc}</span>
+                          <span key={idx} className="text-xs font-semibold text-teal-700 bg-teal-100 px-2.5 py-1 rounded-lg">{doc}</span>
                         ))}
                       </div>
                     </div>
@@ -198,17 +198,17 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
                 {services.length > 0 && (
                   <div className="p-4 bg-white rounded-2xl border border-slate-200">
                     <div className="flex items-center gap-2 mb-3">
-                      <Layers size={16} className="text-indigo-500" />
-                      <p className="text-2xs font-black text-slate-500 uppercase tracking-widest">Investigations Detail</p>
+                      <Layers size={16} className="text-clinic" />
+                      <p className="text-xs font-medium text-slate-500">Investigations Detail</p>
                     </div>
                     <div className="space-y-2">
                       {services.map((service, idx) => (
                         <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-800 truncate">{service.name}</p>
-                            <p className="text-2xs text-slate-500 uppercase tracking-wider">{service.type.replace("_", " ")}</p>
+                            <p className="text-xs font-semibold text-slate-800 truncate">{service.name}</p>
+                            <p className="text-xs text-slate-500">{service.type.replace("_", " ")}</p>
                           </div>
-                          <span className="text-sm font-black text-slate-700 font-mono tabular-nums shrink-0 ml-3">{formatCurrency(Number(service.amount))}</span>
+                          <span className="text-sm font-bold text-slate-700 font-mono tabular-nums shrink-0 ml-3">{formatCurrency(Number(service.amount))}</span>
                         </div>
                       ))}
                     </div>
@@ -216,15 +216,15 @@ const CashMovementDetailModal: React.FC<CashMovementDetailModalProps> = ({
                 )}
 
                 {patient && (
-                  <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                  <div className="p-4 bg-clinic-soft rounded-2xl border border-clinic-line">
                     <div className="flex items-center gap-2 mb-3">
-                      <User size={16} className="text-indigo-700" />
-                      <p className="text-2xs font-black text-indigo-700 uppercase tracking-widest">Patient Information</p>
+                      <User size={16} className="text-clinic-ink" />
+                      <p className="text-xs font-medium text-clinic-ink">Patient Information</p>
                     </div>
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center shrink-0">
-                          <User size={18} className="text-indigo-600" />
+                        <div className="w-10 h-10 rounded-full bg-clinic-tint flex items-center justify-center shrink-0">
+                          <User size={18} className="text-clinic" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-bold text-slate-900 truncate">{patient.fullName}</p>

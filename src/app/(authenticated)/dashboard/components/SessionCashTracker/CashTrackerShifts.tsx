@@ -56,7 +56,7 @@ export const CashTrackerShifts: React.FC<CashTrackerShiftsProps> = ({
     <div className="mb-3 shrink-0">
       <div className="flex items-center gap-1.5 mb-2">
         <Clock className="w-3 h-3 text-slate-500" />
-        <p className="text-2xs sm:text-xs font-semibold text-slate-600">
+        <p className="text-xs font-semibold text-slate-600">
           {hasMultipleShifts ? `Shifts (${shifts.length})` : "Current Shift"}
         </p>
       </div>
@@ -97,12 +97,12 @@ export const CashTrackerShifts: React.FC<CashTrackerShiftsProps> = ({
 
                   {/* Shift Info */}
                   <div className="flex flex-col items-start min-w-0">
-                    <span className="text-2xs sm:text-xs font-medium text-fnh-navy-dark">
+                    <span className="text-xs font-medium text-fnh-navy-dark">
                       {isActive
                         ? "Active"
                         : `Shift ${hasMultipleShifts ? shifts.length - index : ""}`}
                     </span>
-                    <span className="text-2xs text-slate-500">
+                    <span className="text-xs text-slate-500">
                       {formatTime(shift.startTime)}
                       {shift.endTime && ` - ${formatTime(shift.endTime)}`}
                     </span>
@@ -112,15 +112,15 @@ export const CashTrackerShifts: React.FC<CashTrackerShiftsProps> = ({
                 {/* Amount & Expand */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div className="text-right">
-                    <span className="text-2xs sm:text-xs font-bold text-fnh-navy-dark tabular-nums">
+                    <span className="text-xs font-semibold text-fnh-navy-dark tabular-nums">
                       BDT {formatCurrency(shift.totalCollected - shift.totalRefunded)}
                     </span>
                     {shift.totalRefunded > 0 && (
-                      <span className="block text-2xs text-red-700 tabular-nums">
+                      <span className="block text-xs text-red-700 tabular-nums">
                         -{formatCurrency(shift.totalRefunded)} refund
                       </span>
                     )}
-                    <span className="text-2xs text-slate-500 ml-1">
+                    <span className="text-xs text-slate-500 ml-1">
                       ({shift.transactionCount})
                     </span>
                   </div>
@@ -145,10 +145,10 @@ export const CashTrackerShifts: React.FC<CashTrackerShiftsProps> = ({
                         key={dept.departmentId}
                         className="flex items-center justify-between py-0.5"
                       >
-                        <span className="text-2xs text-slate-600 truncate">
+                        <span className="text-xs text-slate-600 truncate">
                           {dept.departmentName}
                         </span>
-                        <span className="text-2xs font-medium text-slate-700 shrink-0 ml-2 tabular-nums">
+                        <span className="text-xs font-medium text-slate-700 shrink-0 ml-2 tabular-nums">
                           BDT {formatCurrency(dept.totalCollected)}
                         </span>
                       </div>

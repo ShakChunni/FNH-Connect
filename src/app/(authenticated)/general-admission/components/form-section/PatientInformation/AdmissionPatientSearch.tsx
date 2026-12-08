@@ -65,7 +65,7 @@ const AdmissionPatientSearch: React.FC = () => {
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-indigo-900 focus:ring-2 focus:ring-indigo-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-clinic focus:ring-2 focus:ring-clinic/20 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
     return (
       value: string,
       isValid: boolean = true,
@@ -248,7 +248,7 @@ const AdmissionPatientSearch: React.FC = () => {
                       e.preventDefault();
                       handleSelectPatient(patient);
                     }}
-                    className="px-4 py-3 cursor-pointer hover:bg-indigo-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0"
+                    className="px-4 py-3 cursor-pointer hover:bg-clinic-soft flex items-center gap-3 border-b border-slate-100 last:border-b-0"
                   >
                     <User className="w-5 h-5 text-slate-500 shrink-0" />
                     <div className="min-w-0 flex-1">
@@ -261,7 +261,7 @@ const AdmissionPatientSearch: React.FC = () => {
                       </p>
                       {patient.address ? (
                         <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 break-words">
-                          <MapPin className="w-3 h-3 text-indigo-500 shrink-0" />
+                          <MapPin className="w-3 h-3 text-clinic shrink-0" />
                           <span className="whitespace-normal">
                             {patient.address}
                           </span>
@@ -286,10 +286,10 @@ const AdmissionPatientSearch: React.FC = () => {
                       e.preventDefault();
                       handleAddNew();
                     }}
-                    className="px-4 py-3 cursor-pointer hover:bg-indigo-50 flex items-center gap-3 border-t border-slate-200"
+                    className="px-4 py-3 cursor-pointer hover:bg-clinic-soft flex items-center gap-3 border-t border-slate-200"
                   >
-                    <PlusCircle className="w-5 h-5 text-indigo-600 shrink-0" />
-                    <p className="font-medium text-indigo-700 text-sm">
+                    <PlusCircle className="w-5 h-5 text-clinic shrink-0" />
+                    <p className="font-medium text-clinic-ink text-sm">
                       Add &quot;{searchQuery}&quot; as a new patient
                     </p>
                   </div>
@@ -326,7 +326,7 @@ const AdmissionPatientSearch: React.FC = () => {
         )}
         {patientStatus === "existing" && (
           <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-            <User className="w-3 h-3 mr-1 text-indigo-500" />
+            <User className="w-3 h-3 mr-1 text-clinic" />
             Auto-filled
           </span>
         )}

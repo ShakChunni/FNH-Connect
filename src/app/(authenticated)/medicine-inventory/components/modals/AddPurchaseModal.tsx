@@ -434,7 +434,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[96%] xl:max-w-6xl h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[96%] xl:max-w-6xl h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -776,7 +776,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 text-xs font-bold">
+                    <div className="flex flex-wrap gap-2 text-xs font-semibold">
                       <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-blue-700">
                         <Package className="w-3.5 h-3.5" />
                         Qty {totals.quantity}
@@ -1002,7 +1002,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
 
                             <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Qty
                                 </label>
                                 <NumberInput
@@ -1019,7 +1019,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Purchase
                                 </label>
                                 <NumberInput
@@ -1037,7 +1037,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   VAT + Tax
                                 </label>
                                 <NumberInput
@@ -1055,7 +1055,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Sale
                                 </label>
                                 <NumberInput
@@ -1075,7 +1075,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Discount Amount
                                 </label>
                                 <NumberInput
@@ -1093,7 +1093,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Total
                                 </label>
                                 <div className="h-11 rounded-lg bg-emerald-50 px-3 flex items-center text-sm font-bold text-emerald-700">
@@ -1103,7 +1103,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 </div>
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Batch
                                 </label>
                                 <input
@@ -1119,7 +1119,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-2xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                <label className="block text-xs font-medium text-slate-500 mb-1">
                                   Expiry
                                 </label>
                                 <input

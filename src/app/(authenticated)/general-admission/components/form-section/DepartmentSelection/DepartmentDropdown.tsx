@@ -43,8 +43,8 @@ const DepartmentItem = memo(
           disabled
             ? "cursor-not-allowed text-slate-500"
             : isSelected
-            ? "bg-purple-100 border-l-4 border-purple-600"
-            : "hover:bg-purple-900 hover:text-white"
+            ? "bg-clinic-tint border-l-4 border-clinic"
+            : "hover:bg-clinic-hover hover:text-white"
         }`}
       >
         <Building2 size={18} className="shrink-0" />
@@ -162,7 +162,7 @@ const DepartmentDropdown: React.FC<DepartmentDropdownProps> = ({
             "Loading departments..."
           ) : selectedDepartmentName ? (
             <>
-              <Building2 size={16} className="text-purple-600" />
+              <Building2 size={16} className="text-clinic" />
               {selectedDepartmentName}
             </>
           ) : (
@@ -196,7 +196,7 @@ const DepartmentDropdown: React.FC<DepartmentDropdownProps> = ({
                   value={searchTerm}
                   onChange={handleSearchChange}
                   onClick={(e) => e.stopPropagation()}
-                  className="department-search-input w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-purple-950 focus:ring-1 focus:ring-purple-200 focus:outline-none text-sm bg-white transition-colors placeholder:text-slate-400"
+                  className="department-search-input w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-clinic focus:ring-1 focus:ring-clinic/20 focus:outline-none text-sm bg-white transition-colors placeholder:text-slate-400"
                 />
               </div>
               <div className="mt-2 text-xs text-slate-500 flex items-center justify-between">
@@ -237,7 +237,7 @@ const DepartmentDropdown: React.FC<DepartmentDropdownProps> = ({
                     setSearchTerm("");
                   }}
                   type="button"
-                  className="text-purple-600 hover:text-purple-700 text-sm font-medium hover:underline transition-colors cursor-pointer"
+                  className="text-clinic hover:text-clinic-ink text-sm font-medium hover:underline transition-colors cursor-pointer"
                 >
                   Clear search
                 </button>

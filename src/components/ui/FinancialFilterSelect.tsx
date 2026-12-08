@@ -31,7 +31,7 @@ export function FinancialFilterSelect({
 
   return (
     <div className="space-y-1.5">
-      <label className="flex items-center gap-2 px-0.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <label className="flex items-center gap-2 px-0.5 text-xs font-medium text-slate-500">
         <Icon aria-hidden className="h-3.5 w-3.5 text-clinic" />
         {label}
       </label>

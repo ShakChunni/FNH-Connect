@@ -137,7 +137,7 @@ const AdmissionPatientInformation: React.FC<
               </label>
               {isExisting && patientData.phoneNumber && (
                 <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                  <Phone className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                  <Phone className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
@@ -160,7 +160,7 @@ const AdmissionPatientInformation: React.FC<
               </label>
               {isExisting && patientData.email && (
                 <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                  <Mail className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                  <Mail className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
@@ -199,7 +199,7 @@ const AdmissionPatientInformation: React.FC<
         {/* Guardian Information Section */}
         <div className="mt-6 pt-6 border-t border-slate-200">
           <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
-            <UserCheck className="text-indigo-500 w-4 h-4" />
+            <UserCheck className="text-clinic w-4 h-4" />
             Guardian Information
           </h4>
 
@@ -212,7 +212,7 @@ const AdmissionPatientInformation: React.FC<
                 </label>
                 {isExisting && patientData.guardianName && (
                   <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                    <UserCheck className="w-3 h-3 mr-1 text-indigo-500" />{" "}
+                    <UserCheck className="w-3 h-3 mr-1 text-clinic" />{" "}
                     Auto-filled
                   </span>
                 )}
@@ -239,7 +239,7 @@ const AdmissionPatientInformation: React.FC<
                 </label>
                 {isExisting && patientData.guardianPhone && (
                   <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                    <Phone className="w-3 h-3 mr-1 text-indigo-500" />{" "}
+                    <Phone className="w-3 h-3 mr-1 text-clinic" />{" "}
                     Auto-filled
                   </span>
                 )}
@@ -265,7 +265,7 @@ const AdmissionPatientInformation: React.FC<
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
-                      <Bed className="w-3.5 h-3.5 inline mr-1 text-indigo-500" />
+                      <Bed className="w-3.5 h-3.5 inline mr-1 text-clinic" />
                       Ward / Cabin
                     </label>
                     <input
@@ -297,7 +297,7 @@ const AdmissionPatientInformation: React.FC<
                   </div>
                 </div>
 
-                <p className="text-2xs text-slate-500 font-medium bg-slate-50/50 p-2 rounded-lg border border-slate-100 italic">
+                <p className="text-xs text-slate-500 font-medium bg-slate-50/50 p-2 rounded-lg border border-slate-100 italic">
                   Note: Specify patient location for this admission.
                 </p>
               </div>

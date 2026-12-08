@@ -136,7 +136,7 @@ const AddGroupModal: React.FC<AddGroupModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[450px] h-auto max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[450px] h-auto max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"

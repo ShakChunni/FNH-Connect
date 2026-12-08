@@ -25,6 +25,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getRoleDisplayName } from "@/lib/roles";
 
 interface ActivityLogDetailModalProps {
   logId: number | null;
@@ -103,7 +104,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[95%] sm:max-w-4xl h-[85vh] rounded-3xl overflow-hidden flex flex-col"
+      className="w-full max-w-[95%] sm:max-w-4xl h-[85vh] rounded-2xl overflow-hidden flex flex-col"
     >
       <ModalHeader
         icon={Activity}
@@ -143,7 +144,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
               {/* Description */}
               {log.description && (
-                <div className="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="mt-4 p-4 bg-slate-50 rounded-xl">
                   <p className="text-sm text-slate-700 leading-relaxed">
                     {log.description}
                   </p>
@@ -155,7 +156,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* User Card */}
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-3">
+                <p className="text-xs font-medium text-slate-500 mb-3">
                   User Information
                 </p>
                 <div className="flex items-center gap-3">
@@ -180,8 +181,8 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                       @{log.user?.username}
                     </p>
                     <div className="mt-1 inline-flex items-center px-2 py-0.5 bg-fnh-blue/10 rounded-full">
-                      <span className="text-2xs font-bold text-fnh-blue uppercase">
-                        {log.user?.role}
+                      <span className="text-xs font-semibold text-fnh-blue">
+                        {log.user?.role && getRoleDisplayName(log.user.role)}
                       </span>
                     </div>
                   </div>
@@ -190,14 +191,14 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
               {/* Entity Card */}
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-2xs font-black text-slate-500 uppercase tracking-widest mb-3">
+                <p className="text-xs font-medium text-slate-500 mb-3">
                   Affected Entity
                 </p>
                 {log.entityType ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-indigo-500" />
-                      <p className="font-bold text-slate-900 text-sm uppercase tracking-wide">
+                      <FileText className="w-4 h-4 text-clinic" />
+                      <p className="font-bold text-slate-900 text-sm">
                         {log.entityType}
                       </p>
                     </div>
@@ -220,15 +221,15 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
             {/* Device Information */}
             <div className="bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 shadow-sm">
-              <h5 className="text-2xs sm:text-xs font-black text-slate-900 mb-5 flex items-center gap-2 uppercase tracking-wider">
-                <Monitor className="w-4 h-4 text-indigo-600" />
+              <h5 className="text-xs font-semibold text-slate-900 mb-5 flex items-center gap-2">
+                <Monitor className="w-4 h-4 text-clinic" />
                 Device Information
               </h5>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
                 {/* Device Type */}
                 <div>
-                  <p className="text-2xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-1">
                     Device
                   </p>
                   <div className="flex items-center gap-2 text-slate-700">
@@ -241,7 +242,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
                 {/* Browser */}
                 <div>
-                  <p className="text-2xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-1">
                     Browser
                   </p>
                   <div className="flex items-center gap-2 text-slate-700">
@@ -255,7 +256,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
                 {/* OS */}
                 <div>
-                  <p className="text-2xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-1">
                     Operating System
                   </p>
                   <div className="flex items-center gap-2 text-slate-700">
@@ -268,7 +269,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
                 {/* IP Address */}
                 <div>
-                  <p className="text-2xs font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <p className="text-xs font-medium text-slate-500 mb-1">
                     IP Address
                   </p>
                   <p className="text-xs sm:text-sm font-mono font-bold text-slate-700">
@@ -279,10 +280,10 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
               {/* Device Fingerprint */}
               {log.readableFingerprint && (
-                <div className="mt-5 p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="mt-5 p-3 bg-slate-50 rounded-xl">
                   <div className="flex items-center gap-2 mb-1">
-                    <Fingerprint className="w-4 h-4 text-indigo-500" />
-                    <p className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-wider">
+                    <Fingerprint className="w-4 h-4 text-clinic" />
+                    <p className="text-xs font-medium text-slate-500">
                       Device Fingerprint
                     </p>
                   </div>
@@ -295,26 +296,26 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
             {/* Session Information */}
             {log.session && (
-              <div className="bg-indigo-50/50 rounded-2xl border border-indigo-100 p-5 sm:p-6">
-                <h5 className="text-2xs sm:text-xs font-black text-indigo-900 mb-4 flex items-center gap-2 uppercase tracking-wider">
-                  <Activity className="w-4 h-4 text-indigo-600" />
+              <div className="bg-clinic-soft rounded-2xl border border-clinic-line p-5 sm:p-6">
+                <h5 className="text-xs font-semibold text-clinic-ink mb-4 flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-clinic" />
                   Session Information
                 </h5>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <p className="text-2xs font-medium text-indigo-700 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-clinic-ink mb-1">
                       Session ID
                     </p>
-                    <p className="text-xs font-mono font-bold text-indigo-800 truncate">
+                    <p className="text-xs font-mono font-semibold text-clinic-ink truncate">
                       {log.session.id}
                     </p>
                   </div>
                   <div>
-                    <p className="text-2xs font-medium text-indigo-700 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-clinic-ink mb-1">
                       Session Created
                     </p>
-                    <p className="text-xs font-bold text-indigo-800">
+                    <p className="text-xs font-semibold text-clinic-ink">
                       {formatDate(log.session.createdAt)}
                     </p>
                   </div>
@@ -325,7 +326,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
             {/* Related Cash Movements */}
             {log.relatedCashMovements && log.relatedCashMovements.length > 0 && (
               <div className="bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 shadow-sm">
-                <h5 className="text-2xs sm:text-xs font-black text-slate-900 mb-5 flex items-center gap-2 uppercase tracking-wider">
+                <h5 className="text-xs font-semibold text-slate-900 mb-5 flex items-center gap-2">
                   <Wallet className="w-4 h-4 text-emerald-600" />
                   Related Cash Movements
                 </h5>
@@ -367,10 +368,10 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800 truncate">
+                            <p className="text-xs font-semibold text-slate-800 truncate">
                               {cm.description || cm.movementType}
                             </p>
-                            <p className="text-2xs text-slate-500 uppercase tracking-wider">
+                            <p className="text-xs text-slate-500">
                               {cm.movementType} · Shift #{cm.shiftId}
                             </p>
                           </div>
@@ -378,7 +379,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                         <div className="text-right shrink-0 ml-3">
                           <p
                             className={cn(
-                              "text-sm font-black font-mono",
+                              "text-sm font-bold font-mono",
                               isCollection
                                 ? "text-emerald-700"
                                 : isRefund
@@ -393,7 +394,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                               minimumFractionDigits: 0,
                             }).format(cm.amount)}
                           </p>
-                          <p className="text-2xs text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {formatDate(cm.timestamp)}
                           </p>
                         </div>

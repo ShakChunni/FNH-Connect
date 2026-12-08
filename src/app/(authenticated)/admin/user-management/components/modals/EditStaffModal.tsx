@@ -239,7 +239,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[50%] lg:max-w-[40%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -262,12 +262,12 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                 )}
 
                 {/* Identity Section */}
-                <div className="bg-indigo-50/50 rounded-2xl p-4 sm:p-5 border border-indigo-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
-                      <User className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <User className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-indigo-900">
+                    <h3 className="text-sm font-bold text-clinic-ink">
                       Identity
                     </h3>
                   </div>

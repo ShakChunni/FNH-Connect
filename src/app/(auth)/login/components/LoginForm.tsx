@@ -168,7 +168,7 @@ export function LoginForm({
       <div className="space-y-1 relative">
         <label
           htmlFor={`${idPrefix}username`}
-          className="block text-sm font-bold text-white/80 ml-1 uppercase tracking-wider"
+          className="block text-sm font-bold text-white/80 ml-1"
         >
           Username
         </label>

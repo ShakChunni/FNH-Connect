@@ -557,8 +557,6 @@ const MedicineInventoryPage = () => {
           <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="Medicine Inventory"
-              eyebrow="Pharmacy"
-              icon={Pill}
               subtitle="Track medicine purchases, sales, and stock levels."
               actions={
                 <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:flex-wrap sm:items-center">
@@ -600,7 +598,7 @@ const MedicineInventoryPage = () => {
           {/* Low Stock Alert Banner */}
           {lowStockItems.length > 0 && (
             <div className="px-0.5 sm:px-2 lg:px-4">
-              <div className="rounded-[1.375rem] border border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-amber-50/40 to-white p-4 shadow-2xs">
+              <div className="rounded-2xl border border-amber-200/80 bg-amber-50 p-4 shadow-2xs">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3 min-w-0">
                     <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100/90 text-amber-800 ring-1 ring-inset ring-amber-200">
@@ -620,7 +618,7 @@ const MedicineInventoryPage = () => {
                             className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 shadow-2xs"
                           >
                             <span>{getMedicineDisplayName(item)}</span>
-                            <span className="rounded-md bg-amber-100/80 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums">
+                            <span className="rounded-md bg-amber-100/80 px-1.5 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
                               {item.currentStock} left
                             </span>
                           </span>
@@ -670,7 +668,7 @@ const MedicineInventoryPage = () => {
 
             <div className="grid min-w-0 gap-3 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
               {/* Hero Stock Value Card */}
-              <dl className={`${iconMotion.trigger} flex min-w-0 flex-col justify-between rounded-[1.375rem] bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
+              <dl className={`${iconMotion.trigger} flex min-w-0 flex-col justify-between rounded-2xl bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
                 <div>
                   <dt className="flex items-center gap-2 text-sm font-medium text-teal-50">
                     <Package aria-hidden className={`${iconMotion.icon} size-[18px]`} />
@@ -715,7 +713,7 @@ const MedicineInventoryPage = () => {
               </dl>
 
               {/* Structured Right Metric Rows */}
-              <dl className="divide-y divide-slate-100 rounded-[1.375rem] border border-slate-200 bg-white px-3.5 shadow-xs sm:px-4">
+              <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-3.5 shadow-xs sm:px-4">
                 <div className={`${iconMotion.trigger} flex items-center gap-3 py-3`}>
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-800">
                     <ShoppingCart aria-hidden className={`${iconMotion.icon} size-4`} />
@@ -790,7 +788,7 @@ const MedicineInventoryPage = () => {
                           setFilter("lowStockOnly", true);
                           setFilter("page", 1);
                         }}
-                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold tabular-nums text-amber-900 transition-colors hover:bg-amber-100"
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-amber-900 transition-colors hover:bg-amber-100"
                       >
                         {stats?.lowStockCount}
                         <ChevronRight aria-hidden className="size-3" />

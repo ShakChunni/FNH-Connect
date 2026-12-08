@@ -270,7 +270,7 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[60%] lg:max-w-[50%] xl:max-w-[45%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[60%] lg:max-w-[50%] xl:max-w-[45%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -347,12 +347,12 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                 </div>
 
                 {/* Group and Dosage Section */}
-                <div className="bg-purple-50/50 rounded-2xl p-4 sm:p-5 border border-purple-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <Layers className="w-4 h-4 text-purple-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <Layers className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-purple-900">
+                    <h3 className="text-sm font-bold text-clinic-ink">
                       Classification
                     </h3>
                   </div>
@@ -373,9 +373,9 @@ const AddMedicineModal: React.FC<AddMedicineModalProps> = ({
                         />
                       ) : (
                         <div className="space-y-2">
-                          <div className="flex items-center gap-2 p-3 bg-purple-100 rounded-lg border-2 border-purple-300">
-                            <Layers className="w-4 h-4 text-purple-600 shrink-0" />
-                            <span className="text-sm font-medium text-purple-800 flex-1 truncate">
+                          <div className="flex items-center gap-2 p-3 bg-clinic-tint rounded-lg border-2 border-clinic-line">
+                            <Layers className="w-4 h-4 text-clinic shrink-0" />
+                            <span className="text-sm font-medium text-clinic-ink flex-1 truncate">
                               &quot;{newGroupName}&quot;
                             </span>
                           </div>

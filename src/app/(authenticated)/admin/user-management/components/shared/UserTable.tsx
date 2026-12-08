@@ -72,7 +72,7 @@ const ActionMenu: React.FC<{ user: UserWithStaff }> = ({ user }) => {
             }}
             className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5 text-purple-500" /> Edit User
+            <Edit3 className="w-3.5 h-3.5 text-clinic" /> Edit User
           </button>
           <button
             onClick={() => {
@@ -253,13 +253,13 @@ export const UserTable: React.FC = () => {
                 <div className="flex flex-wrap gap-1.5">
                   <span
                     className={cn(
-                      "px-2 py-0.5 rounded text-2xs font-semibold ring-1 ring-inset",
+                      "px-2 py-0.5 rounded text-xs font-semibold ring-1 ring-inset",
                       TONE_BADGE[getRoleTone(u.role)],
                     )}
                   >
                     {roleInfo?.label || u.role}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-2xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/20">
+                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/20">
                     {u.staff.role}
                   </span>
                 </div>

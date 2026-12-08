@@ -54,7 +54,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
+      <label className="flex items-center gap-2 text-xs font-medium text-slate-500 px-1">
         <Microscope className="w-3.5 h-3.5" />
         Filter by Investigations
       </label>
@@ -119,7 +119,7 @@ export const TestFilter: React.FC<TestFilterProps> = ({
                 >
                   <div className="flex flex-col">
                     <span className="line-clamp-1">{test.name}</span>
-                    <span className="text-2xs text-slate-500 uppercase tracking-tighter">
+                    <span className="text-xs text-slate-500">
                       {test.category} • {test.code}
                     </span>
                   </div>

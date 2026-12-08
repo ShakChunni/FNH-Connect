@@ -110,7 +110,7 @@ const AdmissionHospitalDetails: React.FC<{ readonly?: boolean }> = ({
           </label>
           {isExisting && hospitalData.address && (
             <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-              <Building2 className="w-3 h-3 mr-1 text-purple-500" /> Auto-filled
+              <Building2 className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
             </span>
           )}
         </div>
@@ -137,7 +137,7 @@ const AdmissionHospitalDetails: React.FC<{ readonly?: boolean }> = ({
             </label>
             {isExisting && hospitalData.email && (
               <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                <Building2 className="w-3 h-3 mr-1 text-purple-500" />{" "}
+                <Building2 className="w-3 h-3 mr-1 text-clinic" />{" "}
                 Auto-filled
               </span>
             )}
@@ -160,7 +160,7 @@ const AdmissionHospitalDetails: React.FC<{ readonly?: boolean }> = ({
             </label>
             {isExisting && hospitalData.website && (
               <span className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.info}`}>
-                <Building2 className="w-3 h-3 mr-1 text-purple-500" />{" "}
+                <Building2 className="w-3 h-3 mr-1 text-clinic" />{" "}
                 Auto-filled
               </span>
             )}

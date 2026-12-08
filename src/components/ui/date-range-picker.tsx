@@ -274,10 +274,10 @@ export function DateRangePicker({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-fnh-navy-dark">
+                    <p className="text-xs font-semibold text-fnh-navy-dark">
                       Quick Date Range
                     </p>
-                    <p className="text-2xs text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Apply a common reporting period.
                     </p>
                   </div>
@@ -290,7 +290,7 @@ export function DateRangePicker({
                       type="button"
                       onClick={() => handlePresetSelect(preset)}
                       disabled={disabled}
-                      className="h-9 rounded-lg border border-slate-100 bg-slate-50 px-3 text-left text-xs font-bold text-slate-700 transition-colors hover:border-fnh-navy/20 hover:bg-fnh-navy/5 hover:text-fnh-navy disabled:cursor-not-allowed disabled:opacity-50"
+                      className="h-9 rounded-lg border border-slate-100 bg-slate-50 px-3 text-left text-xs font-semibold text-slate-700 transition-colors hover:border-fnh-navy/20 hover:bg-fnh-navy/5 hover:text-fnh-navy disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {preset.label}
                     </button>
@@ -311,25 +311,25 @@ export function DateRangePicker({
 
             {(tempRange.from || tempRange.to) && (
               <div className="space-y-3 border-t border-slate-100 pt-4">
-                <div className="text-2xs font-black text-slate-500 uppercase tracking-widest">
+                <div className="text-xs font-medium text-slate-500">
                   Selected Range
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="flex flex-col gap-1">
-                    <span className="text-slate-500 font-bold text-2xs uppercase tracking-wider">
+                    <span className="text-slate-500 font-medium text-xs">
                       From
                     </span>
-                    <span className="font-bold text-fnh-navy">
+                    <span className="font-semibold text-fnh-navy">
                       {tempRange.from
                         ? format(tempRange.from, "MMM dd, yyyy")
                         : "—"}
                     </span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-slate-500 font-bold text-2xs uppercase tracking-wider">
+                    <span className="text-slate-500 font-medium text-xs">
                       To
                     </span>
-                    <span className="font-bold text-fnh-navy">
+                    <span className="font-semibold text-fnh-navy">
                       {tempRange.to
                         ? format(tempRange.to, "MMM dd, yyyy")
                         : "—"}
@@ -341,7 +341,7 @@ export function DateRangePicker({
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="flex-1 h-9 px-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                    className="flex-1 h-9 px-3 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
                   >
                     Clear
                   </button>
@@ -349,7 +349,7 @@ export function DateRangePicker({
                     type="button"
                     onClick={handleConfirm}
                     disabled={!tempRange.from || !tempRange.to}
-                    className="flex-1 h-9 px-3 text-xs font-bold text-white bg-fnh-navy hover:bg-fnh-navy-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="flex-1 h-9 px-3 text-xs font-semibold text-white bg-fnh-navy hover:bg-fnh-navy-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     Confirm
                   </button>

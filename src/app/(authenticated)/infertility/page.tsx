@@ -7,7 +7,7 @@ import { SPRING } from "@/lib/motion";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
-import { HeartPulse, ClipboardList, FlaskConical } from "lucide-react";
+import { ClipboardList, FlaskConical } from "lucide-react";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataInfertility from "./components/AddNewData/AddNewDataInfertility";
 import EditDataInfertility from "./components/EditData/EditDataInfertility";
@@ -219,8 +219,6 @@ const InfertilityManagement = React.memo(() => {
           <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="HSI Center Patients"
-              eyebrow="HSI clinical records"
-              icon={HeartPulse}
               subtitle="Manage patient cases, partner details, and investigations."
               actions={
                 <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">

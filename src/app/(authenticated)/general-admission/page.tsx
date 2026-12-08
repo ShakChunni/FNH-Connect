@@ -5,7 +5,7 @@ import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { WorkspaceAction } from "@/components/ui/WorkspaceControls";
 import { Pagination } from "@/components/pagination/Pagination";
 import AddNewDataAdmission from "./components/AddNewData/AddNewDataAdmission";
@@ -131,8 +131,6 @@ const GeneralAdmissionPage = React.memo(() => {
           <div className="px-0.5 sm:px-2 lg:px-4">
             <PageHeader
               title="General Admission"
-              eyebrow="Admission desk"
-              icon={Building2}
               subtitle="Record admissions, review patient stays, and manage billing."
               actions={
                 <NewPatientButton onClick={openAddModal} disabled={isLoading} />

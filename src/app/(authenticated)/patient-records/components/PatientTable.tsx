@@ -31,7 +31,7 @@ const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
 const THIRD_COL_WIDTH = "w-[250px] min-w-[250px]";
 
 const EDIT_BUTTON_CLASS =
-  "inline-flex h-9 items-center gap-1.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors text-xs font-bold uppercase tracking-wider cursor-pointer";
+  "inline-flex h-9 items-center gap-1.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors text-xs font-semibold cursor-pointer";
 
 const TableSkeleton: React.FC = () => (
   <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -48,30 +48,30 @@ const TableSkeleton: React.FC = () => (
       <table className="w-full">
         <thead>
           <tr className="bg-fnh-navy text-white">
-            <th className={`px-4 py-4 ${FIRST_COL_WIDTH}`}>#</th>
+            <th className={`px-4 py-4 text-xs font-semibold uppercase tracking-wide ${FIRST_COL_WIDTH}`}>#</th>
             <th
-              className={`px-4 py-4 text-left text-xs font-semibold ${SECOND_COL_WIDTH}`}
+              className={`px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide ${SECOND_COL_WIDTH}`}
             >
               ID
             </th>
             <th
-              className={`px-4 py-4 text-left text-xs font-semibold ${THIRD_COL_WIDTH}`}
+              className={`px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide ${THIRD_COL_WIDTH}`}
             >
               Patient
             </th>
-            <th className="px-4 py-4 text-left text-xs font-semibold hidden sm:table-cell min-w-[150px]">
+            <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide hidden sm:table-cell min-w-[150px]">
               Phone
             </th>
-            <th className="px-4 py-4 text-left text-xs font-semibold hidden md:table-cell">
+            <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide hidden md:table-cell">
               Gender
             </th>
-            <th className="px-4 py-4 text-left text-xs font-semibold hidden lg:table-cell">
+            <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide hidden lg:table-cell">
               Address
             </th>
-            <th className="px-4 py-4 text-left text-xs font-semibold hidden lg:table-cell">
+            <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wide hidden lg:table-cell">
               DOB
             </th>
-            <th className="px-4 py-4 text-center text-xs font-semibold w-24">
+            <th className="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wide w-24">
               Action
             </th>
           </tr>
@@ -208,9 +208,9 @@ export const PatientTable: React.FC<PatientTableProps> = ({
     const baseClasses =
       "px-2 py-3 sm:px-4 sm:py-4 transition-colors group-hover:bg-slate-50 text-xs";
     if (index === 0)
-      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:left-0 lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-bold text-slate-500 text-center`;
+      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:left-0 lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-semibold text-slate-500 text-center`;
     if (index === 1)
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:left-[60px] lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-bold tabular-nums text-fnh-blue`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:left-[60px] lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-semibold tabular-nums text-fnh-blue`;
     if (index === 2)
       return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:left-[160px] lg:z-10 lg:bg-white group-hover:lg:bg-slate-50`;
     return baseClasses;
@@ -252,7 +252,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                         : "bg-blue-50 text-blue-500"
                     }`}
                   >
-                    <span className="font-bold text-xs">
+                    <span className="font-semibold text-xs">
                       {patient.firstName.charAt(0)}
                     </span>
                   </div>
@@ -267,7 +267,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                     )}
                   </div>
                 </div>
-                <span className="shrink-0 font-mono font-bold text-xs text-fnh-blue tabular-nums">
+                <span className="shrink-0 font-mono font-semibold text-xs text-fnh-blue tabular-nums">
                   #{patient.id.toString().padStart(4, "0")}
                 </span>
               </div>
@@ -282,7 +282,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                   <dt className="font-semibold text-slate-500">Gender</dt>
                   <dd className="mt-0.5">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-bold ${
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
                         patient.gender === "Female"
                           ? "bg-pink-50 text-pink-600"
                           : "bg-blue-50 text-blue-600"
@@ -434,7 +434,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                             : "bg-blue-50 text-blue-500"
                         }`}
                       >
-                        <span className="font-bold text-xs">
+                        <span className="font-semibold text-xs">
                           {patient.firstName.charAt(0)}
                         </span>
                       </div>
@@ -458,7 +458,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                   </td>
                   <td className={`${getCellClasses(4)} hidden md:table-cell`}>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-2xs font-bold ${
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
                         patient.gender === "Female"
                           ? "bg-pink-50 text-pink-600"
                           : "bg-blue-50 text-blue-600"

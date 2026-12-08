@@ -27,7 +27,7 @@ export default function Dashboard() {
   const viewerKey = `${user.id}-${user.role}`;
   const sources = getDashboardSources(user.role);
   const cash = (
-    <section id="cash-tracker" tabIndex={-1} className="min-w-0 scroll-mt-20 rounded-3xl lg:scroll-mt-4">
+    <section id="cash-tracker" tabIndex={-1} className="min-w-0 scroll-mt-20 rounded-2xl lg:scroll-mt-4">
       <SessionCashTracker key={viewerKey} />
     </section>
   );

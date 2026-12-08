@@ -182,7 +182,7 @@ function MedicineLookupInput({ item, onSelect, disabled }: MedicineLookupProps) 
                     <p className="truncate text-xs font-bold text-slate-900">
                       {displayName}
                     </p>
-                    <p className="truncate text-2xs text-slate-500">
+                    <p className="truncate text-xs text-slate-500">
                       {medicine.genericName}
                       {medicine.strength ? ` · ${medicine.strength}` : ""}
                       {medicine.dosageForm
@@ -238,7 +238,7 @@ function StockBadge({ stock, isOutOfStock, isShort }: StockBadgeProps) {
       className={`flex h-9 w-full items-center justify-between rounded-lg px-2.5 ring-1 ring-inset ${toneClass}`}
     >
       <Boxes className="h-3.5 w-3.5 shrink-0" />
-      <span className="text-xs font-bold tabular-nums">{stock}</span>
+      <span className="text-xs font-semibold tabular-nums">{stock}</span>
     </div>
   );
 }
@@ -267,7 +267,7 @@ function RowWarning({ item }: RowWarningProps) {
       {messages.map((message) => (
         <span
           key={message}
-          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-2xs font-semibold ring-1 ring-inset ${TONE_BADGE.warning}`}
+          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.warning}`}
         >
           <AlertTriangle className="h-2.5 w-2.5" />
           {message}
@@ -321,19 +321,19 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
             <div className="min-w-0">
               <h4 className="text-sm font-bold text-slate-800">Cart</h4>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <span className="text-2xs text-slate-500">
+                <span className="text-xs text-slate-500">
                   {items.length} item{items.length !== 1 ? "s" : ""} ·{" "}
                   {totalUnits} unit{totalUnits !== 1 ? "s" : ""}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-2xs font-semibold ring-1 ring-inset ${TONE_BADGE.success}`}
+                  className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.success}`}
                 >
                   <CheckCircle2 className="h-2.5 w-2.5" />
                   {matchedCount} matched
                 </span>
                 {unmatchedCount > 0 && (
                   <span
-                    className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-2xs font-semibold ring-1 ring-inset ${TONE_BADGE.warning}`}
+                    className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.warning}`}
                   >
                     <AlertTriangle className="h-2.5 w-2.5" />
                     {unmatchedCount} need selection
@@ -393,7 +393,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       key={item.clientId}
                       className="border-b border-slate-100 align-top last:border-b-0 hover:bg-slate-50"
                     >
-                      <td className="px-3 py-3 text-2xs font-bold text-slate-500">
+                      <td className="px-3 py-3 text-xs font-semibold text-slate-500">
                         {index + 1}
                       </td>
                       <td className="px-3 py-3">
@@ -422,7 +422,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       </td>
                       <td className="px-3 py-3">
                         {item.groupName ? (
-                          <span className="inline-flex h-9 w-full items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 text-2xs font-semibold text-blue-700">
+                          <span className="inline-flex h-9 w-full items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700">
                             <Layers className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{item.groupName}</span>
                           </span>
@@ -488,7 +488,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       </td>
                       <td className="px-3 py-3">
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-2xs font-bold text-slate-500">
+                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
                             ৳
                           </span>
                           <NumberInput
@@ -511,7 +511,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       </td>
                       <td className="px-3 py-3 text-right">
                         <div className="relative">
-                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-2xs font-bold text-blue-700">
+                          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-blue-700">
                             ৳
                           </span>
                           <div className="h-9 w-full rounded-lg border border-blue-200 bg-blue-50 pl-6 pr-2 text-right text-xs font-extrabold tabular-nums text-blue-700 leading-9">
@@ -541,7 +541,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                 <tr className="border-t-2 border-blue-200 bg-blue-50/60">
                   <td
                     colSpan={7}
-                    className="px-3 py-2.5 text-right text-xs font-bold text-slate-600 uppercase tracking-wider"
+                    className="px-3 py-2.5 text-right text-xs font-semibold text-slate-600"
                   >
                     Cart total
                   </td>
@@ -567,11 +567,11 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
               return (
                 <div
                   key={item.clientId}
-                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                  className="rounded-xl border border-slate-100 bg-white p-3"
                 >
                   <div className="mb-2.5 flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="text-xs font-medium text-slate-500">
                         #{index + 1}
                       </p>
                       <p className="truncate text-sm font-bold text-slate-800">
@@ -607,7 +607,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       />
                     ) : null}
                     {item.groupName ? (
-                      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-2xs font-semibold text-blue-700">
+                      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
                         <Layers className="h-3 w-3 shrink-0" />
                         <span className="truncate">{item.groupName}</span>
                       </span>
@@ -615,7 +615,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     <div>
-                      <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="mb-1 text-xs font-medium text-slate-500">
                         Qty
                       </p>
                       <div className="flex items-center overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm h-9">
@@ -669,11 +669,11 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       </div>
                     </div>
                     <div>
-                      <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="mb-1 text-xs font-medium text-slate-500">
                         Unit Price
                       </p>
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-2xs font-bold text-slate-500">
+                        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
                           ৳
                         </span>
                         <NumberInput
@@ -695,7 +695,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                       </div>
                     </div>
                     <div>
-                      <p className="mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="mb-1 text-xs font-medium text-slate-500">
                         Total
                       </p>
                       <div className="h-9 w-full rounded-lg border border-blue-200 bg-blue-50 pl-2 pr-2 text-right text-xs font-extrabold tabular-nums text-blue-700 leading-9">

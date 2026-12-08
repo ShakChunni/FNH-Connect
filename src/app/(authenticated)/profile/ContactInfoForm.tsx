@@ -125,7 +125,7 @@ export function ContactInfoForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-black text-fnh-navy-dark">
+          <h4 className="text-sm font-bold text-fnh-navy-dark">
             Contact Information
           </h4>
           <p className="text-xs text-slate-500">
@@ -161,7 +161,7 @@ export function ContactInfoForm({
       <div className="space-y-1.5">
         <label
           htmlFor="profileEmail"
-          className="block text-xs font-black uppercase tracking-wider text-fnh-navy-dark/80"
+          className="block text-xs font-medium text-slate-500"
         >
           Email
         </label>
@@ -188,7 +188,7 @@ export function ContactInfoForm({
       <div className="space-y-1.5">
         <label
           htmlFor="profilePhoneNumber"
-          className="block text-xs font-black uppercase tracking-wider text-fnh-navy-dark/80"
+          className="block text-xs font-medium text-slate-500"
         >
           Phone
         </label>
@@ -218,7 +218,7 @@ export function ContactInfoForm({
             type="button"
             onClick={handleCancelEditing}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <X className="h-4 w-4" />
             Cancel
@@ -227,7 +227,7 @@ export function ContactInfoForm({
             type="submit"
             disabled={isLoading}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black text-white transition-colors",
+              "flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition-colors",
               isLoading
                 ? "cursor-not-allowed bg-blue-600/70"
                 : "bg-blue-600 shadow-sm hover:bg-blue-700",

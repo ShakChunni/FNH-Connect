@@ -105,7 +105,7 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[95%] sm:max-w-5xl h-[90vh] rounded-3xl overflow-hidden flex flex-col"
+      className="w-full max-w-[95%] sm:max-w-5xl h-[90vh] rounded-2xl overflow-hidden flex flex-col"
     >
       <ModalHeader
         icon={Wallet}
@@ -123,57 +123,57 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
             {/* Header Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">
                   Staff Member
                 </p>
                 <div className="flex items-center gap-2">
-                  <User size={14} className="text-indigo-500 shrink-0" />
+                  <User size={14} className="text-clinic shrink-0" />
                   <p className="font-bold text-slate-900 text-sm sm:text-base truncate">
                     {shift.staff.fullName}
                   </p>
                 </div>
-                <p className="text-2xs sm:text-2xs text-slate-500 ml-5.5 uppercase tracking-tighter">
+                <p className="text-xs text-slate-500 ml-5.5">
                   {shift.staff.role}
                 </p>
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">
                   Shift Timing
                 </p>
                 <div className="flex items-center gap-2">
                   <Clock size={14} className="text-blue-500 shrink-0" />
-                  <p className="font-bold text-slate-900 text-2xs sm:text-[13px]">
+                  <p className="font-bold text-slate-900 text-xs sm:text-[13px]">
                     {formatDate(shift.startTime)}
                   </p>
                 </div>
                 {shift.endTime ? (
-                  <p className="text-2xs sm:text-2xs text-slate-500 ml-5.5">
+                  <p className="text-xs text-slate-500 ml-5.5">
                     To {formatDate(shift.endTime)}
                   </p>
                 ) : (
-                  <p className="text-2xs font-black text-emerald-700 ml-5.5 uppercase">
+                  <p className="text-xs font-semibold text-emerald-700 ml-5.5">
                     Ongoing
                   </p>
                 )}
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">
                   Opening Cash
                 </p>
-                <p className="text-base sm:text-lg font-black text-slate-900 tabular-nums">
+                <p className="text-base sm:text-lg font-bold text-slate-900 tabular-nums">
                   {formatCurrency(shift.openingCash)}
                 </p>
               </div>
 
-              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm transition-colors  border-l-4 border-l-indigo-500">
-                <p className="text-2xs sm:text-2xs font-black text-slate-500 uppercase tracking-widest mb-1 sm:mb-2">
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm transition-colors  border-l-4 border-l-clinic">
+                <p className="text-xs font-medium text-slate-500 mb-1 sm:mb-2">
                   Final Variance
                 </p>
                 <div
                   className={cn(
-                    "text-base sm:text-lg font-black tabular-nums",
+                    "text-base sm:text-lg font-bold tabular-nums",
                     shift.variance === 0 ? "text-emerald-700" : "text-rose-600"
                   )}
                 >
@@ -186,14 +186,14 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-4 space-y-4">
                 <div className="bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 shadow-sm">
-                  <h5 className="text-2xs sm:text-xs font-black text-slate-900 mb-5 flex items-center gap-2 uppercase tracking-wider">
-                    <FileText size={16} className="text-indigo-600" />
+                  <h5 className="text-xs font-semibold text-slate-900 mb-5 flex items-center gap-2">
+                    <FileText size={16} className="text-clinic" />
                     Session Summary
                   </h5>
 
                   <div className="space-y-4">
                     <div className="flex justify-between items-center pb-3 border-b border-slate-50">
-                      <span className="text-2xs sm:text-xs font-medium text-slate-500 uppercase tracking-tight">
+                      <span className="text-xs font-medium text-slate-500">
                         Collections
                       </span>
                       <span className="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">
@@ -201,18 +201,18 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
                       </span>
                     </div>
                     <div className="flex justify-between items-center pb-3 border-b border-slate-50">
-                      <span className="text-2xs sm:text-xs font-medium text-slate-500 uppercase tracking-tight">
+                      <span className="text-xs font-medium text-slate-500">
                         Refunds
                       </span>
                       <span className="text-xs sm:text-sm font-bold text-rose-600 tabular-nums">
                         -{formatCurrency(shift.totalRefunded)}
                       </span>
                     </div>
-                    <div className="mt-4 p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 flex justify-between items-center">
-                      <span className="text-2xs sm:text-2xs font-black text-indigo-700 uppercase tracking-widest">
+                    <div className="mt-4 p-3 rounded-xl bg-clinic-soft border border-clinic-line flex justify-between items-center">
+                      <span className="text-xs font-semibold text-clinic-ink">
                         Expected System Cash
                       </span>
-                      <span className="text-sm sm:text-base font-black text-indigo-700 tabular-nums">
+                      <span className="text-sm sm:text-base font-bold text-clinic-ink tabular-nums">
                         {formatCurrency(shift.systemCash)}
                       </span>
                     </div>
@@ -222,11 +222,11 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
                     <div className="mt-6 p-3 sm:p-4 bg-amber-50 rounded-xl border border-amber-100">
                       <div className="flex items-center gap-2 mb-1.5">
                         <AlertTriangle size={12} className="text-amber-700" />
-                        <p className="text-2xs sm:text-2xs font-black text-amber-700 uppercase tracking-widest">
+                        <p className="text-xs font-semibold text-amber-700">
                           Shift Notes
                         </p>
                       </div>
-                      <p className="text-2xs sm:text-xs text-amber-800 italic leading-relaxed font-medium">
+                      <p className="text-xs text-amber-800 italic leading-relaxed font-medium">
                         {shift.notes}
                       </p>
                     </div>
@@ -238,11 +238,11 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
               <div className="lg:col-span-8">
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col min-h-[400px]">
                   <div className="px-5 py-3 sm:px-6 sm:py-4 bg-fnh-navy flex items-center justify-between">
-                    <h5 className="text-2xs sm:text-xs font-black text-white uppercase tracking-widest flex items-center gap-2">
+                    <h5 className="text-xs font-semibold text-white flex items-center gap-2">
                       <Receipt size={16} />
                       Cash Movements
                     </h5>
-                    <span className="bg-white/20 text-white text-2xs sm:text-2xs font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">
+                    <span className="bg-white/20 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
                       {shift.cashMovements.length} Movements
                     </span>
                   </div>
@@ -286,13 +286,13 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
                                       .replace(/\b\w/g, (l) => l.toUpperCase())}
                                   </p>
                                   {movement.payment && (
-                                    <p className="text-2xs sm:text-xs text-slate-500">
+                                    <p className="text-xs text-slate-500">
                                       Receipt {movement.payment.receiptNumber} ·{" "}
                                       {movement.payment.patientAccount.patient.fullName}
                                     </p>
                                   )}
                                   {movement.description && (
-                                    <p className="text-2xs sm:text-xs text-slate-500 truncate">
+                                    <p className="text-xs text-slate-500 truncate">
                                       {movement.description}
                                     </p>
                                   )}
@@ -300,7 +300,7 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
                                 <div className="text-left sm:text-right shrink-0">
                                   <p
                                     className={cn(
-                                      "text-sm sm:text-base font-black tabular-nums",
+                                      "text-sm sm:text-base font-bold tabular-nums",
                                       movement.movementType === "REFUND"
                                         ? "text-rose-600"
                                         : "text-emerald-700"
@@ -309,7 +309,7 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
                                     {movement.movementType === "REFUND" ? "-" : "+"}
                                     {formatCurrency(Number(movement.amount))}
                                   </p>
-                                  <p className="text-2xs sm:text-2xs text-slate-500">
+                                  <p className="text-xs text-slate-500">
                                     {formatDate(movement.timestamp)}
                                   </p>
                                 </div>
@@ -328,11 +328,11 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
             {shift.payments && shift.payments.length > 0 && (
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="px-5 py-3 sm:px-6 sm:py-4 bg-fnh-navy flex items-center justify-between">
-                  <h5 className="text-2xs sm:text-xs font-black text-white uppercase tracking-widest flex items-center gap-2">
+                  <h5 className="text-xs font-semibold text-white flex items-center gap-2">
                     <Stethoscope size={16} />
                     HSI Center Payments
                   </h5>
-                  <span className="bg-white/20 text-white text-2xs sm:text-2xs font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">
+                  <span className="bg-white/20 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
                     {shift.payments.length} Payments
                   </span>
                 </div>
@@ -390,7 +390,7 @@ export const ShiftDetailModal: React.FC<ShiftDetailModalProps> = ({
       <div className="border-t border-slate-100 bg-white px-6 sm:px-8 py-4 sm:py-5 flex justify-end">
         <button
           onClick={onClose}
-          className="w-full sm:w-auto px-6 py-2 border border-slate-300 bg-white text-slate-700 rounded-xl text-xs sm:text-sm font-black uppercase tracking-widest hover:bg-slate-50 transition-colors  cursor-pointer"
+          className="w-full sm:w-auto px-6 py-2 border border-slate-300 bg-white text-slate-700 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors  cursor-pointer"
         >
           Close
         </button>

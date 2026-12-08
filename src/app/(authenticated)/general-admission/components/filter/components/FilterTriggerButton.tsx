@@ -58,7 +58,7 @@ export const FilterTriggerButton: React.FC<FilterTriggerButtonProps> = ({
         <span
           className="absolute -top-1.5 -right-1.5 flex items-center justify-center
             min-w-[20px] h-5 px-1.5
-            bg-clinic text-white text-2xs font-bold tabular-nums
+            bg-clinic text-white text-xs font-semibold tabular-nums
             rounded-full shadow-xs animate-in zoom-in-50 duration-150"
         >
           {activeCount}

@@ -239,7 +239,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
             exit="exit"
           >
             <motion.div
-              className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[45%] lg:max-w-[40%] p-6 sm:p-8"
+              className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[45%] lg:max-w-[40%] p-6 sm:p-8"
               variants={modalVariants}
               initial="hidden"
               animate="visible"
@@ -258,7 +258,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
 
                 <div className="space-y-3 mb-6">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-left">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-slate-500 mb-1">
                       Username
                     </p>
                     <p className="text-sm font-bold text-slate-900">
@@ -266,7 +266,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                     </p>
                   </div>
                   <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 text-left">
-                    <p className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">
+                    <p className="text-xs font-medium text-amber-700 mb-1">
                       Password
                     </p>
                     <div className="flex items-center justify-between gap-2">
@@ -315,7 +315,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
         >
           <motion.div
             ref={popupRef}
-            className="bg-white rounded-3xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[60%] lg:max-w-[50%] xl:max-w-[45%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
+            className="bg-white rounded-2xl shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[60%] lg:max-w-[50%] xl:max-w-[45%] h-auto max-h-[95%] sm:max-h-[90%] flex flex-col"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -364,12 +364,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Staff Selection / Creation */}
-                <div className="bg-indigo-50/50 rounded-2xl p-4 sm:p-5 border border-indigo-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
-                      <UserPlus className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <UserPlus className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-indigo-900">
+                    <h3 className="text-sm font-bold text-clinic-ink">
                       {linkExisting ? "Select Staff Member" : "Staff Details"}
                     </h3>
                   </div>
@@ -548,12 +548,12 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Roles Section */}
-                <div className="bg-purple-50/50 rounded-2xl p-4 sm:p-5 border border-purple-100">
+                <div className="bg-clinic-soft rounded-2xl p-4 sm:p-5 border border-clinic-line">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <UserPlus className="w-4 h-4 text-purple-600" />
+                    <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center">
+                      <UserPlus className="w-4 h-4 text-clinic" />
                     </div>
-                    <h3 className="text-sm font-bold text-purple-900">Roles</h3>
+                    <h3 className="text-sm font-bold text-clinic-ink">Roles</h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

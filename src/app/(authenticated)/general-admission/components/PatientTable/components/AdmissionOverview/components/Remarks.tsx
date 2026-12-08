@@ -13,7 +13,7 @@ export const Remarks: React.FC<RemarksProps> = ({ remarks }) => {
       {/* Header */}
       <div className="bg-amber-100 px-3 py-2.5 sm:px-5 sm:py-4 flex items-center gap-2">
         <MessageSquare size={14} className="text-amber-900 sm:w-4 sm:h-4" />
-        <h4 className="text-2xs sm:text-sm font-bold text-amber-900 uppercase tracking-wide">
+        <h4 className="text-xs sm:text-sm font-semibold text-amber-900">
           Remarks
         </h4>
       </div>

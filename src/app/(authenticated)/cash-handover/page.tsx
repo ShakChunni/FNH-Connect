@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { ArrowLeftRight, ArrowUpRight, Baby, Building2, RefreshCw, Wallet } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Baby, Building2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/lib/axios";
 import { formatBDT } from "@/lib/timezone";
@@ -25,7 +25,7 @@ function LedgerCard({ side, data }: { side: "general" | "hsi"; data: Ledger }) {
     { label: "Collections", value: data.collected }, { label: "Refunds", value: data.refunded },
     { label: hsi ? "Net moved in" : "Net moved out", value: data.transferred },
   ];
-  return <section aria-label={hsi ? "HSI Center ledger" : "General ledger"} className="min-w-0 overflow-hidden rounded-[1.7rem] border border-slate-200 bg-white shadow-sm">
+  return <section aria-label={hsi ? "HSI Center ledger" : "General ledger"} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div className={`p-5 sm:p-6 ${hsi ? "bg-emerald-950 text-emerald-50" : "bg-slate-900 text-slate-50"}`}>
       <div className="flex items-center gap-3"><span className="rounded-xl bg-white/15 p-2.5"><Icon size={20} /></span><div><h2 className="text-lg font-semibold">{hsi ? "HSI Center" : "General"}</h2><p className="text-xs text-white/70">{data.shifts.length} {data.shifts.length === 1 ? "shift" : "shifts"} in view</p></div></div>
       <p className="mt-5 text-sm text-white/80">Expected cash</p>
@@ -60,9 +60,9 @@ export default function CashHandoverPage() {
   const error = isAxiosError(snapshot.error) ? snapshot.error.response?.data?.error : undefined;
   return <div className="bg-fnh-porcelain px-2 pb-6 sm:px-4">
     <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
-      <header className="rounded-[1.8rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <header className="clinic-page-heading rounded-2xl border border-clinic-line p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div><div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-800"><Wallet size={15} /> Front desk</div><h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Cash handover</h1><p className="mt-2 max-w-xl text-sm text-slate-600">Review your shift cash before handover. General and HSI keep separate balances.</p></div>
+          <div><h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Cash handover</h1><p className="mt-2 max-w-xl text-sm text-slate-600">Review your shift cash before handover. General and HSI keep separate balances.</p></div>
           <button type="button" onClick={() => void snapshot.refetch()} disabled={snapshot.isFetching} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"><RefreshCw size={15} className={snapshot.isFetching ? "motion-safe:animate-spin" : ""} /> Refresh</button>
         </div>
         <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Shift period">{periods.map(option => <button type="button" key={option.value} aria-pressed={period === option.value} onClick={() => setPeriod(option.value)} className={`min-h-10 rounded-xl px-3 text-sm font-medium ${period === option.value ? "bg-slate-900 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}>{option.name}</button>)}</div>
@@ -75,7 +75,7 @@ export default function CashHandoverPage() {
           {snapshot.data.general && <LedgerCard side="general" data={snapshot.data.general} />}
           {snapshot.data.hsi && <LedgerCard side="hsi" data={snapshot.data.hsi} />}
         </div>
-        <section className="rounded-[1.7rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center gap-3"><ArrowLeftRight aria-hidden size={20} className="text-teal-700" /><div><h2 className="font-semibold text-slate-950">Transfers between ledgers</h2><p className="text-sm text-slate-600">Select an entry to see the receipt reference and affected shifts.</p></div></div>
           {!snapshot.data.transfers.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No transferred cash in these shifts.</p>}
           <div className="space-y-2">{snapshot.data.transfers.map(transfer => <details key={transfer.id} className="rounded-xl border border-slate-200 p-3 text-sm">

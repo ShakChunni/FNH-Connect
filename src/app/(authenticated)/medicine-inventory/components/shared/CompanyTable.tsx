@@ -111,7 +111,7 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
     <>
       <div className="clinic-panel overflow-hidden">
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <p className="text-xs font-medium text-slate-500">
             {total} compan{total !== 1 ? "ies" : "y"}
           </p>
         </div>

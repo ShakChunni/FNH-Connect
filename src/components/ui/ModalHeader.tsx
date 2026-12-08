@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 interface ModalHeaderProps {
   /** Icon component to display */
   icon: React.ElementType;
-  /** Icon tint: 'blue' | 'indigo' | 'purple' | 'green' | 'red' | 'teal' */
+  /** Icon tint. 'indigo' and 'purple' render as the portal accent. */
   iconColor?: "blue" | "indigo" | "purple" | "green" | "red" | "teal" | "portal";
   /** Main title text */
   title: string;
@@ -24,8 +24,9 @@ interface ModalHeaderProps {
 
 const iconTints = {
   blue: "bg-blue-50 text-blue-600 ring-blue-100",
-  indigo: "bg-indigo-50 text-indigo-600 ring-indigo-100",
-  purple: "bg-purple-50 text-purple-600 ring-purple-100",
+  // indigo/purple are kept as names for older callers; both follow the portal accent now
+  indigo: "bg-clinic-soft text-clinic-ink ring-clinic-line",
+  purple: "bg-clinic-soft text-clinic-ink ring-clinic-line",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   red: "bg-red-50 text-red-600 ring-red-100",
   teal: "bg-teal-50 text-teal-700 ring-teal-100",

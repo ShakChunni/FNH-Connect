@@ -64,7 +64,7 @@ function ReportTriggerButton({
         className="min-w-[220px]"
       >
         <div className="py-2">
-          <div className="px-3 py-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="px-3 py-2 text-xs font-medium text-slate-500">
             Generate Report
           </div>
           <button
@@ -72,7 +72,7 @@ function ReportTriggerButton({
             onClick={() => handleAction(onGenerateSummary)}
             className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100"
           >
-            <BarChart3 className="h-4 w-4 text-indigo-500" />
+            <BarChart3 className="h-4 w-4 text-clinic" />
             <span>
               <span className="block font-medium">Summary Report</span>
               <span className="block text-xs text-slate-500">Overview stats & counts</span>
@@ -130,7 +130,7 @@ export default function DoctorChamberSearch({
       <SlidersHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
       <span>Filters</span>
       {activeFilterCount > 0 && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-fnh-blue px-1.5 text-xs font-bold text-white shadow-sm">
+        <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-fnh-blue px-1.5 text-xs font-semibold text-white shadow-sm">
           {activeFilterCount}
         </span>
       )}

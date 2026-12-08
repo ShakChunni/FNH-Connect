@@ -96,7 +96,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
                 <span className="block font-medium text-fnh-navy-dark">
                   Summary
                 </span>
-                <span className="block text-2xs text-slate-500">
+                <span className="block text-xs text-slate-500">
                   Quick overview
                 </span>
               </div>
@@ -117,7 +117,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
                   <span className="block font-medium text-emerald-700">
                     Detailed
                   </span>
-                  <span className="block text-2xs text-slate-500">
+                  <span className="block text-xs text-slate-500">
                     With patient names
                   </span>
                 </div>

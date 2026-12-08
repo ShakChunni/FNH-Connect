@@ -152,7 +152,7 @@ export function PasswordGenerator({
               <WandSparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-black text-fnh-navy-dark">
+              <p className="text-sm font-bold text-fnh-navy-dark">
                 Password Generator
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-500">
@@ -192,7 +192,7 @@ export function PasswordGenerator({
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="mt-2 text-2xs font-medium text-emerald-800">
+              <p className="mt-2 text-xs font-medium text-emerald-800">
                 This password has been filled into the new password fields.
               </p>
             </div>

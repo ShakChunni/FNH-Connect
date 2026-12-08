@@ -53,7 +53,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
     return (
       <div className="h-full min-h-[350px] flex flex-col items-center justify-center text-slate-500">
         <Receipt size={48} className="mb-4 opacity-10" />
-        <p className="text-sm font-bold uppercase tracking-widest text-slate-500">
+        <p className="text-sm font-bold text-slate-500">
           No infertility movements
         </p>
       </div>
@@ -99,7 +99,7 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
 
                     <div className="space-y-1 sm:space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <p className="text-2xs sm:text-xs font-black text-slate-900 uppercase tracking-tight truncate">
+                        <p className="text-xs font-semibold text-slate-900 tracking-tight truncate">
                           {movement.description || movement.movementType.replace("_", " ")}
                         </p>
                       </div>
@@ -107,13 +107,13 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                       {patient && (
                         <div className="flex items-center gap-1.5">
                           <User size={10} className="text-fnh-blue" />
-                          <p className="text-2xs font-bold text-slate-700 truncate">
+                          <p className="text-xs font-semibold text-slate-700 truncate">
                             {patient.fullName}
                           </p>
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1 text-2xs text-slate-500 font-medium italic">
+                      <div className="flex items-center gap-1 text-xs text-slate-500 font-medium italic">
                         <Clock size={10} />
                         {formatTime(movement.timestamp)}
                       </div>
@@ -121,11 +121,11 @@ const CashMovementLog: React.FC<CashMovementLogProps> = ({ movements }) => {
                   </div>
 
                   <div className="text-right">
-                    <p className={cn("text-sm sm:text-base font-black font-mono tabular-nums leading-none", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-slate-900")}>
+                    <p className={cn("text-sm sm:text-base font-bold font-mono tabular-nums leading-none", isCollection ? "text-emerald-700" : isRefund ? "text-red-700" : "text-slate-900")}>
                       {isCollection ? "+" : isRefund ? "-" : ""}
                       {formatCurrency(movement.amount)}
                     </p>
-                    <p className="text-2xs font-black text-slate-500 tracking-wider mt-1 uppercase">BDT</p>
+                    <p className="text-xs font-medium text-slate-500 mt-1">BDT</p>
                   </div>
                 </div>
               </motion.div>

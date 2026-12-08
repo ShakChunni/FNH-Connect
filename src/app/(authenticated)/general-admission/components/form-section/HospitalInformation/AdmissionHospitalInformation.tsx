@@ -40,7 +40,7 @@ const AdmissionHospitalInformation: React.FC<
                 Hospital Information
               </h3>
             </div>
-            <p className="text-blue-700 text-2xs sm:text-xs font-medium leading-tight transition-colors mt-1">
+            <p className="text-blue-700 text-xs font-medium leading-tight transition-colors mt-1">
               {readonly ? "Referring hospital details" : getDescription()}
             </p>
           </div>

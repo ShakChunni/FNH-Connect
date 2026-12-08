@@ -105,7 +105,7 @@ export const FilterDrawerShell: React.FC<FilterDrawerShellProps> = ({
             {/* Slide-out Drawer */}
             <motion.aside
               variants={drawerVariants}
-              className="clinic-drawer fixed inset-y-0 right-0 z-[100001] flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden sm:w-[min(410px,calc(100vw-1rem))] sm:rounded-l-[1.75rem]"
+              className="clinic-drawer fixed inset-y-0 right-0 z-[100001] flex h-dvh max-h-dvh w-full max-w-full flex-col overflow-hidden sm:w-[min(410px,calc(100vw-1rem))] sm:rounded-l-2xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
@@ -125,7 +125,7 @@ export const FilterDrawerShell: React.FC<FilterDrawerShellProps> = ({
                         {title}
                       </h2>
                       {activeCount > 0 && (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-clinic px-1.5 text-[11px] font-bold text-white tabular-nums">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-clinic px-1.5 text-xs font-semibold text-white tabular-nums">
                           {activeCount}
                         </span>
                       )}
@@ -173,7 +173,7 @@ export const FilterDrawerShell: React.FC<FilterDrawerShellProps> = ({
                   >
                     <span>{applyLabel}</span>
                     {activeCount > 0 && (
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[11px] font-bold text-white tabular-nums">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-xs font-semibold text-white tabular-nums">
                         {activeCount}
                       </span>
                     )}

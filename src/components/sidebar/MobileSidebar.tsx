@@ -144,7 +144,7 @@ export default function MobileSidebar() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-2.5 border-b border-clinic-line bg-white/95 px-3 text-slate-900 backdrop-blur-xs lg:hidden"
+        className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-2.5 border-b border-clinic-line bg-white px-3 text-slate-900 lg:hidden"
       >
         <button
           ref={toggleRef}
@@ -162,7 +162,7 @@ export default function MobileSidebar() {
             {portal === "infertility" ? "HSI Center" : "FNH Connect"}
           </span>
         </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-clinic-line bg-clinic-soft px-2.5 py-1 text-[11px] font-semibold text-clinic-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-clinic-line bg-clinic-soft px-2.5 py-1 text-xs font-semibold text-clinic-ink">
           <span aria-hidden className="size-1.5 rounded-full bg-clinic" />
           {portal === "infertility" ? "HSI portal" : "General"}
         </span>
@@ -192,7 +192,7 @@ export default function MobileSidebar() {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={DRAWER_TRANSITION}
-            className="clinic-rail fixed top-0 left-0 z-50 h-dvh w-full max-w-[19.5rem] rounded-r-[1.5rem] text-white shadow-2xl lg:hidden"
+            className="clinic-rail fixed top-0 left-0 z-50 h-dvh w-full max-w-[19.5rem] rounded-r-2xl text-white shadow-2xl lg:hidden"
           >
             <nav className="flex h-full flex-col gap-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
               {/* First Container: Logo, Text, and Navigation */}
@@ -222,7 +222,7 @@ export default function MobileSidebar() {
                       <div className="truncate text-sm font-semibold text-white">
                         {portal === "infertility" ? "HSI Center" : "FNH Connect"}
                       </div>
-                      <div className="truncate text-[11px] font-medium text-white/55">
+                      <div className="truncate text-xs font-medium text-white/55">
                         {portal === "infertility" ? "Fertility portal" : "Hospital portal"}
                       </div>
                     </div>
@@ -238,7 +238,7 @@ export default function MobileSidebar() {
                   </button>
                 </div>
 
-                <p className="px-2 pb-2 text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">
+                <p className="px-2 pb-2 text-xs font-medium text-white/45">
                   Workspace
                 </p>
 
@@ -308,7 +308,7 @@ export default function MobileSidebar() {
                         <p className="truncate text-sm font-semibold leading-tight text-white">
                           {displayName}
                         </p>
-                        <p className="mt-0.5 truncate text-[11px] font-medium text-white/55">
+                        <p className="mt-0.5 truncate text-xs font-medium text-white/55">
                           {getRoleDisplayName(user.role)}
                         </p>
                       </div>
@@ -354,7 +354,7 @@ export default function MobileSidebar() {
           )}
           <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-sm text-amber-800 font-medium">
-              ⚠️ This will log you out from ALL devices
+              This will log you out from ALL devices
             </p>
             <p className="text-xs text-amber-700 mt-1">
               Ending your shift will invalidate all your active sessions across

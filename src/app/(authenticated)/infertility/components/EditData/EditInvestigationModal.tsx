@@ -153,7 +153,7 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Edit Investigation"
-            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-3xl max-w-4xl"
+            className="clinic-dialog flex h-[min(94dvh,58rem)] w-[calc(100%-1rem)] min-w-0 flex-col rounded-2xl bg-white sm:rounded-2xl max-w-4xl"
             onClick={(e) => e.stopPropagation()}
             variants={modalVariants}
             initial="hidden"
@@ -173,15 +173,15 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
               <div className="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-100">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div>
-                    <p className="text-2xs font-bold text-slate-500 uppercase tracking-wider">Patient Name</p>
+                    <p className="text-xs font-medium text-slate-500">Patient Name</p>
                     <p className="text-sm font-semibold text-slate-700">{investigationData.patientFullName}</p>
                   </div>
                   <div>
-                    <p className="text-2xs font-bold text-slate-500 uppercase tracking-wider">Case Number</p>
+                    <p className="text-xs font-medium text-slate-500">Case Number</p>
                     <p className="text-sm font-semibold text-slate-700">{investigationData.caseNumber}</p>
                   </div>
                   <div>
-                    <p className="text-2xs font-bold text-slate-500 uppercase tracking-wider">Test Date</p>
+                    <p className="text-xs font-medium text-slate-500">Test Date</p>
                     <p className="text-sm font-semibold text-slate-700">
                       {formatBDT(investigationData.testDate, "d MMM yyyy")}
                     </p>

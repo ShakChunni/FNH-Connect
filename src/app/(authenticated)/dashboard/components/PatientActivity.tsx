@@ -31,7 +31,7 @@ export function PatientActivity({ sources, workload, isLoading }: {
     .slice(0, 6) ?? [];
 
   return (
-    <section aria-labelledby="patient-activity-title" aria-busy={isLoading} className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+    <section aria-labelledby="patient-activity-title" aria-busy={isLoading} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
       <div className="px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -76,13 +76,13 @@ export function PatientActivity({ sources, workload, isLoading }: {
                   <p className="text-sm leading-tight font-semibold break-words text-slate-900">{item.name}</p>
                   <p className="mt-1 text-xs text-slate-600">
                     {item.department ?? DASHBOARD_WORKSPACES[item.source].label}
-                    <span className="ml-1.5 inline-block font-mono text-[11px] text-slate-600">{item.reference}</span>
+                    <span className="ml-1.5 inline-block font-mono text-xs text-slate-600">{item.reference}</span>
                   </p>
                   <time dateTime={item.date} className="mt-1 inline-flex items-center gap-1 text-xs text-slate-600">
                     <Clock3 aria-hidden size={12} /> {formatBDT(item.date, "d MMM, h:mm a")}
                   </time>
                 </div>
-                <span className={`max-w-24 rounded-lg px-1.5 py-1 text-center text-[11px] leading-snug font-medium sm:max-w-32 sm:px-2 ${status.style}`}>{status.label}</span>
+                <span className={`max-w-24 rounded-lg px-1.5 py-1 text-center text-xs leading-snug font-medium sm:max-w-32 sm:px-2 ${status.style}`}>{status.label}</span>
               </li>
             );
           })}

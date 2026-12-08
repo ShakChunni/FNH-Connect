@@ -241,7 +241,7 @@ export default function DoctorChamberPage() {
           )}
 
           <div className="px-0 sm:px-2 lg:px-4">
-            <div className="mb-4 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm sm:mb-8 sm:rounded-3xl">
+            <div className="mb-4 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm sm:mb-8 sm:rounded-2xl">
               {error ? (
                 <div role="alert" className="p-8 text-center">
                   <p className="text-sm font-medium text-red-700">Could not load chamber patients.</p>

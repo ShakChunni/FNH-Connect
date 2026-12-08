@@ -121,7 +121,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses =
-      "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4 text-2xs sm:text-xs text-slate-900 whitespace-nowrap transition-colors";
+      "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4 text-xs text-slate-900 whitespace-nowrap transition-colors";
 
     if (headerIndex === 0) {
       return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
@@ -150,7 +150,7 @@ const TableRow: React.FC<TableRowProps> = ({
             <button type="button" onClick={() => onPatientClick?.(row)} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-left font-semibold text-slate-900 hover:text-clinic-ink hover:underline">
               {row.patientFullName}
             </button>
-            <div className="text-2xs text-slate-500 leading-none mt-0.5">
+            <div className="text-xs text-slate-500 leading-none mt-0.5">
               {row.patientGender}
               {row.patientAge ? `, ${row.patientAge}y` : ""}
             </div>
@@ -172,7 +172,7 @@ const TableRow: React.FC<TableRowProps> = ({
           <div>
             <span className="text-slate-700">{row.doctorName}</span>
             {row.doctorSpecialization && (
-              <div className="text-2xs text-slate-500">
+              <div className="text-xs text-slate-500">
                 {row.doctorSpecialization}
               </div>
             )}

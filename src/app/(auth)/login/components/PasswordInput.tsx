@@ -60,7 +60,7 @@ export function PasswordInput({
     <div className="space-y-1 relative">
       <label
         htmlFor={inputId}
-        className="block text-sm font-bold text-white/80 ml-1 uppercase tracking-wider"
+        className="block text-sm font-bold text-white/80 ml-1"
       >
         Password
       </label>

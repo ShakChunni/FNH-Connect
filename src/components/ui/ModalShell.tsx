@@ -24,7 +24,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   onClose,
   children,
   ariaLabel,
-  className = "w-full max-w-5xl h-[92dvh] sm:h-[90%] rounded-2xl sm:rounded-3xl",
+  className = "w-full max-w-5xl h-[92dvh] sm:h-[90%] rounded-2xl",
 }) => {
   const mounted = useMounted();
   const isLockedRef = useRef(false);

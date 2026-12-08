@@ -50,7 +50,7 @@ const ActionTypeFilter: React.FC<ActionTypeFilterProps> = ({
         className={cn(
           "flex items-center justify-between gap-2 px-3 py-2 w-full sm:w-[140px]",
           "bg-slate-50/50 border border-slate-100 rounded-xl",
-          "text-2xs sm:text-xs font-bold",
+          "text-xs font-semibold",
           "focus:outline-none focus:ring-2 focus:ring-fnh-blue/20",
           "transition-colors cursor-pointer",
           "disabled:opacity-50 disabled:cursor-not-allowed",
@@ -96,7 +96,7 @@ const ActionTypeFilter: React.FC<ActionTypeFilterProps> = ({
                 onClick={() => handleSelect(action)}
                 className={cn(
                   "w-full flex items-center justify-between gap-2 px-3 py-2 text-left",
-                  "text-2xs sm:text-xs font-medium",
+                  "text-xs font-medium",
                   "hover:bg-slate-50 transition-colors cursor-pointer",
                   isSelected && "bg-fnh-blue/5"
                 )}
@@ -109,7 +109,7 @@ const ActionTypeFilter: React.FC<ActionTypeFilterProps> = ({
                     />
                   )}
                   <span
-                    className={cn("truncate", isSelected ? "font-bold" : "")}
+                    className={cn("truncate", isSelected ? "font-semibold" : "")}
                   >
                     {action === "All" ? "All Actions" : formatActionLabel(action)}
                   </span>

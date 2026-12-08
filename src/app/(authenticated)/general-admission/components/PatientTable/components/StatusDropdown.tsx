@@ -76,7 +76,7 @@ const StatusDropdown: React.FC<StatusDropdownProps> = ({
       >
         {/* Header */}
         <div className="px-2.5 py-1.5 border-b border-slate-100 bg-slate-50">
-          <p className="text-2xs font-bold text-slate-500 uppercase tracking-wider">
+          <p className="text-xs font-medium text-slate-500">
             Change Status
           </p>
         </div>

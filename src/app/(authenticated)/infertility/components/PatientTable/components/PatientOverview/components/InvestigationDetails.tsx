@@ -86,10 +86,10 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
         key: "PATIENT" as const,
         title: "Patient Investigations",
         description: "Tests ordered directly for the infertility patient.",
-        icon: <UserRound size={14} className="text-indigo-700" />,
-        accentClassName: "bg-indigo-50 text-indigo-700",
-        badgeClassName: "bg-indigo-100 text-indigo-700",
-        borderClassName: "border-indigo-100",
+        icon: <UserRound size={14} className="text-clinic-ink" />,
+        accentClassName: "bg-clinic-soft text-clinic-ink",
+        badgeClassName: "bg-clinic-tint text-clinic-ink",
+        borderClassName: "border-clinic-line",
         items: patientItems,
       },
       {
@@ -127,11 +127,11 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
       <div className="flex items-center justify-between bg-fnh-navy px-3 py-2.5 sm:px-5 sm:py-4">
         <div className="flex items-center gap-2">
           <Beaker size={14} className="text-white sm:h-4 sm:w-4" />
-          <h4 className="text-2xs font-bold uppercase tracking-wide text-white sm:text-sm">
+          <h4 className="text-xs font-semibold text-white sm:text-sm">
             Investigations Ordered
           </h4>
         </div>
-        <span className="rounded-md bg-white/20 px-2 py-0.5 text-2xs font-bold text-white sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs">
+        <span className="rounded-md bg-white/20 px-2 py-0.5 text-xs font-semibold text-white sm:rounded-lg sm:px-2.5 sm:py-1">
           {tests.length} {tests.length === 1 ? "Record" : "Records"}
         </span>
       </div>
@@ -183,7 +183,7 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      "rounded-lg px-2.5 py-1 text-2xs font-bold uppercase tracking-wide",
+                      "rounded-lg px-2.5 py-1 text-xs font-semibold",
                       group.badgeClassName,
                     )}
                   >
@@ -211,12 +211,12 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
                     return (
                       <div
                         key={test.id}
-                        className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm"
+                        className="rounded-xl border border-slate-100 bg-white p-3"
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-slate-700">
+                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                                 #{index + 1}
                               </span>
                               <span className="font-mono text-sm font-bold text-slate-900">
@@ -265,11 +265,11 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
                           {resolvedTests.map((resolvedTest) => (
                             <span
                               key={`${test.id}-${resolvedTest.name}`}
-                              className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-slate-700 sm:text-xs"
+                              className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-slate-700"
                             >
                               {resolvedTest.name}
                               {resolvedTest.price > 0 ? (
-                                <span className="ml-1 font-bold text-emerald-700">
+                                <span className="ml-1 font-semibold text-emerald-700">
                                   ৳{resolvedTest.price.toLocaleString()}
                                 </span>
                               ) : null}
@@ -277,7 +277,7 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
                           ))}
                         </div>
 
-                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-2xs sm:text-xs">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs">
                           <span className="font-bold tabular-nums text-slate-700">
                             Total: {formatCurrency(test.grandTotal)}
                           </span>
@@ -297,7 +297,7 @@ export const InvestigationDetails: React.FC<InvestigationDetailsProps> = ({
                           {test.isCompleted ? (
                             <>
                               <span className="text-slate-300">|</span>
-                              <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                                 <CheckCircle2 size={12} />
                                 Ready
                               </span>

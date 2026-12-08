@@ -341,25 +341,25 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
               {/* Selected Range Display */}
               {(tempRange.from || tempRange.to) && (
                 <div className="space-y-3 border-t border-slate-100 pt-4 mt-4">
-                  <div className="text-2xs font-black text-slate-500 uppercase tracking-widest">
+                  <div className="text-xs font-medium text-slate-500">
                     Selected Range
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-bold text-2xs uppercase tracking-wider">
+                      <span className="text-xs font-medium text-slate-500">
                         From
                       </span>
-                      <span className="font-bold text-fnh-navy">
+                      <span className="font-semibold text-fnh-navy">
                         {tempRange.from
                           ? format(tempRange.from, "MMM dd, yyyy")
                           : "—"}
                       </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-bold text-2xs uppercase tracking-wider">
+                      <span className="text-xs font-medium text-slate-500">
                         To
                       </span>
-                      <span className="font-bold text-fnh-navy">
+                      <span className="font-semibold text-fnh-navy">
                         {tempRange.to
                           ? format(tempRange.to, "MMM dd, yyyy")
                           : "—"}

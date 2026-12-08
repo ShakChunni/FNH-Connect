@@ -91,7 +91,7 @@ export const ShiftTable: React.FC<ShiftTableProps> = ({
                       <p className="font-bold text-slate-900 text-xs sm:text-sm truncate">
                         {shift.staff.fullName}
                       </p>
-                      <p className="text-2xs sm:text-xs text-slate-500 font-medium uppercase tracking-tight">
+                      <p className="text-xs text-slate-500 font-medium">
                         {shift.staff.role}
                       </p>
                     </div>
@@ -99,16 +99,16 @@ export const ShiftTable: React.FC<ShiftTableProps> = ({
                 </td>
                 <td className="px-4 py-3 sm:px-6 sm:py-4">
                   <div className="space-y-1 min-w-[140px]">
-                    <div className="flex items-center gap-1.5 text-2xs sm:text-xs font-bold text-slate-700">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
                       <Clock className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400" />
                       {formatDate(shift.startTime)}
                     </div>
                     {shift.endTime ? (
-                      <p className="text-2xs sm:text-2xs text-slate-500 font-medium ml-4.5 sm:ml-5">
+                      <p className="text-xs text-slate-500 font-medium ml-4.5 sm:ml-5">
                         Ended: {formatDate(shift.endTime)}
                       </p>
                     ) : (
-                      <p className="text-2xs sm:text-2xs text-emerald-700 font-bold ml-4.5 sm:ml-5 uppercase tracking-wider">
+                      <p className="text-xs text-emerald-700 font-semibold ml-4.5 sm:ml-5">
                         Currently Ongoing
                       </p>
                     )}
@@ -118,7 +118,7 @@ export const ShiftTable: React.FC<ShiftTableProps> = ({
                   <p className="font-bold text-slate-900 text-xs sm:text-sm tabular-nums">
                     {formatCurrency(shift.systemCash)}
                   </p>
-                  <p className="text-2xs sm:text-2xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500 font-medium">
                     {shift.paymentsCount} payments
                   </p>
                 </td>
@@ -130,7 +130,7 @@ export const ShiftTable: React.FC<ShiftTableProps> = ({
                 <td className="px-4 py-3 sm:px-6 sm:py-4 text-right">
                   <div
                     className={cn(
-                      "inline-flex items-center gap-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-lg text-2xs sm:text-xs font-black tabular-nums",
+                      "inline-flex items-center gap-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-xs font-semibold tabular-nums",
                       shift.variance === 0
                         ? "text-emerald-700 bg-emerald-50"
                         : shift.variance > 0

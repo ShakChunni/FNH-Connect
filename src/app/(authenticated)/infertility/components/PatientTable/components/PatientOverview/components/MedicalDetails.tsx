@@ -61,10 +61,10 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
   const stats = [
     {
       label: "Fertility Status",
-      bg: "bg-indigo-50/50",
-      border: "border-indigo-100/50",
+      bg: "bg-clinic-soft",
+      border: "border-clinic-line",
       icon: Dna,
-      color: "text-indigo-600",
+      color: "text-clinic",
       items: [
         {
           label: "Type",
@@ -115,7 +115,7 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
       {/* BMI Card - Prominent */}
       <div
         className={cn(
-          "md:col-span-2 rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 transition-colors ",
+          "md:col-span-2 rounded-2xl p-4 sm:p-6 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 transition-colors ",
           bmiInfo.bg,
           bmiInfo.border
         )}
@@ -130,15 +130,15 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
             <Activity className="w-6 h-6 sm:w-8 sm:h-8" />
           </div>
           <div>
-            <span className="text-2xs sm:text-2xs font-black uppercase tracking-wider text-slate-500 block mb-0.5 sm:mb-1">
+            <span className="text-xs font-medium text-slate-500 block mb-0.5 sm:mb-1">
               Body Mass Index
             </span>
             <div className="flex items-baseline gap-1.5 sm:gap-2">
-              <h4 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
+              <h4 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">
                 {patient.bmi ? Number(patient.bmi).toFixed(1) : "N/A"}
               </h4>
               <span
-                className={cn("text-sm sm:text-lg font-black", bmiInfo.color)}
+                className={cn("text-sm sm:text-lg font-bold", bmiInfo.color)}
               >
                 {bmiInfo.label}
               </span>
@@ -166,8 +166,8 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
         <div
           key={idx}
           className={cn(
-            "bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-sm",
-            "hover:border-indigo-100 transition-colors"
+            "bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-sm",
+            "hover:border-clinic-line transition-colors"
           )}
         >
           <div className="flex items-center gap-2 sm:gap-3">
@@ -180,7 +180,7 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
             >
               <group.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
-            <h5 className="text-2xs sm:text-xs font-black uppercase tracking-wide text-slate-500">
+            <h5 className="text-xs font-medium text-slate-500">
               {group.label}
             </h5>
           </div>
@@ -190,11 +190,11 @@ export const MedicalDetails: React.FC<MedicalDetailsProps> = ({ patient }) => {
               <div key={i} className="space-y-0.5 sm:space-y-1">
                 <div className="flex items-center gap-1 text-slate-500">
                   <item.icon size={10} strokeWidth={2.5} />
-                  <span className="text-2xs sm:text-2xs font-bold uppercase tracking-tight">
+                  <span className="text-xs font-medium">
                     {item.label}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm font-black text-slate-800 tracking-tight">
+                <p className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight">
                   {item.value}
                 </p>
               </div>

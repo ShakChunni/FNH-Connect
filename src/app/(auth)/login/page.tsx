@@ -68,7 +68,7 @@ function PortalLogo({
       className={cn(
         "shrink-0 flex items-center justify-center overflow-hidden border",
         size === "rail"
-          ? "h-20 w-20 rounded-3xl p-2"
+          ? "h-20 w-20 rounded-2xl p-2"
           : "h-12 w-12 rounded-2xl p-1.5 lg:h-14 lg:w-14",
         logo.wrapperClassName,
       )}
@@ -92,7 +92,7 @@ function VersionBadge({ portal }: { portal?: PortalType }) {
   return (
     <span
       className={cn(
-        "inline-flex h-8 items-center rounded-full border px-3 text-2xs font-black uppercase tracking-[0.22em]",
+        "inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold",
         portal === "infertility"
           ? "border-clinic-hsi-on-frame/20 bg-[var(--clinic-hsi-frame)]/40 text-clinic-hsi-on-frame/70"
           : "border-teal-300/20 bg-slate-950/35 text-teal-100/80",
@@ -115,7 +115,7 @@ function PortalTopBar({
       <button
         type="button"
         onClick={(event) => onBack(event.detail === 0)}
-        className="flex items-center gap-2 rounded-full border border-white/5 bg-white/5 px-4 py-2 text-2xs font-bold uppercase tracking-[0.3em] text-white/50 transition-colors hover:border-white/20 hover:text-white"
+        className="flex items-center gap-2 rounded-full border border-white/5 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50 transition-colors hover:border-white/20 hover:text-white"
       >
         <ArrowLeft className="h-3 w-3" />{" "}
         Back to Portals
@@ -140,10 +140,10 @@ function CompactPortalRail({
     >
       <PortalLogo portal={portal} size="rail" />
       <div className="space-y-1">
-        <p className="text-sm font-black uppercase tracking-[0.22em] text-white/80">
+        <p className="text-sm font-bold text-white/80">
           {label}
         </p>
-        <p className="mx-auto max-w-[7rem] text-2xs font-bold uppercase leading-relaxed tracking-[0.18em] text-white/35">
+        <p className="mx-auto max-w-[7rem] text-xs font-semibold leading-relaxed text-white/35">
           {description}
         </p>
       </div>
@@ -290,7 +290,7 @@ function LoginPageDesktop() {
         <div
           data-login-stage
           data-portal={selectedPortal ?? "choose"}
-          className={cn(styles.stage, "relative grid w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-[2.5rem] border border-white/5 shadow-sm")}
+          className={cn(styles.stage, "relative grid w-full max-w-[1280px] min-h-[700px] lg:min-h-[640px] lg:h-[min(820px,calc(100dvh-3rem))] overflow-hidden rounded-2xl border border-white/5 shadow-sm")}
         >
           <div aria-hidden="true" data-login-surface className={styles.surface} />
           {/* ═══════════════ LEFT PANEL: GENERAL HOSPITAL ═══════════════ */}
@@ -317,10 +317,10 @@ function LoginPageDesktop() {
               <div className="flex items-center justify-start gap-4">
                 <PortalLogo portal="general" />
                 <div>
-                  <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
+                  <h1 className="text-xl lg:text-2xl font-bold text-white tracking-tight uppercase">
                     FNH <span className="text-teal-300">Connect</span>
                   </h1>
-                  <p className="text-2xs font-bold text-teal-100/70 uppercase tracking-[0.3em]">
+                  <p className="text-xs font-semibold text-teal-100/70">
                     Hospital Management
                   </p>
                 </div>
@@ -338,7 +338,7 @@ function LoginPageDesktop() {
                           onBack={handleBack}
                         />
                         <div className="mb-10">
-                          <h2 className="text-4xl lg:text-5xl font-black text-white mb-4 tracking-tighter leading-none">
+                          <h2 className="text-4xl lg:text-5xl font-bold text-white mb-4 tracking-tighter leading-none">
                             General Admissions <br />
                             & Pathology.
                           </h2>
@@ -365,10 +365,10 @@ function LoginPageDesktop() {
                       <PortalGhostLogo portal="general" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
                         <div className="max-w-md">
-                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-teal-200">
+                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1 text-xs font-semibold text-teal-200">
                             <Building2 className="w-3 h-3" /> System Primary
                           </div>
-                          <h2 className="mb-8 text-5xl font-black leading-[0.9] tracking-tighter text-white lg:text-7xl">
+                          <h2 className="mb-8 text-5xl font-bold leading-[0.9] tracking-tighter text-white lg:text-7xl">
                             General <br />
                             <span className="text-teal-300">Operations.</span>
                           </h2>
@@ -414,10 +414,10 @@ function LoginPageDesktop() {
               <div className="flex items-center gap-4 justify-start lg:justify-end lg:flex-row-reverse">
                 <PortalLogo portal="infertility" />
                 <div className="text-right">
-                  <h1 className="text-xl lg:text-2xl font-black text-white tracking-tight uppercase">
+                  <h1 className="text-xl lg:text-2xl font-bold text-white tracking-tight uppercase">
                      HSI <span className="text-clinic-hsi-on-frame">Center</span>
                   </h1>
-                  <p className="text-2xs font-bold text-clinic-hsi-on-frame/75 uppercase tracking-[0.3em]">
+                  <p className="text-xs font-semibold text-clinic-hsi-on-frame/75">
                      Infertility Portal
                   </p>
                 </div>
@@ -435,7 +435,7 @@ function LoginPageDesktop() {
                           onBack={handleBack}
                         />
                         <div className="mb-10 lg:text-left text-right">
-                           <h2 className="text-4xl lg:text-5xl font-black text-white mb-4 tracking-tighter leading-none">
+                           <h2 className="text-4xl lg:text-5xl font-bold text-white mb-4 tracking-tighter leading-none">
                              HSI Center <br />
                              Specialty.
                            </h2>
@@ -462,10 +462,10 @@ function LoginPageDesktop() {
                       <PortalGhostLogo portal="infertility" />
                       <div className="relative z-10 my-auto w-full max-w-[28rem] space-y-7">
                         <div className="max-w-md">
-                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-clinic-hsi-on-frame/20 bg-clinic-hsi-on-frame/10 px-3 py-1 text-2xs font-black uppercase tracking-[0.3em] text-clinic-hsi-on-frame">
+                          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-clinic-hsi-on-frame/20 bg-clinic-hsi-on-frame/10 px-3 py-1 text-xs font-semibold text-clinic-hsi-on-frame">
                             <Microscope className="w-3 h-3" /> Infertility Care
                           </div>
-                           <h2 className="mb-8 text-5xl font-black leading-[0.9] tracking-tighter text-white lg:text-7xl">
+                           <h2 className="mb-8 text-5xl font-bold leading-[0.9] tracking-tighter text-white lg:text-7xl">
                              HSI Center <br />
                              <span className="text-clinic-hsi-on-frame">Unit.</span>
                            </h2>

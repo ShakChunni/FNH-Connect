@@ -329,7 +329,7 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
             onClick={() => handleFilterChange("gyneOnly")}
             disabled={disabled}
             aria-pressed={gyneOnly}
-            className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-2xs font-bold transition-colors sm:min-h-0 sm:px-3 sm:text-xs ${
+            className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3 ${
               gyneOnly
                 ? "border-pink-200 bg-pink-50 text-pink-700 shadow-sm"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -349,7 +349,7 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
             onClick={() => handleFilterChange("dischargedOnly")}
             disabled={disabled}
             aria-pressed={dischargedOnly}
-            className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-2xs font-bold transition-colors sm:min-h-0 sm:px-3 sm:text-xs ${
+            className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3 ${
               dischargedOnly
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -408,7 +408,7 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
               {/* Loading */}
               {isLoading && (
                 <div className="flex items-center justify-center py-6">
-                  <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
+                  <Loader2 className="w-5 h-5 text-clinic animate-spin" />
                   <span className="ml-2 text-sm text-slate-500">
                     Searching patients...
                   </span>
@@ -422,12 +422,12 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
                     <button
                       key={patient.id}
                       onClick={() => handleSelectPatient(patient)}
-                      className={`w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors flex items-start gap-3 cursor-pointer ${
-                        value === patient.id ? "bg-indigo-50" : ""
+                      className={`w-full px-4 py-3 text-left hover:bg-clinic-soft transition-colors flex items-start gap-3 cursor-pointer ${
+                        value === patient.id ? "bg-clinic-soft" : ""
                       }`}
                     >
-                      <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-                        <User className="w-4 h-4 text-indigo-600" />
+                      <div className="w-8 h-8 bg-clinic-tint rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+                        <User className="w-4 h-4 text-clinic" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-slate-900 truncate">
@@ -452,7 +452,7 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
                             </span>
                           )}
                           {patient.matchedAdmissionNumber && (
-                            <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 text-2xs font-semibold text-emerald-700">
+                            <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
                               <Hash className="w-2.5 h-2.5" />
                               {patient.matchedAdmissionNumber}
                             </span>
@@ -466,7 +466,7 @@ export const PatientSearch: React.FC<PatientSearchProps> = ({
                         )}
                       </div>
                       {value === patient.id && (
-                        <Check className="w-4 h-4 text-indigo-600 shrink-0 mt-1" />
+                        <Check className="w-4 h-4 text-clinic shrink-0 mt-1" />
                       )}
                     </button>
                   ))}

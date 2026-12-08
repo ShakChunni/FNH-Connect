@@ -39,7 +39,7 @@ const PatientCard: React.FC<PatientCardProps> = ({
       <article className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-2xs font-semibold text-slate-500 tabular-nums">
+            <p className="text-xs font-semibold text-slate-500 tabular-nums">
               #{index}
             </p>
             <button

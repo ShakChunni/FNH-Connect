@@ -135,8 +135,8 @@ const PathologyPatientInformation: React.FC = () => {
                 Phone Number<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.phoneNumber && (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-                  <Phone className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+                  <Phone className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
@@ -158,8 +158,8 @@ const PathologyPatientInformation: React.FC = () => {
                 Email
               </label>
               {isExisting && patientData.email && (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-                  <Mail className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+                  <Mail className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
@@ -176,7 +176,7 @@ const PathologyPatientInformation: React.FC = () => {
         {/* Guardian Information Section */}
         <div className="mt-6 pt-6 border-t border-slate-200">
           <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
-            <UserCheck className="text-indigo-500 w-4 h-4" />
+            <UserCheck className="text-clinic w-4 h-4" />
             Guardian Information
           </h4>
 
@@ -187,8 +187,8 @@ const PathologyPatientInformation: React.FC = () => {
                 Guardian Name
               </label>
               {isExisting && guardianData.name && (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-                  <UserCheck className="w-3 h-3 mr-1 text-indigo-500" />{" "}
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+                  <UserCheck className="w-3 h-3 mr-1 text-clinic" />{" "}
                   Auto-filled
                 </span>
               )}

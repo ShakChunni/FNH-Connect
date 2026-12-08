@@ -112,10 +112,10 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
         onClose={onClose}
         extra={
           <div className="flex flex-col items-end gap-0.5 px-3 py-1.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-            <span className="text-2xs font-black text-slate-500 uppercase tracking-widest">
+            <span className="text-xs font-medium text-slate-500">
               Last Updated
             </span>
-            <span className="text-xs font-black text-slate-700">
+            <span className="text-xs font-bold text-slate-700">
               {formatDateShort(patient.updatedAt)}
             </span>
           </div>
@@ -123,22 +123,22 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2 sm:py-1 bg-clinic-soft border border-clinic-line rounded-md">
-            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink uppercase">
+            <span className="text-xs font-semibold text-clinic-ink">
               Case ID
             </span>
-            <span className="text-2xs sm:text-2xs font-bold text-clinic-ink font-mono">
+            <span className="text-xs font-semibold text-clinic-ink font-mono">
               #{patient.caseNumber || `INF-${patient.id}`}
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 bg-slate-50 border border-slate-100 rounded-md">
             <Clock className="w-2.5 h-2.5 text-slate-500" />
-            <span className="text-2xs font-bold text-slate-500 uppercase">
+            <span className="text-xs font-medium text-slate-500">
               Created
             </span>
-            <span className="text-2xs font-bold text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               {formatDateWithTime(patient.createdAt).date}
             </span>
-            <span className="text-2xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               {formatDateWithTime(patient.createdAt).time}
             </span>
           </div>
@@ -175,14 +175,14 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
               {/* Treatment & Medications Card */}
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 flex flex-col">
                 <div className="bg-fnh-navy px-6 py-4 flex items-center justify-between shrink-0">
-                  <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
                     <FileText className="w-4 h-4" />
                     Medication & Plan
                   </h4>
                 </div>
                 <div className="p-6 space-y-6 flex-1 flex flex-col">
                   <div className="space-y-3 flex-1 flex flex-col">
-                    <span className="text-2xs font-bold text-slate-500 uppercase tracking-widest block">
+                    <span className="text-xs font-medium text-slate-500 block">
                       Prescribed Medications
                     </span>
                     <div className="bg-amber-50/50 rounded-xl p-4 border border-amber-100/50 flex-1">
@@ -200,7 +200,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
                   </div>
 
                   <div className="space-y-3 flex-1 flex flex-col">
-                    <span className="text-2xs font-bold text-slate-500 uppercase tracking-widest block">
+                    <span className="text-xs font-medium text-slate-500 block">
                       Active Treatment Plan
                     </span>
                     <div className="bg-emerald-50/50 rounded-xl p-4 border border-emerald-100/50 flex-1">
@@ -233,7 +233,7 @@ const PatientOverview: React.FC<PatientOverviewProps> = ({
       </div>
 
       {/* Custom Footer with Print Button */}
-      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-3xl">
+      <div className="clinic-modal-footer px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-b-2xl">
         <div className="flex items-center justify-between gap-2">
           {/* Left Side - Print + Workflow Actions */}
           <div className="flex items-center gap-2">

@@ -17,18 +17,18 @@ interface InvestigationSubjectSelectorProps {
 
 const cardStyles: Record<EditableInvestigationSubjectType, string> = {
   PATIENT:
-    "border-indigo-200 bg-indigo-50 text-indigo-950",
+    "border-clinic-line bg-clinic-soft text-clinic-ink",
   SPOUSE:
     "border-rose-200 bg-rose-50 text-rose-950",
 };
 
 const selectedStyles: Record<EditableInvestigationSubjectType, string> = {
-  PATIENT: "ring-2 ring-indigo-500 border-indigo-500 shadow-sm",
+  PATIENT: "ring-2 ring-clinic border-clinic shadow-sm",
   SPOUSE: "ring-2 ring-rose-500 border-rose-500 shadow-sm",
 };
 
 const badgeStyles: Record<EditableInvestigationSubjectType, string> = {
-  PATIENT: "bg-indigo-100 text-indigo-700",
+  PATIENT: "bg-clinic-tint text-clinic-ink",
   SPOUSE: "bg-rose-100 text-rose-700",
 };
 
@@ -83,7 +83,7 @@ function SubjectCard({
             <SubjectIcon type={option.type} className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               {option.relationLabel}
             </p>
             <p className="text-sm font-bold">{option.title}</p>
@@ -93,7 +93,7 @@ function SubjectCard({
           <CheckCircle2
             className={cn(
               "h-5 w-5 shrink-0",
-              option.type === "PATIENT" ? "text-indigo-600" : "text-rose-600",
+              option.type === "PATIENT" ? "text-clinic" : "text-rose-600",
             )}
           />
         ) : null}

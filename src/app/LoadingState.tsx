@@ -78,7 +78,7 @@ const LoadingState = ({
 
       {/* Footer branding - pure CSS fade in with longer delay */}
       <div className="pb-6 sm:pb-8 animate-loading-footer-fade-in">
-        <p className="text-2xs sm:text-xs text-slate-500 tracking-wider uppercase">
+        <p className="text-xs text-slate-500">
           {footerLabel}
         </p>
       </div>

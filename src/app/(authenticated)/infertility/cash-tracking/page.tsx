@@ -105,11 +105,11 @@ const StatCard: React.FC<StatCardProps> = ({
       subtitle: "text-amber-700",
     },
     indigo: {
-      bg: "bg-indigo-50",
-      border: "border-indigo-100",
-      icon: "text-indigo-600",
-      title: "text-indigo-800",
-      subtitle: "text-indigo-700",
+      bg: "bg-clinic-soft",
+      border: "border-clinic-line",
+      icon: "text-clinic",
+      title: "text-clinic-ink",
+      subtitle: "text-clinic-ink",
     },
   };
 
@@ -130,7 +130,7 @@ const StatCard: React.FC<StatCardProps> = ({
           </div>
           <span
             className={cn(
-              "text-2xs sm:text-xs font-black uppercase tracking-widest",
+              "text-xs font-medium",
               style.title
             )}
           >
@@ -140,11 +140,11 @@ const StatCard: React.FC<StatCardProps> = ({
         {isLoading ? (
           <div className="h-8 w-32 bg-white rounded animate-pulse mb-1" />
         ) : (
-          <div className="text-xl sm:text-2xl xl:text-3xl font-black text-slate-950 truncate tabular-nums">
+          <div className="text-xl sm:text-2xl xl:text-3xl font-bold text-slate-950 truncate tabular-nums">
             {value}
           </div>
         )}
-        <p className={cn("text-2xs sm:text-xs font-medium mt-1", style.subtitle)}>
+        <p className={cn("text-xs font-medium mt-1", style.subtitle)}>
           {subtitle}
         </p>
       </div>
@@ -381,7 +381,7 @@ const InfertilityCashTrackingPage = () => {
               {/* Bottom Row: Quick Date Presets + Clear */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-50">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                  <span className="flex items-center gap-1.5 text-2xs font-black text-slate-500 uppercase tracking-widest shrink-0">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 shrink-0">
                     <Calendar className="w-3 h-3" />
                     Quick Date
                   </span>
@@ -397,7 +397,7 @@ const InfertilityCashTrackingPage = () => {
                   <button
                     onClick={handleReset}
                     disabled={isLoading && !data}
-                    className="self-start sm:self-center px-3 py-2 text-2xs sm:text-xs font-black text-slate-600 uppercase tracking-widest hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="self-start sm:self-center px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     Clear filters
                   </button>
@@ -415,10 +415,10 @@ const InfertilityCashTrackingPage = () => {
           <div className="px-1 sm:px-2 lg:px-4">
             <div className="p-4 sm:p-5 bg-fnh-navy rounded-2xl text-white">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-2xs sm:text-xs font-black uppercase tracking-widest opacity-80">
+                <h3 className="text-xs font-semibold opacity-80">
                   HSI Center Cash Flow Breakdown
                 </h3>
-                <span className="text-2xs font-bold text-white/60">
+                <span className="text-xs font-semibold text-white/60">
                   {totalShifts} shift{totalShifts !== 1 ? "s" : ""} shown
                 </span>
               </div>
@@ -426,11 +426,11 @@ const InfertilityCashTrackingPage = () => {
                 <div className="flex items-center gap-3 p-3 bg-white/10 rounded-xl border border-white/5">
                   <TrendingUp className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-2xs font-bold uppercase tracking-wide opacity-70 truncate">
+                    <p className="text-xs font-medium opacity-70 truncate">
                       Collected
                     </p>
                     <p
-                      className="text-base sm:text-lg font-black truncate"
+                      className="text-base sm:text-lg font-bold truncate"
                       title={formatCurrency(summary.totalCollected)}
                     >
                       {formatCurrency(summary.totalCollected)}
@@ -441,11 +441,11 @@ const InfertilityCashTrackingPage = () => {
                 <div className="flex items-center gap-3 p-3 bg-white/10 rounded-xl border border-white/5">
                   <TrendingDown className="w-5 h-5 text-rose-400 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-2xs font-bold uppercase tracking-wide opacity-70 truncate">
+                    <p className="text-xs font-medium opacity-70 truncate">
                       Refunded
                     </p>
                     <p
-                      className="text-base sm:text-lg font-black truncate"
+                      className="text-base sm:text-lg font-bold truncate"
                       title={formatCurrency(summary.totalRefunded)}
                     >
                       {formatCurrency(summary.totalRefunded)}
@@ -456,11 +456,11 @@ const InfertilityCashTrackingPage = () => {
                 <div className="flex items-center gap-3 p-3 bg-emerald-500/20 border border-emerald-400/30 rounded-xl">
                   <Wallet className="w-5 h-5 text-emerald-300 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-2xs font-bold uppercase tracking-wide opacity-90 truncate">
+                    <p className="text-xs font-medium opacity-90 truncate">
                       Net Cash
                     </p>
                     <p
-                      className="text-base sm:text-lg font-black text-emerald-300 truncate"
+                      className="text-base sm:text-lg font-bold text-emerald-300 truncate"
                       title={formatCurrency(netCashFlow)}
                     >
                       {formatCurrency(netCashFlow)}

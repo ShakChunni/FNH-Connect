@@ -128,8 +128,8 @@ const PatientInformation: React.FC = () => {
                 Patient Phone Number
               </label>
               {isExisting && patientData.phoneNumber && (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-                  <Phone className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+                  <Phone className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
@@ -151,8 +151,8 @@ const PatientInformation: React.FC = () => {
                 Email
               </label>
               {isExisting && patientData.email && (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 shadow-sm">
-                  <Mail className="w-3 h-3 mr-1 text-indigo-500" /> Auto-filled
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-clinic-tint text-clinic-ink text-xs font-semibold border border-clinic-line shadow-sm">
+                  <Mail className="w-3 h-3 mr-1 text-clinic" /> Auto-filled
                 </span>
               )}
             </div>
