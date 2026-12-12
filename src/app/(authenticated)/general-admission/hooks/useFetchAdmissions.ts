@@ -5,6 +5,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import { AdmissionFilters, AdmissionPatientData } from "../types";
 
 interface FetchAdmissionsResponse {
@@ -27,8 +28,18 @@ export interface PaginatedAdmissions {
 }
 
 export function useFetchAdmissions(filters: AdmissionFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = ["admissions", user?.id, user?.role, filters] as const;
+
   return useQuery({
-    queryKey: ["admissions", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 3)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedAdmissions> => {
       const params = new URLSearchParams();
 

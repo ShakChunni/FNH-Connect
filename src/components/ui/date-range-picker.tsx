@@ -161,12 +161,25 @@ export function DateRangePicker({
   });
   const [tempRange, setTempRange] = React.useState<DateRange>(range);
 
+  const parsedFrom = value?.from ? parseDateString(value.from) : undefined;
+  const parsedTo = value?.to ? parseDateString(value.to) : undefined;
+  const nextFromTime = parsedFrom?.getTime();
+  const nextToTime = parsedTo?.getTime();
+
   React.useEffect(() => {
-    setRange({
-      from: value?.from ? parseDateString(value.from) : undefined,
-      to: value?.to ? parseDateString(value.to) : undefined,
+    setRange((prev) => {
+      if (
+        prev.from?.getTime() === nextFromTime &&
+        prev.to?.getTime() === nextToTime
+      ) {
+        return prev;
+      }
+      return {
+        from: nextFromTime !== undefined ? new Date(nextFromTime) : undefined,
+        to: nextToTime !== undefined ? new Date(nextToTime) : undefined,
+      };
     });
-  }, [value]);
+  }, [nextFromTime, nextToTime]);
 
   const handleDateClick = (date: Date) => {
     const normalizedDate = normalizeDate(date);
@@ -217,13 +230,9 @@ export function DateRangePicker({
   };
 
   const handleOpenChange = (open: boolean) => {
+    if (disabled && open) return;
     setIsOpen(open);
-    if (open) {
-      setTempRange(range);
-    } else {
-      // Reset tempRange when closing without confirming
-      setTempRange(range);
-    }
+    setTempRange(range);
   };
 
   const formatDateRange = () => {
@@ -243,7 +252,6 @@ export function DateRangePicker({
             type="button"
             variant="outline"
             disabled={disabled}
-            onClick={() => !disabled && setIsOpen(true)}
             className={cn(
               "w-full justify-between text-left h-10 px-3.5 py-0 bg-white border border-slate-200 hover:border-clinic-line hover:bg-clinic-soft/40 focus:outline-none focus:ring-2 focus:ring-clinic/15 focus:border-clinic cursor-pointer text-sm font-semibold transition-colors duration-150 rounded-xl shadow-2xs text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed",
               className,

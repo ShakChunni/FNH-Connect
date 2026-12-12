@@ -126,17 +126,28 @@ const InfertilityManagement = React.memo(() => {
   const {
     data: patientResult,
     isLoading: isPatientsLoading,
+    isFetching: isPatientsFetching,
+    isPlaceholderData: isPatientsPlaceholder,
     isError: isPatientsError,
     refetch: refetchPatients,
   } = useFetchInfertilityData(patientHookFilters);
   const {
     data: testsResult,
     isLoading: isTestsLoading,
+    isFetching: isTestsFetching,
+    isPlaceholderData: isTestsPlaceholder,
     isError: isTestsError,
     refetch: refetchTests,
   } = useFetchInfertilityTests(investigationHookFilters);
   const { updateStatus: updatePatientStatus, isUpdating: isUpdatingPatientStatus } =
     useUpdateInfertilityPatientStatus();
+
+  const isPatientsInitialLoading = isPatientsLoading && !patientResult;
+  const isTestsInitialLoading = isTestsLoading && !testsResult;
+  const isActiveTabUpdating =
+    activeTab === "patients"
+      ? isPatientsPlaceholder && isPatientsFetching
+      : isTestsPlaceholder && isTestsFetching;
 
   const totalRecords = activeTab === "patients" ? (patientResult?.total || 0) : (testsResult?.total || 0);
   const totalPages = activeTab === "patients" ? (patientResult?.totalPages || 0) : (testsResult?.totalPages || 0);
@@ -225,7 +236,7 @@ const InfertilityManagement = React.memo(() => {
                   <InfertilityCashTrackerWidget />
                   <NewPatientButton
                     onClick={actions.openAddModal}
-                    disabled={isPatientsLoading}
+                    disabled={isPatientsInitialLoading}
                   />
                 </div>
               }
@@ -274,7 +285,11 @@ const InfertilityManagement = React.memo(() => {
           {/* Search Bar */}
           <div className="px-0 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
             <InfertilitySearch
-              disabled={activeTab === "patients" ? isPatientsLoading : isTestsLoading}
+              disabled={
+                activeTab === "patients"
+                  ? isPatientsInitialLoading
+                  : isTestsInitialLoading
+              }
               recordCount={totalRecords}
               activeTab={activeTab}
             />
@@ -284,10 +299,12 @@ const InfertilityManagement = React.memo(() => {
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="clinic-panel overflow-hidden"
+              className={`clinic-panel overflow-hidden transition-opacity duration-150 ${
+                isActiveTabUpdating ? "opacity-65" : "opacity-100"
+              }`}
             >
               {activeTab === "patients" ? (
-                isPatientsError ? (
+                isPatientsError && !patientResult ? (
                   <LoadError
                     message="Could not load HSI Center patients."
                     onRetry={() => void refetchPatients()}
@@ -295,7 +312,7 @@ const InfertilityManagement = React.memo(() => {
                 ) : (
                   <PatientTable
                     tableData={normalizedPatientData}
-                    isLoading={isPatientsLoading}
+                    isLoading={isPatientsInitialLoading}
                     onEdit={actions.openEditModal}
                     onEditInvestigation={handleEditInvestigation}
                     onOrderInvestigation={handleOrderInvestigation}
@@ -304,7 +321,7 @@ const InfertilityManagement = React.memo(() => {
                     startIndex={startIndex}
                   />
                 )
-              ) : isTestsError ? (
+              ) : isTestsError && !testsResult ? (
                 <LoadError
                   message="Could not load investigations."
                   onRetry={() => void refetchTests()}
@@ -312,7 +329,7 @@ const InfertilityManagement = React.memo(() => {
               ) : (
                 <InvestigationsTable
                   tableData={testsResult?.data || []}
-                  isLoading={isTestsLoading}
+                  isLoading={isTestsInitialLoading}
                   onEdit={handleEditInvestigation}
                   startIndex={startIndex}
                 />

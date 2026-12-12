@@ -24,7 +24,7 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
 }) => {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, error, refetch } =
+  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } =
     useFetchPaginatedMedicineCompanies({
       activeOnly: true,
       search: search.trim() || undefined,
@@ -33,6 +33,8 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
       page,
       limit: 20,
     });
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
   const { openModal } = useUIStore();
 
   const companies = data?.data || [];
@@ -47,9 +49,9 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
     setPage(1);
   }, [search, startDate, endDate]);
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -69,7 +71,7 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
     );
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div
         role="alert"
@@ -109,7 +111,7 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
 
   return (
     <>
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <p className="text-xs font-medium text-slate-500">
             {total} compan{total !== 1 ? "ies" : "y"}

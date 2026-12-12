@@ -5,6 +5,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type { UserWithStaff, UserFilters } from "../types";
 
 interface UsersResponse {
@@ -28,8 +29,24 @@ export interface PaginatedUsers {
 }
 
 export function useFetchUsers(filters: UserFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = [
+    "user-management",
+    "users",
+    user?.id,
+    user?.role,
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["user-management", "users", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedUsers> => {
       const params = new URLSearchParams();
 

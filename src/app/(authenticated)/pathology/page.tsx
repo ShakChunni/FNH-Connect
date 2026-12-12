@@ -72,9 +72,14 @@ const PathologyManagement = React.memo(() => {
   const {
     data: pathologyResult,
     isLoading,
+    isFetching,
+    isPlaceholderData,
     isError,
     refetch,
   } = useFetchPathologyData(hookFilters);
+
+  const isInitialLoading = isLoading && !pathologyResult;
+  const isUpdating = isPlaceholderData && isFetching;
 
   // Failed load with nothing cached: show the error, not the empty table
   const showLoadError = isError && !pathologyResult;
@@ -178,7 +183,7 @@ const PathologyManagement = React.memo(() => {
               actions={
                 <NewPatientButton
                   onClick={actions.openAddModal}
-                  disabled={isLoading}
+                  disabled={isInitialLoading}
                 />
               }
             />
@@ -186,14 +191,16 @@ const PathologyManagement = React.memo(() => {
 
           {/* Search Bar with Filter and Report Buttons */}
           <div className="px-0 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
-            <PathologySearch disabled={isLoading} data={tableData} />
+            <PathologySearch disabled={isInitialLoading} data={tableData} />
           </div>
 
           {/* Table Container */}
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="clinic-panel overflow-hidden"
+              className={`clinic-panel overflow-hidden transition-opacity duration-150 ${
+                isUpdating ? "opacity-65" : "opacity-100"
+              }`}
             >
               {showLoadError ? (
                 <div role="alert" className="p-8 text-center">
@@ -216,7 +223,7 @@ const PathologyManagement = React.memo(() => {
                   </div>
                   <PatientTable
                     tableData={tableData}
-                    isLoading={isLoading}
+                    isLoading={isInitialLoading}
                     onEdit={handleOpenEditPopup}
                   />
                 </>
@@ -224,7 +231,7 @@ const PathologyManagement = React.memo(() => {
             </div>
 
             {/* Server-side Pagination - Separate from table */}
-            {!isLoading && pagination.totalPages > 1 && (
+            {!isInitialLoading && pagination.totalPages > 1 && (
               <div className="mt-4">
                 <Pagination
                   currentPage={pagination.currentPage}

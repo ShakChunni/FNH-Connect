@@ -25,7 +25,6 @@ import { generateSessionCashReport } from "./generateCashReport";
 import { generateDetailedCashReport } from "./generateDetailedCashReport";
 import { HSI_CASH_REPORT_BRANDING } from "./branding";
 import type { CashLedger, DetailedCashReportData, SessionCashReportData } from "./types";
-import motion from "./cash-tracker-motion.module.css";
 
 interface SessionCashTrackerProps {
   isLoading?: boolean;
@@ -47,7 +46,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
     ledger, datePreset: filters.datePreset, departmentId: filters.departmentId,
     staffId: canSelectStaff ? filters.staffId : null, customDateRange: filters.customDateRange,
   };
-  const { data, isFetching, isError, error, refetch } = useSessionCashData(options, user);
+  const { data, isFetching, isPlaceholderData, isError, error, refetch } = useSessionCashData(options, user);
   const showSkeleton = dashboardLoading || (isFetching && !data);
   const isReceptionOverview = canSelectStaff && data?.canSelectStaff && data.selectedStaffId === null;
   const errorMessage = isAxiosError(error) && typeof error.response?.data?.error === "string"
@@ -116,9 +115,9 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         isFetching={isFetching}
         hasData={!!data && !dashboardLoading}
         isLoadingDetailedReport={printing}
+        showRefreshButton={false}
         onGenerateReport={() => void printReport(false)}
         onGenerateDetailedReport={() => void printReport(true)}
-        onRefresh={() => void refetch()}
       />
 
       {canViewHsi && (
@@ -141,7 +140,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         isDateDropdownOpen={filters.isDateDropdownOpen}
         isCustomRangePickerOpen={filters.isCustomRangePickerOpen}
         customDateRange={filters.customDateRange}
-        isFetching={isFetching}
+        isFetching={!data && isFetching}
         onStaffSelect={filters.setStaffId}
         onDepartmentSelect={filters.setDepartmentId}
         onDatePresetSelect={filters.setDatePreset}
@@ -168,7 +167,11 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
           {isError && <button type="button" onClick={() => void refetch()} className="ml-2 font-semibold underline">Retry</button>}
         </div>
       ) : (
-        <div key={ledger} className={motion.reveal}>
+        <div
+          className={`transition-opacity duration-150 ${
+            isPlaceholderData && isFetching ? "opacity-65" : "opacity-100"
+          }`}
+        >
           {canSelectStaff ? <AdminCashTotals data={data} /> : <CashTrackerSummary
             ledger={ledger}
             netCash={data.netCash}

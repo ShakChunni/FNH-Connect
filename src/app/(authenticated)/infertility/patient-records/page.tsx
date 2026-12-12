@@ -51,7 +51,16 @@ const InfertilityPatientRecordsPage = React.memo(() => {
     [pagination.page, pagination.limit, filters.search],
   );
 
-  const { data: result, isLoading, isError, refetch } = useFetchPatients(hookFilters);
+  const {
+    data: result,
+    isLoading,
+    isFetching,
+    isPlaceholderData,
+    isError,
+    refetch,
+  } = useFetchPatients(hookFilters);
+  const isInitialLoading = isLoading && !result;
+  const isUpdating = isPlaceholderData && isFetching;
 
   // Handle edit patient
   const handleOpenEditPopup = useCallback(
@@ -122,14 +131,14 @@ const InfertilityPatientRecordsPage = React.memo(() => {
           {/* Search Bar */}
           <div className="px-0 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
             <PatientRecordsSearch
-              disabled={isLoading}
+              disabled={isInitialLoading}
               recordCount={result?.total || 0}
             />
           </div>
 
           {/* Patient Table */}
           <div className="px-1 sm:px-2 lg:px-4">
-            {isError ? (
+            {isError && !result ? (
               <div
                 role="alert"
                 className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center"
@@ -146,16 +155,22 @@ const InfertilityPatientRecordsPage = React.memo(() => {
                 </button>
               </div>
             ) : (
-              <PatientTable
-                tableData={normalizedPatientData}
-                isLoading={isLoading}
-                onEdit={handleOpenEditPopup}
-                startIndex={startIndex}
-              />
+              <div
+                className={`transition-opacity duration-150 ${
+                  isUpdating ? "opacity-65" : "opacity-100"
+                }`}
+              >
+                <PatientTable
+                  tableData={normalizedPatientData}
+                  isLoading={isInitialLoading}
+                  onEdit={handleOpenEditPopup}
+                  startIndex={startIndex}
+                />
+              </div>
             )}
 
             {/* Server-Side Pagination */}
-            {!isLoading && result && result.totalPages > 1 && (
+            {!isInitialLoading && result && result.totalPages > 1 && (
               <div className="mt-4">
                 <Pagination
                   currentPage={pagination.page}

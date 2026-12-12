@@ -89,7 +89,8 @@ export default function InfertilityCashTrackingPage() {
   const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
     useInfertilityShifts(filters, page, pageSize);
   const pagination = data?.pagination;
-  const changingPage = isPlaceholderData || (isLoading && !data);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
   const currentPage = pagination?.page ?? page;
   const period = rangeLabel(filters);
   const hasFilters = !!(
@@ -118,7 +119,7 @@ export default function InfertilityCashTrackingPage() {
         <button
           type="button"
           className={pagerButton}
-          disabled={currentPage <= 1 || changingPage}
+          disabled={currentPage <= 1 || isInitialLoading || isUpdating}
           onClick={() => setPage(currentPage - 1)}
         >
           <ChevronLeft aria-hidden size={15} /> Previous
@@ -129,7 +130,11 @@ export default function InfertilityCashTrackingPage() {
         <button
           type="button"
           className={pagerButton}
-          disabled={currentPage >= pagination.totalPages || changingPage}
+          disabled={
+            currentPage >= pagination.totalPages ||
+            isInitialLoading ||
+            isUpdating
+          }
           onClick={() => setPage(currentPage + 1)}
         >
           Next <ChevronRight aria-hidden size={15} />
@@ -147,7 +152,8 @@ export default function InfertilityCashTrackingPage() {
         <CashLedgerOverview
           summary={data?.summary}
           period={period}
-          loading={isLoading}
+          loading={isInitialLoading}
+          updating={isUpdating}
         />
 
         <section
@@ -277,7 +283,7 @@ export default function InfertilityCashTrackingPage() {
 
         <section
           aria-labelledby="hsi-cash-ledger-shifts"
-          aria-busy={changingPage}
+          aria-busy={isInitialLoading || isUpdating}
           className="flex min-w-0 flex-col gap-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -289,8 +295,8 @@ export default function InfertilityCashTrackingPage() {
                 Shift records
               </h2>
               <p className="text-xs text-slate-600" aria-live="polite">
-                {isPlaceholderData
-                  ? `Loading page ${page}…`
+                {isUpdating
+                  ? "Updating shifts…"
                   : pagination?.total
                     ? `Showing ${((currentPage - 1) * pageSize + 1).toLocaleString("en-BD")}–${Math.min(currentPage * pageSize, pagination.total).toLocaleString("en-BD")} of ${pagination.total.toLocaleString("en-BD")} shifts`
                     : "Open a shift to review its cash movements."}
@@ -321,13 +327,19 @@ export default function InfertilityCashTrackingPage() {
               Couldn’t refresh. Showing the last loaded figures for this page.
             </p>
           )}
-          <ShiftTable
-            shifts={isPlaceholderData ? [] : (data?.shifts ?? [])}
-            isLoading={changingPage}
-            isError={isError && !data}
-            onRetry={() => void refetch()}
-            onSelectShift={(shift) => setSelectedShiftId(shift.id)}
-          />
+          <div
+            className={`transition-opacity duration-150 ${
+              isUpdating ? "opacity-65" : "opacity-100"
+            }`}
+          >
+            <ShiftTable
+              shifts={data?.shifts ?? []}
+              isLoading={isInitialLoading}
+              isError={isError && !data}
+              onRetry={() => void refetch()}
+              onSelectShift={(shift) => setSelectedShiftId(shift.id)}
+            />
+          </div>
           {pages("bottom")}
         </section>
       </div>

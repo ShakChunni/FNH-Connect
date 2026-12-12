@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type {
   PatientData,
   PatientFilters,
@@ -25,8 +26,24 @@ export interface PaginatedPatients {
 // ============================================
 
 export function useFetchPatients(filters: PatientFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = [
+    "patients",
+    user?.id,
+    user?.role,
+    Boolean(filters.infertilityOnly),
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["patients", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedPatients> => {
       const params = new URLSearchParams();
 

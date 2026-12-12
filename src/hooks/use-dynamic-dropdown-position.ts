@@ -10,8 +10,8 @@ const UNMEASURED_STYLE: React.CSSProperties = {
 
 /**
  * Dynamically positions a portaled dropdown relative to its trigger button using
- * fixed viewport coordinates. Never writes inline `opacity` so Framer Motion owns
- * entrance/exit opacity transitions without fighting React inline styles.
+ * fixed viewport coordinates. Avoids redundant state writes and preserves last
+ * coordinates while exiting so menus never flicker or jump when switching options.
  */
 export const useDynamicDropdownPosition = (
   isOpen: boolean,
@@ -28,15 +28,17 @@ export const useDynamicDropdownPosition = (
   const [isPositioned, setIsPositioned] = useState(false);
 
   const onCloseRef = useRef(onClose);
+  const lastMeasureKeyRef = useRef<string>("");
+
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useLayoutEffect(() => {
     if (!isOpen) {
-      // Preserve last measured top/left/width while Framer Motion plays its exit
-      // animation so the menu fades out in place instead of jumping off-screen.
-      setIsPositioned(false);
+      // Preserve last measured coordinates and positioned flag while Framer Motion
+      // plays its exit transition so the menu fades out cleanly in place.
+      lastMeasureKeyRef.current = "";
       return;
     }
 
@@ -64,19 +66,20 @@ export const useDynamicDropdownPosition = (
       const spaceAbove = buttonRect.top - VIEWPORT_MARGIN;
 
       let top: number;
+      let nextDirection: "up" | "down";
       if (spaceBelow >= dropdownHeight || spaceBelow >= spaceAbove) {
         top = Math.min(
           buttonRect.bottom + VERTICAL_OFFSET,
           viewportHeight - dropdownHeight - VIEWPORT_MARGIN,
         );
         top = Math.max(VIEWPORT_MARGIN, top);
-        setAnimationDirection("down");
+        nextDirection = "down";
       } else {
         top = Math.max(
           VIEWPORT_MARGIN,
           buttonRect.top - dropdownHeight - VERTICAL_OFFSET,
         );
-        setAnimationDirection("up");
+        nextDirection = "up";
       }
 
       let left = buttonRect.left;
@@ -91,14 +94,23 @@ export const useDynamicDropdownPosition = (
       }
       left = Math.max(VIEWPORT_MARGIN, left);
 
-      setPositionStyle({
-        position: "fixed",
-        top: `${Math.round(top)}px`,
-        left: `${Math.round(left)}px`,
-        ...(matchButtonWidth ? { width: `${Math.round(buttonRect.width)}px` } : {}),
-        visibility: "visible",
-        pointerEvents: "auto",
-      });
+      const roundedTop = Math.round(top);
+      const roundedLeft = Math.round(left);
+      const roundedWidth = matchButtonWidth ? Math.round(buttonRect.width) : 0;
+      const measureKey = `${roundedTop}:${roundedLeft}:${roundedWidth}:${nextDirection}`;
+
+      if (measureKey !== lastMeasureKeyRef.current) {
+        lastMeasureKeyRef.current = measureKey;
+        setAnimationDirection(nextDirection);
+        setPositionStyle({
+          position: "fixed",
+          top: `${roundedTop}px`,
+          left: `${roundedLeft}px`,
+          ...(matchButtonWidth ? { width: `${roundedWidth}px` } : {}),
+          visibility: "visible",
+          pointerEvents: "auto",
+        });
+      }
       setIsPositioned(true);
     };
 

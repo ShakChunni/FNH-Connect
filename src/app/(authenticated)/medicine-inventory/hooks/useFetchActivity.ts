@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 
 export interface ActivityRecord {
   id: string;
@@ -48,8 +49,24 @@ export interface PaginatedActivity {
 }
 
 export function useFetchActivity(filters: ActivityFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = [
+    "medicine-inventory",
+    "activity",
+    user?.id,
+    user?.role,
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["medicine-inventory", "activity", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedActivity> => {
       const params = new URLSearchParams();
 

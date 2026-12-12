@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type {
   InfertilityPatient,
   InfertilityFilters,
@@ -14,8 +15,18 @@ export interface PaginatedInfertility {
 }
 
 export function useFetchInfertilityData(filters: InfertilityFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = ["infertilityPatients", user?.id, user?.role, filters] as const;
+
   return useQuery({
-    queryKey: ["infertilityPatients", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 3)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedInfertility> => {
       const params = new URLSearchParams();
 

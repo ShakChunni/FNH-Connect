@@ -46,8 +46,11 @@ const ActivityLogsPage = () => {
     setFilter("search", debouncedSearch);
   }, [debouncedSearch, setFilter]);
 
-  const { data, isLoading, isError, refetch, isFetching } =
+  const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
     useFetchActivityLogs(filters);
+
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
 
   const logs = data?.logs || [];
   const pagination = data?.pagination || {
@@ -116,7 +119,12 @@ const ActivityLogsPage = () => {
 
           {/* Stats Grid */}
           <div className="px-1 sm:px-2 lg:px-4">
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+            <div
+              className={cn(
+                "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 transition-opacity duration-150",
+                isUpdating ? "opacity-65" : "opacity-100",
+              )}
+            >
               <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center">
@@ -126,7 +134,7 @@ const ActivityLogsPage = () => {
                     Total Actions
                   </span>
                 </div>
-                {isLoading ? (
+                {isInitialLoading ? (
                   <div className="h-8 w-20 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
                   <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
@@ -146,7 +154,7 @@ const ActivityLogsPage = () => {
                     Unique Users
                   </span>
                 </div>
-                {isLoading ? (
+                {isInitialLoading ? (
                   <div className="h-8 w-12 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
                   <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
@@ -166,7 +174,7 @@ const ActivityLogsPage = () => {
                     Login Events
                   </span>
                 </div>
-                {isLoading ? (
+                {isInitialLoading ? (
                   <div className="h-8 w-16 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
                   <p className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-bold text-slate-900 tabular-nums">
@@ -186,7 +194,7 @@ const ActivityLogsPage = () => {
                     Last Activity
                   </span>
                 </div>
-                {isLoading ? (
+                {isInitialLoading ? (
                   <div className="h-8 w-20 bg-slate-100 rounded animate-pulse mb-1" />
                 ) : (
                   <p className="text-lg sm:text-xl lg:text-xl xl:text-2xl font-bold text-slate-900 tabular-nums">
@@ -281,11 +289,14 @@ const ActivityLogsPage = () => {
           <div className="px-1 sm:px-2 lg:px-4 pb-10">
             <div
               ref={tableContainerRef}
-              className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
+              className={cn(
+                "bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-opacity duration-150",
+                isUpdating ? "opacity-65" : "opacity-100",
+              )}
             >
               <ActivityLogTable
                 logs={logs}
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
                 isError={isError && !data}
                 onRetry={() => refetch()}
                 onSelectLog={(log) => setSelectedLogId(log.id)}

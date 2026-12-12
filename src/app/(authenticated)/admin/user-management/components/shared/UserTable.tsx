@@ -106,14 +106,17 @@ const ActionMenu: React.FC<{ user: UserWithStaff }> = ({ user }) => {
 
 export const UserTable: React.FC = () => {
   const { filters, setFilter } = useUserFilterStore();
-  const { data, isLoading, isError, refetch } = useFetchUsers(filters);
+  const { data, isLoading, isFetching, isPlaceholderData, isError, refetch } =
+    useFetchUsers(filters);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
 
   const users = data?.data || [];
   const totalPages = data?.totalPages || 1;
   const currentPage = data?.currentPage || 1;
   const total = data?.total || 0;
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div role="alert" className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
         <p className="text-sm font-medium text-red-700">Could not load users.</p>
@@ -128,7 +131,7 @@ export const UserTable: React.FC = () => {
     );
   }
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div className="space-y-4">
@@ -161,7 +164,12 @@ export const UserTable: React.FC = () => {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div
+      className={cn(
+        "bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-opacity duration-150",
+        isUpdating ? "opacity-65" : "opacity-100",
+      )}
+    >
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full">

@@ -67,8 +67,19 @@ export function sessionCashParams({
 export function useSessionCashData(options: UseSessionCashDataOptions, viewer: { id: number; role: string } | null) {
   const queryParams = sessionCashParams(options);
 
-  const query = useQuery({
-    queryKey: ["session-cash", viewer?.id, viewer?.role, queryParams],
+  const queryKey = ["session-cash", viewer?.id, viewer?.role, queryParams] as const;
+
+  const query = useQuery<SessionCashDataResult>({
+    queryKey,
+    // Keep previous ledger/preset figures onscreen while fetching new date presets
+    // or filters for the same logged-in viewer so switching options never flashes
+    // a skeleton or shifts page height.
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 3)
+        .every((part, index) => previousQuery?.queryKey[index] === part)
+        ? previous
+        : undefined,
     queryFn: async ({ signal }): Promise<SessionCashDataResult> => {
       const response = await api.get<SessionCashApiResponse>(
         `/dashboard/session-cash?${queryParams}`,
@@ -86,6 +97,7 @@ export function useSessionCashData(options: UseSessionCashDataOptions, viewer: {
     staleTime: 30 * 1000, // 30 seconds
     gcTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: true,
+    refetchInterval: 60 * 1000, // Native background sync every minute
     // Only fetch when we have valid custom range for custom preset
     enabled:
       !!viewer && (options.datePreset !== "custom" ||
@@ -96,6 +108,7 @@ export function useSessionCashData(options: UseSessionCashDataOptions, viewer: {
     data: query.data ?? null,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isPlaceholderData: query.isPlaceholderData,
     isError: query.isError,
     error: query.error,
     refetch: query.refetch,

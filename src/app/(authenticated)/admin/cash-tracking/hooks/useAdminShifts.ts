@@ -18,9 +18,11 @@ export function useAdminShifts(filters: CashTrackingFilters, page: number, pageS
   return useQuery({
     queryKey,
     enabled: !!user,
-    // Keep totals onscreen during pagination only, never across staff/date filters or logins.
+    // Keep totals and rows onscreen across date/filter/page switches for the same
+    // logged-in viewer so switching presets (Today → Last 7 days, etc.) never flashes
+    // a skeleton or shifts layout, while never leaking across logins.
     placeholderData: (previous, previousQuery) =>
-      queryKey.slice(0, 4).every((part, i) => previousQuery?.queryKey[i] === part) ? previous : undefined,
+      queryKey.slice(0, 3).every((part, i) => previousQuery?.queryKey[i] === part) ? previous : undefined,
     queryFn: async (): Promise<CashTrackingData> => {
       params.set("page", String(page));
       params.set("pageSize", String(pageSize));

@@ -87,7 +87,10 @@ export default function DoctorChamberPage() {
     }),
     [debouncedSearch, page, queryDateRange],
   );
-  const { data, isLoading, isFetching, error, refetch } = useDoctorChamberVisits(filters);
+  const { data, isLoading, isFetching, isPlaceholderData, error, refetch } =
+    useDoctorChamberVisits(filters);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
   const visits = data?.data ?? [];
   const totalRecords = data?.total ?? 0;
   const totalPages = data?.totalPages ?? 0;
@@ -214,7 +217,7 @@ export default function DoctorChamberPage() {
             <PageHeader
               title="Dr Sufia Khatun Chamber"
               subtitle={`Private chamber patient records · ${doctorName}`}
-              actions={<NewPatientButton onClick={openNewVisit} disabled={isLoading} />}
+              actions={<NewPatientButton onClick={openNewVisit} disabled={isInitialLoading} />}
             />
           </div>
 
@@ -230,19 +233,17 @@ export default function DoctorChamberPage() {
               onGenerateSummary={() => void generateReport("summary")}
               onGenerateDetailed={() => void generateReport("detailed")}
               onExportExcel={() => void exportExcel()}
-              disabled={isLoading || isGeneratingReport}
+              disabled={isInitialLoading || isGeneratingReport}
             />
           </div>
 
-          {isFetching && !isLoading && (
-            <div className="px-0 text-center text-xs font-medium text-fnh-blue sm:px-2 lg:px-4">
-              Refreshing patient records…
-            </div>
-          )}
-
           <div className="px-0 sm:px-2 lg:px-4">
-            <div className="mb-4 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm sm:mb-8 sm:rounded-2xl">
-              {error ? (
+            <div
+              className={`mb-4 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm transition-opacity duration-150 sm:mb-8 sm:rounded-2xl ${
+                isUpdating ? "opacity-65" : "opacity-100"
+              }`}
+            >
+              {error && !data ? (
                 <div role="alert" className="p-8 text-center">
                   <p className="text-sm font-medium text-red-700">Could not load chamber patients.</p>
                   <button
@@ -256,7 +257,7 @@ export default function DoctorChamberPage() {
               ) : (
                 <DoctorChamberTable
                   visits={visits}
-                  isLoading={isLoading}
+                  isLoading={isInitialLoading}
                   startIndex={(page - 1) * 15}
                   printedBy={user?.fullName || "Staff"}
                   onEdit={openEditVisit}

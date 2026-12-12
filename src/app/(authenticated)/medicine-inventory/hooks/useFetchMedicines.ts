@@ -5,6 +5,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type { Medicine, MedicineFilters } from "../types";
 
 interface MedicinesResponse {
@@ -37,8 +38,24 @@ export interface PaginatedMedicines {
 }
 
 export function useFetchMedicines(filters: MedicineFilters = {}) {
+  const { user } = useAuth();
+  const queryKey = [
+    "medicine-inventory",
+    "medicines",
+    user?.id,
+    user?.role,
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["medicine-inventory", "medicines", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedMedicines> => {
       const params = new URLSearchParams();
 

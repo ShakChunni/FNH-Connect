@@ -17,7 +17,9 @@ import {
 
 const PurchaseTable: React.FC = () => {
   const { filters, setFilter } = usePurchaseFilterStore();
-  const { data, isLoading, isError, error, refetch } = useFetchPurchases(filters);
+  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } = useFetchPurchases(filters);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
 
   const purchases = data?.data || [];
   const total = data?.total || 0;
@@ -48,9 +50,9 @@ const PurchaseTable: React.FC = () => {
     return new Intl.NumberFormat("en-BD").format(num);
   };
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -86,7 +88,7 @@ const PurchaseTable: React.FC = () => {
     );
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div
         role="alert"
@@ -126,7 +128,7 @@ const PurchaseTable: React.FC = () => {
 
   return (
     <>
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <p className="text-xs font-medium text-slate-500">

@@ -74,6 +74,8 @@ const GeneralAdmissionPage = React.memo(() => {
   const {
     data: admissionsData,
     isLoading,
+    isFetching,
+    isPlaceholderData,
     error,
     refetch,
   } = useFetchAdmissions({
@@ -82,6 +84,8 @@ const GeneralAdmissionPage = React.memo(() => {
     limit: filterValues.limit,
   });
 
+  const isInitialLoading = isLoading && !admissionsData;
+  const isUpdating = isPlaceholderData && isFetching;
   const admissions = admissionsData?.data || [];
   const totalRecords = admissionsData?.total || 0;
   const totalPages = admissionsData?.totalPages || 0;
@@ -133,23 +137,25 @@ const GeneralAdmissionPage = React.memo(() => {
               title="General Admission"
               subtitle="Record admissions, review patient stays, and manage billing."
               actions={
-                <NewPatientButton onClick={openAddModal} disabled={isLoading} />
+                <NewPatientButton onClick={openAddModal} disabled={isInitialLoading} />
               }
             />
           </div>
 
           {/* Search Bar with Filter Button */}
           <div className="px-0 sm:px-2 lg:px-4 pb-2 sm:pb-4 lg:pb-6">
-            <AdmissionSearch disabled={isLoading} data={admissions} />
+            <AdmissionSearch disabled={isInitialLoading} data={admissions} />
           </div>
 
           {/* Table Container */}
           <div className="px-0 sm:px-2 lg:px-4">
             <div
               ref={tableContainerRef}
-              className="clinic-panel overflow-hidden"
+              className={`clinic-panel overflow-hidden transition-opacity duration-150 ${
+                isUpdating ? "opacity-65" : "opacity-100"
+              }`}
             >
-              {error ? (
+              {error && !admissionsData ? (
                 <div role="alert" className="p-8 text-center">
                   <p className="text-sm font-medium text-red-700">
                     Could not load admissions.
@@ -165,7 +171,7 @@ const GeneralAdmissionPage = React.memo(() => {
               ) : (
                 <AdmissionTable
                   tableData={admissions}
-                  isLoading={isLoading}
+                  isLoading={isInitialLoading}
                   onEdit={handleEdit}
                   onStatusChange={handleStatusChange}
                   isStatusUpdating={isStatusUpdating}

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type {
   DoctorChamberConfigResponse,
   DoctorChamberInput,
@@ -34,8 +35,18 @@ export function useDoctorChamberConfig() {
 }
 
 export function useDoctorChamberVisits(filters: DoctorChamberListFilters) {
+  const { user } = useAuth();
+  const queryKey = [
+    "doctor-chamber",
+    "visits",
+    user?.id,
+    user?.role,
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["doctor-chamber", "visits", filters],
+    queryKey,
+    enabled: !!user,
     queryFn: async () => {
       const response = await api.get<DoctorChamberListResponse>(
         "/doctor-chamber",
@@ -46,7 +57,12 @@ export function useDoctorChamberVisits(filters: DoctorChamberListFilters) {
       }
       return response.data;
     },
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
   });
 }
 

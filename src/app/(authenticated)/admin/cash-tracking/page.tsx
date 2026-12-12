@@ -55,7 +55,8 @@ export default function CashTrackingPage() {
 
   const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } = useAdminShifts(filters, page, pageSize);
   const pagination = data?.pagination;
-  const changingPage = isPlaceholderData || (isLoading && !data);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
   const currentPage = pagination?.page ?? page;
   const period = rangeLabel(filters);
   const hasFilters = !!(search || filters.staffId || filters.startDate || filters.endDate || filters.status !== "All" || filters.includeSystemAdmin);
@@ -65,11 +66,11 @@ export default function CashTrackingPage() {
   });
   const pages = (position: "top" | "bottom") => pagination && pagination.totalPages > 1 ? (
     <nav aria-label={position === "top" ? "Shift pages" : "Shift pages at end of list"} className="flex flex-wrap items-center justify-end gap-2">
-      <button type="button" className={pagerButton} disabled={currentPage <= 1 || changingPage} onClick={() => setPage(currentPage - 1)}>
+      <button type="button" className={pagerButton} disabled={currentPage <= 1 || isInitialLoading || isUpdating} onClick={() => setPage(currentPage - 1)}>
         <ChevronLeft aria-hidden size={15} /> Previous
       </button>
       <p className="px-1 text-xs font-medium tabular-nums text-slate-700">Page {currentPage} of {pagination.totalPages}</p>
-      <button type="button" className={pagerButton} disabled={currentPage >= pagination.totalPages || changingPage} onClick={() => setPage(currentPage + 1)}>
+      <button type="button" className={pagerButton} disabled={currentPage >= pagination.totalPages || isInitialLoading || isUpdating} onClick={() => setPage(currentPage + 1)}>
         Next <ChevronRight aria-hidden size={15} />
       </button>
     </nav>
@@ -79,7 +80,7 @@ export default function CashTrackingPage() {
     <div className="min-h-screen min-w-0 bg-[#f5f8f7] pt-16 pb-8 sm:pt-12 lg:pt-3">
       <div className="@container mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-3 sm:gap-5 sm:px-5 xl:px-7">
         <CashLedgerHeader refreshing={isFetching} onRefresh={() => void refetch()} />
-        <CashLedgerOverview summary={data?.summary} period={period} loading={isLoading} />
+        <CashLedgerOverview summary={data?.summary} period={period} loading={isInitialLoading} updating={isUpdating} />
 
         <section aria-labelledby="cash-ledger-filters" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -129,12 +130,12 @@ export default function CashTrackingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="cash-ledger-shifts" aria-busy={changingPage} className="flex min-w-0 flex-col gap-3">
+        <section aria-labelledby="cash-ledger-shifts" aria-busy={isInitialLoading || isUpdating} className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 id="cash-ledger-shifts" className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg">Shift records</h2>
               <p className="text-xs text-slate-600" aria-live="polite">
-                {isPlaceholderData ? `Loading page ${page}…` : pagination?.total
+                {isUpdating ? "Updating shifts…" : pagination?.total
                   ? `Showing ${((currentPage - 1) * pageSize + 1).toLocaleString("en-BD")}–${Math.min(currentPage * pageSize, pagination.total).toLocaleString("en-BD")} of ${pagination.total.toLocaleString("en-BD")} shifts`
                   : "Open a shift to review its cash movements."}
               </p>
@@ -157,8 +158,10 @@ export default function CashTrackingPage() {
             </div>
           </div>
           {isError && data && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-950">Couldn’t refresh. Showing the last loaded figures for this page.</p>}
-          <ShiftTable shifts={isPlaceholderData ? [] : data?.shifts ?? []} isLoading={changingPage} isError={isError && !data}
-            onRetry={() => void refetch()} onSelectShift={shift => setSelectedShiftId(shift.id)} />
+          <div className={`transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
+            <ShiftTable shifts={data?.shifts ?? []} isLoading={isInitialLoading} isError={isError && !data}
+              onRetry={() => void refetch()} onSelectShift={shift => setSelectedShiftId(shift.id)} />
+          </div>
           {pages("bottom")}
         </section>
       </div>

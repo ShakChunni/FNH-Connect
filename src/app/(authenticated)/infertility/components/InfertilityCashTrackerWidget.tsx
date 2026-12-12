@@ -186,7 +186,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
     [customDateRange, datePreset],
   );
 
-  const { data, isLoading, isFetching, isError, refetch } =
+  const { data, isLoading, isFetching, isError, refetch, isPlaceholderData } =
     useInfertilityCashTrackingShifts(
       {
         staffId,
@@ -196,6 +196,9 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
       },
       { enabled: isOpen },
     );
+
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
 
   const summary = data?.summary ?? {
     totalCollected: 0,
@@ -572,7 +575,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                   staff={staffOptions}
                   currentStaffId={staffId}
                   onStaffChange={setStaffId}
-                  disabled={isFetching}
+                  disabled={!data}
                   placeholder="All Staff"
                   className="w-full"
                   dropdownClassName="w-full sm:min-w-[260px]"
@@ -584,9 +587,8 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
                 ref={dateButtonRef}
                 type="button"
                 onClick={() => setDateDropdownOpen((open) => !open)}
-                disabled={isFetching}
                 className={cn(
-                  "flex h-[42px] items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50",
+                  "flex h-[42px] items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50",
                   !canSelectStaff && "sm:col-span-2",
                 )}
               >
@@ -623,58 +625,61 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
               </div>
             </DropdownPortal>
 
-            <CashTrackerSummary
-              ledger="hsi"
-              netCash={netCash}
-              totalCollected={summary.totalCollected}
-              totalRefunded={summary.totalRefunded}
-              transactionCount={transactionCount}
-            />
+            <div
+              className={cn(
+                "transition-opacity duration-150",
+                isUpdating ? "opacity-65" : "opacity-100",
+              )}
+            >
+              <CashTrackerSummary
+                ledger="hsi"
+                netCash={netCash}
+                totalCollected={summary.totalCollected}
+                totalRefunded={summary.totalRefunded}
+                transactionCount={transactionCount}
+              />
 
-            {isLoading && !data ? (
-              <div className="space-y-2">
-                <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
-                <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
-              </div>
-            ) : null}
-
-            {isError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3"
-              >
-                <p className="text-sm font-medium text-red-700">
-                  Failed to load HSI cash tracker data.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+              {isInitialLoading ? (
+                <div className="space-y-2">
+                  <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+                  <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+                </div>
+              ) : isError && !data ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3"
                 >
-                  Try again
-                </button>
-              </div>
-            ) : null}
+                  <p className="text-sm font-medium text-red-700">
+                    Failed to load HSI cash tracker data.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : shifts.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center">
+                  <p className="text-sm font-bold text-slate-700">
+                    No cash shifts found.
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Change the staff or date filter to view other records.
+                  </p>
+                </div>
+              ) : (
+                <CashTrackerShifts shifts={shifts} />
+              )}
 
-            {!isLoading && !isError && shifts.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center">
-                <p className="text-sm font-bold text-slate-700">
-                  No cash shifts found.
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Change the staff or date filter to view other records.
-                </p>
-              </div>
-            ) : (
-              <CashTrackerShifts shifts={shifts} />
-            )}
-
-            {summary.activeShiftsCount > 0 ? (
-              <div className="mt-3 rounded-xl border border-clinic-line bg-clinic-soft px-3 py-2 text-xs font-semibold text-clinic-ink">
-                {summary.activeShiftsCount} active HSI cash shift
-                {summary.activeShiftsCount === 1 ? "" : "s"}.
-              </div>
-            ) : null}
+              {summary.activeShiftsCount > 0 ? (
+                <div className="mt-3 rounded-xl border border-clinic-line bg-clinic-soft px-3 py-2 text-xs font-semibold text-clinic-ink">
+                  {summary.activeShiftsCount} active HSI cash shift
+                  {summary.activeShiftsCount === 1 ? "" : "s"}.
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
 

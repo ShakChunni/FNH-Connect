@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { WorkspaceAction } from "@/components/ui/WorkspaceControls";
 import iconMotion from "@/components/ui/icon-motion.module.css";
@@ -382,8 +382,11 @@ const MedicineInventoryPage = () => {
     setSaleFilter("page", 1);
   }, [startDateIso, endDateIso, setFilter, setPurchaseFilter, setSaleFilter]);
 
-  const { data, isLoading } = useFetchMedicineStats(startDateIso, endDateIso);
+  const { data, isLoading, isFetching, isPlaceholderData } =
+    useFetchMedicineStats(startDateIso, endDateIso);
 
+  const isStatsInitialLoading = isLoading && !data;
+  const isStatsUpdating = isPlaceholderData && isFetching;
   const stats = data?.stats;
   const lowStockItems = data?.lowStockItems || [];
 
@@ -651,7 +654,7 @@ const MedicineInventoryPage = () => {
           {/* Inventory Overview — Asymmetric Bento matching Cash Tracking (zero number wrapping) */}
           <section
             aria-labelledby="medicine-inventory-overview"
-            aria-busy={isLoading}
+            aria-busy={isStatsInitialLoading || isStatsUpdating}
             className="@container px-0.5 sm:px-2 lg:px-4 space-y-3"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -666,7 +669,12 @@ const MedicineInventoryPage = () => {
               </p>
             </div>
 
-            <div className="grid min-w-0 gap-3 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+            <div
+              className={cn(
+                "grid min-w-0 gap-3 transition-opacity duration-150 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]",
+                isStatsUpdating ? "opacity-65" : "opacity-100",
+              )}
+            >
               {/* Hero Stock Value Card */}
               <dl className={`${iconMotion.trigger} flex min-w-0 flex-col justify-between rounded-2xl bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
                 <div>
@@ -675,7 +683,7 @@ const MedicineInventoryPage = () => {
                     Total stock value
                   </dt>
                   <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums whitespace-nowrap sm:text-3xl xl:text-[2.25rem]">
-                    {isLoading ? (
+                    {isStatsInitialLoading ? (
                       <span
                         className="block h-9 w-40 rounded-lg bg-white/15 motion-safe:animate-pulse"
                         aria-label="Loading stock value"
@@ -693,7 +701,7 @@ const MedicineInventoryPage = () => {
                       Stock health
                     </dt>
                     <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums sm:text-base">
-                      {isLoading
+                      {isStatsInitialLoading
                         ? "—"
                         : (stats?.lowStockCount || 0) === 0
                           ? "All healthy"
@@ -723,11 +731,11 @@ const MedicineInventoryPage = () => {
                       Total sales
                     </dt>
                     <p className="truncate text-xs text-slate-500">
-                      {isLoading ? "Loading…" : `${stats?.totalSalesCount || 0} sale(s) recorded`}
+                      {isStatsInitialLoading ? "Loading…" : `${stats?.totalSalesCount || 0} sale(s) recorded`}
                     </p>
                   </div>
                   <dd className="shrink-0 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-950 sm:text-base">
-                    {isLoading ? (
+                    {isStatsInitialLoading ? (
                       <span className="block h-5 w-24 rounded-md bg-slate-100 motion-safe:animate-pulse" />
                     ) : (
                       formatCurrency(stats?.totalSalesAmount || 0)
@@ -744,11 +752,11 @@ const MedicineInventoryPage = () => {
                       Total purchases
                     </dt>
                     <p className="truncate text-xs text-slate-500">
-                      {isLoading ? "Loading…" : `${stats?.totalPurchasesCount || 0} purchase(s) logged`}
+                      {isStatsInitialLoading ? "Loading…" : `${stats?.totalPurchasesCount || 0} purchase(s) logged`}
                     </p>
                   </div>
                   <dd className="shrink-0 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-950 sm:text-base">
-                    {isLoading ? (
+                    {isStatsInitialLoading ? (
                       <span className="block h-5 w-24 rounded-md bg-slate-100 motion-safe:animate-pulse" />
                     ) : (
                       formatCurrency(stats?.totalPurchasesAmount || 0)
@@ -778,7 +786,7 @@ const MedicineInventoryPage = () => {
                     </p>
                   </div>
                   <dd className="shrink-0 text-right">
-                    {isLoading ? (
+                    {isStatsInitialLoading ? (
                       <span className="block h-5 w-10 rounded-md bg-slate-100 motion-safe:animate-pulse" />
                     ) : (stats?.lowStockCount || 0) > 0 ? (
                       <button
@@ -935,40 +943,32 @@ const MedicineInventoryPage = () => {
 
           {/* Content Area - Data Tables */}
           <div className="px-1 sm:px-2 lg:px-4 pb-10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-              >
-                {activeTab === "activity" && (
-                  <ActivityTable
-                    search={searchTerm}
-                    startDate={startDateIso}
-                    endDate={endDateIso}
-                  />
-                )}
-                {activeTab === "purchases" && <PurchaseTable />}
-                {activeTab === "sales" && <SaleTable />}
-                {activeTab === "medicines" && <MedicineTable />}
-                {activeTab === "groups" && (
-                  <GroupTable
-                    search={searchTerm}
-                    startDate={startDateIso}
-                    endDate={endDateIso}
-                  />
-                )}
-                {activeTab === "companies" && (
-                  <CompanyTable
-                    search={searchTerm}
-                    startDate={startDateIso}
-                    endDate={endDateIso}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
+            <div key={activeTab}>
+              {activeTab === "activity" && (
+                <ActivityTable
+                  search={searchTerm}
+                  startDate={startDateIso}
+                  endDate={endDateIso}
+                />
+              )}
+              {activeTab === "purchases" && <PurchaseTable />}
+              {activeTab === "sales" && <SaleTable />}
+              {activeTab === "medicines" && <MedicineTable />}
+              {activeTab === "groups" && (
+                <GroupTable
+                  search={searchTerm}
+                  startDate={startDateIso}
+                  endDate={endDateIso}
+                />
+              )}
+              {activeTab === "companies" && (
+                <CompanyTable
+                  search={searchTerm}
+                  startDate={startDateIso}
+                  endDate={endDateIso}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>

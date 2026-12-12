@@ -24,10 +24,11 @@ export function CashLedgerHeader({ refreshing, onRefresh }: { refreshing: boolea
   );
 }
 
-export function CashLedgerOverview({ summary, period, loading }: {
+export function CashLedgerOverview({ summary, period, loading, updating = false }: {
   summary?: CashTrackingSummary;
   period: string;
   loading: boolean;
+  updating?: boolean;
 }) {
   const cash = (value?: number) => value === undefined ? "—" : money.format(value);
   const number = (value?: number) => value === undefined ? "—" : value.toLocaleString("en-BD");
@@ -37,12 +38,12 @@ export function CashLedgerOverview({ summary, period, loading }: {
     { label: "Recorded variance", icon: Scale, tone: "bg-amber-50 text-amber-900", value: cash(summary?.totalVariance), detail: "Counted cash minus expected cash" },
   ];
   return (
-    <section aria-labelledby="cash-ledger-totals" aria-busy={loading} className="space-y-3">
+    <section aria-labelledby="cash-ledger-totals" aria-busy={loading || updating} className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="cash-ledger-totals" className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg">All matching shifts</h2>
         <p className="text-xs font-medium text-slate-600">{period} · Totals across every page</p>
       </div>
-      <div className="grid min-w-0 gap-3 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+      <div className={`grid min-w-0 gap-3 transition-opacity duration-150 @[48rem]:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] ${updating ? "opacity-65" : "opacity-100"}`}>
         <dl className={`${motion.trigger} min-w-0 rounded-2xl bg-[#113e41] p-4 text-white shadow-xs sm:p-5`}>
           <div>
             <dt className="flex items-center gap-2 text-sm font-medium text-teal-50">

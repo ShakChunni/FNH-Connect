@@ -20,7 +20,9 @@ import {
 const MedicineTable: React.FC = () => {
   const { filters, setFilter } = useMedicineFilterStore();
   const { openModal } = useUIStore();
-  const { data, isLoading, isError, error, refetch } = useFetchMedicines(filters);
+  const { data, isLoading, isFetching, isPlaceholderData, isError, error, refetch } = useFetchMedicines(filters);
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
   const [viewMode, setViewMode] = useState<"grouped" | "list">("grouped");
 
   const fetchedMedicines = data?.data;
@@ -64,9 +66,9 @@ const MedicineTable: React.FC = () => {
     return new Intl.NumberFormat("en-BD").format(num);
   };
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
           <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
         </div>
@@ -98,7 +100,7 @@ const MedicineTable: React.FC = () => {
     );
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div
         role="alert"
@@ -315,7 +317,7 @@ const MedicineTable: React.FC = () => {
 
   return (
     <>
-      <div className="clinic-panel overflow-hidden">
+      <div className={`clinic-panel overflow-hidden transition-opacity duration-150 ${isUpdating ? "opacity-65" : "opacity-100"}`}>
         {/* Table Header */}
         <div className="px-4 sm:px-6 py-3 bg-slate-50/50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

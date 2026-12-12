@@ -2,7 +2,6 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -259,20 +258,13 @@ export function CalendarWithMonthYearPicker({
 
   return (
     <div className="overflow-hidden">
-      <AnimatePresence mode="wait" initial={false}>
-        {view === "months" && (
-          <motion.div
-            key="months-view"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            layout
-            className={cn(
-              "w-full p-4 sm:p-6 bg-white rounded-xl border border-slate-100 shadow-sm",
-              className,
-            )}
-          >
+      {view === "months" && (
+        <div
+          className={cn(
+            "w-full p-4 sm:p-6 bg-white rounded-xl border border-slate-100 shadow-sm",
+            className,
+          )}
+        >
             <div className="flex items-center justify-between mb-6">
               <Button
                 variant="ghost"
@@ -304,22 +296,16 @@ export function CalendarWithMonthYearPicker({
                 </Button>
               ))}
             </div>
-          </motion.div>
-        )}
+        </div>
+      )}
 
-        {view === "years" && (
-          <motion.div
-            key="years-view"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            layout
-            className={cn(
-              "w-full p-4 sm:p-6 bg-white rounded-xl border border-slate-100 shadow-sm",
-              className,
-            )}
-          >
+      {view === "years" && (
+        <div
+          className={cn(
+            "w-full p-4 sm:p-6 bg-white rounded-xl border border-slate-100 shadow-sm",
+            className,
+          )}
+        >
             <div className="flex items-center justify-between mb-6">
               <Button
                 variant="ghost"
@@ -369,22 +355,16 @@ export function CalendarWithMonthYearPicker({
                 Back to Months
               </Button>
             </div>
-          </motion.div>
-        )}
+        </div>
+      )}
 
-        {view === "days" && (
-          <motion.div
-            key="days-view"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            layout
-            className={cn(
-              "w-full bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm",
-              className,
-            )}
-          >
+      {view === "days" && (
+        <div
+          className={cn(
+            "w-full bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm",
+            className,
+          )}
+        >
             <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-slate-50 border-b border-slate-100">
               <Button
                 variant="ghost"
@@ -483,9 +463,8 @@ export function CalendarWithMonthYearPicker({
               }
               className="border-0 shadow-none"
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type { MedicineInventoryStats, LowStockItem } from "../types";
 
 interface StatsResponse {
@@ -22,8 +23,25 @@ export interface MedicineStatsData {
 }
 
 export function useFetchMedicineStats(startDate?: string, endDate?: string) {
+  const { user } = useAuth();
+  const queryKey = [
+    "medicine-inventory",
+    "stats",
+    user?.id,
+    user?.role,
+    startDate,
+    endDate,
+  ] as const;
+
   return useQuery({
-    queryKey: ["medicine-inventory", "stats", startDate, endDate],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 4)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<MedicineStatsData> => {
       const params = new URLSearchParams();
 

@@ -13,9 +13,10 @@ interface CashTrackerHeaderProps {
   isLoadingDetailedReport?: boolean;
   ledgerLabel?: string;
   adminOverview?: boolean;
+  showRefreshButton?: boolean;
   onGenerateReport: () => void;
   onGenerateDetailedReport?: () => void;
-  onRefresh: () => void;
+  onRefresh?: () => void;
 }
 
 /**
@@ -29,6 +30,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
   isLoadingDetailedReport = false,
   ledgerLabel,
   adminOverview,
+  showRefreshButton = true,
   onGenerateReport,
   onGenerateDetailedReport,
   onRefresh,
@@ -54,11 +56,23 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
         <h2 className="text-base font-semibold tracking-tight text-fnh-navy-dark sm:text-lg">
           {adminOverview ? "Reception Cash Tracker" : "Cash Tracker"}
         </h2>
-        <p className="text-xs text-slate-600">
-          {ledgerLabel && <span className="font-medium">{ledgerLabel} · </span>}
-          {periodLabel}
+        <p className="flex flex-wrap items-center gap-1 text-xs text-slate-600">
+          {ledgerLabel && <span className="font-medium">{ledgerLabel} ·</span>}
+          <span>{periodLabel}</span>
           {shiftsCount > 1 && (
-            <span className="ml-1 text-fnh-navy">• {shiftsCount} shifts</span>
+            <span className="text-fnh-navy">• {shiftsCount} shifts</span>
+          )}
+          {!showRefreshButton && isFetching && (
+            <span
+              aria-live="polite"
+              className="ml-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-2 py-0.5 text-[11px] font-medium text-clinic-ink"
+            >
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-clinic motion-safe:animate-pulse"
+              />
+              Updating
+            </span>
           )}
         </p>
       </div>
@@ -126,20 +140,22 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
           </DropdownPortal>
         </div>
 
-        {/* Refresh */}
-        <button
-          onClick={onRefresh}
-          disabled={isFetching}
-          className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors text-slate-500 hover:text-fnh-navy cursor-pointer disabled:opacity-50"
-          aria-label="Refresh"
-          title="Refresh"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-              isFetching ? "motion-safe:animate-spin" : ""
-            }`}
-          />
-        </button>
+        {/* Optional Refresh (hidden on Dashboard where live sync is native) */}
+        {showRefreshButton && onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={isFetching}
+            className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-slate-100 transition-colors text-slate-500 hover:text-fnh-navy cursor-pointer disabled:opacity-50"
+            aria-label="Refresh"
+            title="Refresh"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                isFetching ? "motion-safe:animate-spin" : ""
+              }`}
+            />
+          </button>
+        )}
       </div>
     </div>
   );

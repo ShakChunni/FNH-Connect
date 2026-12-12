@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
+import { useAuth } from "@/app/AuthContext";
 import type { MedicineCompany } from "../types";
 
 interface CompaniesResponse {
@@ -34,8 +35,25 @@ export interface PaginatedCompanies {
 export function useFetchPaginatedMedicineCompanies(
   filters: CompanyFilters = {},
 ) {
+  const { user } = useAuth();
+  const queryKey = [
+    "medicine-inventory",
+    "companies",
+    "paginated",
+    user?.id,
+    user?.role,
+    filters,
+  ] as const;
+
   return useQuery({
-    queryKey: ["medicine-inventory", "companies", "paginated", filters],
+    queryKey,
+    enabled: !!user,
+    placeholderData: (previous, previousQuery) =>
+      queryKey
+        .slice(0, 5)
+        .every((part, i) => previousQuery?.queryKey[i] === part)
+        ? previous
+        : undefined,
     queryFn: async (): Promise<PaginatedCompanies> => {
       const params = new URLSearchParams();
       params.append("activeOnly", String(filters.activeOnly !== false));

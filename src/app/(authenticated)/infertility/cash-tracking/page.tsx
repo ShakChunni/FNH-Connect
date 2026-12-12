@@ -174,10 +174,12 @@ const InfertilityCashTrackingPage = () => {
     }
   }, [canViewCashTracking, isAuthLoading, router]);
 
-  const { data, isLoading, isError, refetch, isFetching } =
+  const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
     useInfertilityCashTrackingShifts(filters, {
       enabled: canViewCashTracking,
     });
+  const isInitialLoading = isLoading && !data;
+  const isUpdating = isPlaceholderData && isFetching;
 
   const shifts = data?.shifts || [];
   const summary = data?.summary || {
@@ -256,14 +258,19 @@ const InfertilityCashTrackingPage = () => {
 
           {/* Stats Grid */}
           <div className="px-1 sm:px-2 lg:px-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
+            <div
+              className={cn(
+                "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5 transition-opacity duration-150",
+                isUpdating ? "opacity-65" : "opacity-100",
+              )}
+            >
               <StatCard
                 title="Net HSI Cash"
                 value={formatCurrency(netCashFlow)}
                 subtitle="Collections minus refunds"
                 icon={DollarSign}
                 color="emerald"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
               <StatCard
                 title="Total Collected"
@@ -271,7 +278,7 @@ const InfertilityCashTrackingPage = () => {
                 subtitle="Gross incoming payments"
                 icon={TrendingUp}
                 color="blue"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
               <StatCard
                 title="Total Refunded"
@@ -279,7 +286,7 @@ const InfertilityCashTrackingPage = () => {
                 subtitle="Total returned to patients"
                 icon={TrendingDown}
                 color="rose"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
               <StatCard
                 title="Active Shifts"
@@ -287,7 +294,7 @@ const InfertilityCashTrackingPage = () => {
                 subtitle="Staff currently on shift"
                 icon={Users}
                 color="violet"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
               <StatCard
                 title="Total Transactions"
@@ -295,7 +302,7 @@ const InfertilityCashTrackingPage = () => {
                 subtitle="Payments & cash movements"
                 icon={CreditCard}
                 color="indigo"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
               <StatCard
                 title="Total Variance"
@@ -316,7 +323,7 @@ const InfertilityCashTrackingPage = () => {
                 subtitle="Cash vs system difference"
                 icon={Scale}
                 color="amber"
-                isLoading={isLoading && !data}
+                isLoading={isInitialLoading}
               />
             </div>
           </div>
@@ -413,7 +420,12 @@ const InfertilityCashTrackingPage = () => {
 
           {/* Cash Flow Breakdown */}
           <div className="px-1 sm:px-2 lg:px-4">
-            <div className="p-4 sm:p-5 bg-fnh-navy rounded-2xl text-white">
+            <div
+              className={cn(
+                "p-4 sm:p-5 bg-fnh-navy rounded-2xl text-white transition-opacity duration-150",
+                isUpdating ? "opacity-65" : "opacity-100",
+              )}
+            >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xs font-semibold opacity-80">
                   HSI Center Cash Flow Breakdown
@@ -498,11 +510,18 @@ const InfertilityCashTrackingPage = () => {
                 </button>
               </div>
             ) : (
-              <ShiftTable
-                shifts={shifts}
-                isLoading={isLoading && !data}
-                onSelectShift={(shift) => setSelectedShiftId(shift.id)}
-              />
+              <div
+                className={cn(
+                  "transition-opacity duration-150",
+                  isUpdating ? "opacity-65" : "opacity-100",
+                )}
+              >
+                <ShiftTable
+                  shifts={shifts}
+                  isLoading={isInitialLoading}
+                  onSelectShift={(shift) => setSelectedShiftId(shift.id)}
+                />
+              </div>
             )}
           </div>
         </div>
