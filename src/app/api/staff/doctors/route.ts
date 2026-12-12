@@ -32,12 +32,14 @@ const createDoctorSchema = z.object({
     .max(80, "Doctor's last name is too long")
     .optional()
     .default(""),
-  specialization: z
-    .string()
-    .trim()
-    .max(120, "Specialization is too long")
+  departmentId: z
+    .number()
+    .int()
+    .positive()
+    .max(2147483647)
+    .nullable()
     .optional()
-    .default(""),
+    .default(null),
   phoneNumber: z
     .string()
     .trim()
@@ -176,10 +178,28 @@ export async function POST(request: NextRequest) {
       rank,
       firstName: rawFirstName,
       lastName: rawLastName,
-      specialization,
+      departmentId,
       phoneNumber,
       confirmNotDuplicate,
     } = validation.data;
+
+    // Validate selected department strictly against active hospital departments
+    let selectedDepartment: { id: number; name: string } | null = null;
+    if (departmentId !== null) {
+      selectedDepartment = await prisma.department.findFirst({
+        where: { id: departmentId, isActive: true },
+        select: { id: true, name: true },
+      });
+      if (!selectedDepartment) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Please select a valid hospital department.",
+          },
+          { status: 400 },
+        );
+      }
+    }
 
     const formatted = buildFormattedDoctorName(
       rank,
@@ -248,7 +268,7 @@ export async function POST(request: NextRequest) {
           lastName: formatted.lastName,
           fullName: formatted.fullName,
           role: "Doctor",
-          specialization: specialization || null,
+          specialization: selectedDepartment?.name ?? null,
           phoneNumber: phoneNumber || null,
           isActive: true,
         },
@@ -259,6 +279,16 @@ export async function POST(request: NextRequest) {
           specialization: true,
         },
       });
+
+      if (selectedDepartment) {
+        await tx.staffDepartment.create({
+          data: {
+            staffId: doctor.id,
+            departmentId: selectedDepartment.id,
+            isPrimary: true,
+          },
+        });
+      }
 
       await tx.activityLog.create({
         data: {

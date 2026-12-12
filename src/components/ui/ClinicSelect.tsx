@@ -54,7 +54,12 @@ export function ClinicSelect<T extends string | number = string>({
   };
 
   return (
-    <div className="relative inline-block">
+    <div
+      className={cn(
+        "relative",
+        className?.includes("w-full") ? "block w-full" : "inline-block",
+      )}
+    >
       <button
         ref={buttonRef}
         type="button"

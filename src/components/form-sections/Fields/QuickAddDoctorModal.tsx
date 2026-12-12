@@ -8,10 +8,11 @@ import React, {
   useState,
 } from "react";
 import axios from "axios";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Award,
+  Building2,
   Check,
   CheckCircle2,
   Phone,
@@ -20,6 +21,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { api } from "@/lib/axios";
+import { ClinicSelect, type ClinicSelectOption } from "@/components/ui/ClinicSelect";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
@@ -72,14 +74,12 @@ const RANK_CHIP_LABELS: Record<
   "": { short: "Custom", caption: "No prefix" },
 };
 
-const QUICK_SPECIALTIES = [
-  "Gynecology",
-  "Medicine",
-  "Surgery",
-  "Pediatrics",
-  "Cardiology",
-  "Orthopedics",
-] as const;
+interface DepartmentOption {
+  id: number;
+  name: string;
+}
+
+const NO_DEPARTMENT_VALUE = 0;
 
 const RANK_CHIPS: readonly (DoctorRankOption & {
   value: DoctorRankValue;
@@ -111,12 +111,41 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
   const [rank, setRank] = useState<DoctorRankValue>("Dr.");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [specialization, setSpecialization] = useState("");
+  const [departmentId, setDepartmentId] = useState<number>(NO_DEPARTMENT_VALUE);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [confirmedDistinct, setConfirmedDistinct] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverMatches, setServerMatches] = useState<SimilarDoctorMatch[]>([]);
+
+  // Fetch canonical active hospital departments so receptionists select from valid options only
+  const { data: departments = [], isLoading: isLoadingDepartments } = useQuery<
+    DepartmentOption[]
+  >({
+    queryKey: ["departments", "all"],
+    enabled: isOpen,
+    queryFn: async () => {
+      const response = await api.get<{
+        success: boolean;
+        data: DepartmentOption[];
+      }>("/departments");
+      return response.data.success ? response.data.data : [];
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const departmentOptions = useMemo<ClinicSelectOption<number>[]>(
+    () => [
+      { value: NO_DEPARTMENT_VALUE, label: "Not specified" },
+      ...departments.map((dept) => ({
+        value: dept.id,
+        label: dept.name,
+      })),
+    ],
+    [departments],
+  );
 
   // Reset & prefill smartly when opened
   useEffect(() => {
@@ -125,7 +154,7 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
     setRank(prefill.rank);
     setFirstName(prefill.firstName);
     setLastName(prefill.lastName);
-    setSpecialization("");
+    setDepartmentId(NO_DEPARTMENT_VALUE);
     setPhoneNumber("");
     setConfirmedDistinct(false);
     setServerError(null);
@@ -235,7 +264,7 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
         rank,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        specialization: specialization.trim(),
+        departmentId: departmentId === NO_DEPARTMENT_VALUE ? null : departmentId,
         phoneNumber: phoneNumber.trim(),
         confirmNotDuplicate: confirmedDistinct,
       });
@@ -294,7 +323,7 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
     rank,
     firstName,
     lastName,
-    specialization,
+    departmentId,
     phoneNumber,
     confirmedDistinct,
     queryClient,
@@ -628,28 +657,30 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
         </div>
 
         {/* Optional Details Card */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs space-y-3.5">
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label
-                htmlFor="quick-add-doctor-spec"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
-              >
-                Specialization
+            <div className="min-w-0">
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+                <Building2 className="size-3 text-slate-400" />
+                Department
               </label>
-              <input
-                id="quick-add-doctor-spec"
-                type="text"
-                value={specialization}
-                onChange={(e) => setSpecialization(e.target.value)}
-                onKeyDown={handleInputKeyDown}
-                placeholder="e.g., Gynecology, Medicine"
-                disabled={isSubmitting}
-                className={inputClass}
+              <ClinicSelect
+                value={departmentId}
+                options={departmentOptions}
+                onChange={setDepartmentId}
+                placeholder={
+                  isLoadingDepartments
+                    ? "Loading departments..."
+                    : "Select department"
+                }
+                ariaLabel="Doctor department"
+                disabled={isSubmitting || isLoadingDepartments}
+                className="w-full"
+                dropdownClassName="min-w-[200px]"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="quick-add-doctor-phone"
                 className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5"
@@ -668,32 +699,6 @@ export const QuickAddDoctorModal: React.FC<QuickAddDoctorModalProps> = ({
                 className={inputClass}
               />
             </div>
-          </div>
-
-          {/* Quick-tap common specialties */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[11px] font-medium text-slate-400 mr-1">
-              Quick fill:
-            </span>
-            {QUICK_SPECIALTIES.map((spec) => {
-              const isActive =
-                specialization.trim().toLowerCase() === spec.toLowerCase();
-              return (
-                <button
-                  key={spec}
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => setSpecialization(isActive ? "" : spec)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
-                    isActive
-                      ? "border-clinic bg-clinic-soft text-clinic-ink"
-                      : "border-slate-200 bg-slate-50/80 text-slate-600 hover:border-clinic-line hover:bg-clinic-soft/60 hover:text-clinic-ink"
-                  }`}
-                >
-                  {spec}
-                </button>
-              );
-            })}
           </div>
         </section>
       </div>
