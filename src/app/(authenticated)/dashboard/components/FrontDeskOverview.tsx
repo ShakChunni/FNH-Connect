@@ -78,7 +78,7 @@ export function FrontDeskHeader({
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-stretch gap-2">
           {/* Native date & quiet live status chip (tap to sync quietly if needed) */}
           <button
             type="button"
@@ -135,9 +135,9 @@ export function FrontDeskHeader({
             <button
               type="button"
               onClick={onEndShift}
-              className={`${motion.trigger} inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-800 ${focusStyle}`}
+              className={`${motion.trigger} inline-flex self-stretch min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-800 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-800 sm:text-sm ${focusStyle}`}
             >
-              <Power aria-hidden size={14} className={motion.icon} /> End shift
+              <Power aria-hidden size={15} className={motion.icon} /> End shift
             </button>
           )}
         </div>
