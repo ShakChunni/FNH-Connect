@@ -11,6 +11,7 @@ import {
 import DepartmentDropdown from "./DepartmentDropdown";
 import DoctorDropdown from "./DoctorDropdown";
 import type { Department, Doctor } from "../../../types";
+import { formatDoctorDisplayName } from "@/lib/doctorRank";
 
 interface DepartmentSelectionProps {
   readonly?: boolean;
@@ -66,7 +67,7 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
   const getDescription = () => {
     if (departmentData.id && doctorData.id) {
-      return `${departmentData.name} • Dr. ${doctorData.fullName}`;
+      return `${departmentData.name} • ${formatDoctorDisplayName(doctorData.fullName)}`;
     }
     return "Select admission department and referring doctor";
   };

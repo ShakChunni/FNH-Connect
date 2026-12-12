@@ -12,7 +12,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { Save, Users, ChevronDown } from "lucide-react";
+import { Save, Users, ChevronDown, Award } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   modalVariants,
@@ -24,6 +24,13 @@ import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { useNotification } from "@/hooks/useNotification";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
+import {
+  DOCTOR_RANKS,
+  applyDoctorRank,
+  isDoctorStaffRole,
+  parseDoctorNamePrefix,
+} from "@/lib/doctorRank";
 import { useAddStaffData } from "../../hooks";
 import { STAFF_ROLES } from "../../types";
 import { cn } from "@/lib/utils";
@@ -39,6 +46,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [staffRole, setStaffRole] = useState("");
+  const [doctorRank, setDoctorRank] = useState("Dr.");
   const [specialization, setSpecialization] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -54,6 +62,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
       setFirstName("");
       setLastName("");
       setStaffRole("");
+      setDoctorRank("Dr.");
       setSpecialization("");
       setPhoneNumber("");
       setEmail("");
@@ -71,6 +80,18 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
       onClose();
     },
   });
+
+  const isDoctor = isDoctorStaffRole(staffRole);
+
+  const effectiveFirstName = useMemo(() => {
+    const f = firstName.trim();
+    return isDoctor ? applyDoctorRank(doctorRank, f) : f;
+  }, [firstName, isDoctor, doctorRank]);
+
+  const previewFullName = useMemo(() => {
+    const l = lastName.trim();
+    return l ? `${effectiveFirstName} ${l}` : effectiveFirstName;
+  }, [effectiveFirstName, lastName]);
 
   const { isFormValid, validationErrors } = useMemo(() => {
     const errors: string[] = [];
@@ -98,7 +119,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
     }
 
     addStaff({
-      firstName: firstName.trim(),
+      firstName: effectiveFirstName,
       lastName: lastName.trim() || undefined,
       role: staffRole,
       specialization: specialization.trim() || undefined,
@@ -110,7 +131,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
     isFormValid,
     validationErrors,
     addStaff,
-    firstName,
+    effectiveFirstName,
     lastName,
     staffRole,
     specialization,
@@ -228,6 +249,13 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
                               key={sr}
                               onClick={() => {
                                 setStaffRole(sr);
+                                if (isDoctorStaffRole(sr)) {
+                                  const parsed = parseDoctorNamePrefix(firstName);
+                                  if (parsed.rankValue) {
+                                    setDoctorRank(parsed.rankValue);
+                                    setFirstName(parsed.baseName);
+                                  }
+                                }
                                 setStaffRoleOpen(false);
                               }}
                               className={cn(
@@ -243,6 +271,28 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
                         </div>
                       </DropdownPortal>
                     </div>
+                    {isDoctor && (
+                      <div className="md:col-span-2">
+                        <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
+                          <Award aria-hidden className="w-3.5 h-3.5 text-clinic" />
+                          Doctor Rank / Title
+                        </label>
+                        <div className="[&>div]:block [&>div]:w-full">
+                          <ClinicSelect
+                            value={doctorRank}
+                            options={DOCTOR_RANKS}
+                            onChange={setDoctorRank}
+                            ariaLabel="Doctor rank"
+                            dropdownClassName="min-w-[240px]"
+                          />
+                        </div>
+                        {previewFullName && (
+                          <p className="mt-1.5 text-2xs text-slate-600">
+                            Will display as: <span className="font-semibold text-clinic-ink">{previewFullName}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-2">
                         Specialization

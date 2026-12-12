@@ -1,170 +1,336 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { useEffect, useState } from "react";
 import {
-  Wallet,
+  ChevronLeft,
+  ChevronRight,
   Search,
-  RefreshCw,
-  TrendingUp,
-  Activity,
-  DollarSign,
-  Users,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
+import { useDebounce } from "@/hooks/useDebounce";
+import { StaffFilter } from "@/components/ui/StaffFilter";
+import { ShiftStatusFilter } from "@/components/ui/ShiftStatusFilter";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { CASH_PAGE_SIZES } from "@/lib/cashTrackingPage";
+import {
+  formatBDT,
+  formatCalendarDateISO,
+  getBDTPresetCalendarRange,
+} from "@/lib/timezone";
 import { useInfertilityShifts } from "./hooks";
+import {
+  useInfertilityCashTrackingStore,
+  type InfertilityCashTrackingFilters,
+} from "./store";
+import {
+  CashLedgerHeader,
+  CashLedgerOverview,
+} from "./components/CashLedgerOverview";
 import ShiftTable from "./components/ShiftTable";
 import ShiftDetailModal from "./components/ShiftDetailModal";
-import { useInfertilityCashTrackingStore } from "./store";
-import { useDebounce } from "@/hooks/useDebounce";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { cn } from "@/lib/utils";
 
-const InfertilityCashTrackingPage = () => {
-  const { filters, setFilter, selectedShiftId, setSelectedShiftId } = useInfertilityCashTrackingStore();
-  const [searchTerm, setSearchTerm] = useState(filters.search);
-  const debouncedSearch = useDebounce(searchTerm, 500);
+const periods = [
+  { id: "all", label: "All dates" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "last7days", label: "Last 7 days" },
+  { id: "thisMonth", label: "This month" },
+  { id: "lastMonth", label: "Last month" },
+] as const;
+
+const focusStyle =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic";
+const pagerButton = `inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-clinic-line hover:bg-clinic-soft hover:text-clinic-ink disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const PAGE_SIZE_OPTIONS = CASH_PAGE_SIZES.map((size) => ({
+  value: size,
+  label: `${size} rows`,
+}));
+
+const dateKey = (date?: Date | null) =>
+  date ? formatCalendarDateISO(date) : "";
+const calendarDate = (key: string) =>
+  key ? new Date(`${key}T00:00:00`) : undefined;
+
+function rangeLabel({ startDate, endDate }: InfertilityCashTrackingFilters) {
+  const format = (key: string) => formatBDT(`${key}T00:00:00+06:00`, "d MMM yyyy");
+  if (startDate && endDate) {
+    return startDate === endDate
+      ? format(startDate)
+      : `${format(startDate)} – ${format(endDate)}`;
+  }
+  if (startDate) return `From ${format(startDate)}`;
+  if (endDate) return `Through ${format(endDate)}`;
+  return "All dates";
+}
+
+export default function InfertilityCashTrackingPage() {
+  const {
+    filters,
+    setFilters,
+    resetFilters,
+    page,
+    pageSize,
+    setPage,
+    setPageSize,
+    selectedShiftId,
+    setSelectedShiftId,
+  } = useInfertilityCashTrackingStore();
+  const [search, setSearch] = useState(filters.search);
+  const debounced = useDebounce(search.trim(), 350);
 
   useEffect(() => {
-    setFilter("search", debouncedSearch);
-  }, [debouncedSearch, setFilter]);
+    if (debounced === search.trim() && debounced !== filters.search) {
+      setFilters({ search: debounced });
+    }
+  }, [debounced, search, filters.search, setFilters]);
 
-  const { data, isLoading, isError, refetch, isFetching } = useInfertilityShifts(filters);
-  const hasData = !!data;
+  const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
+    useInfertilityShifts(filters, page, pageSize);
+  const pagination = data?.pagination;
+  const changingPage = isPlaceholderData || (isLoading && !data);
+  const currentPage = pagination?.page ?? page;
+  const period = rangeLabel(filters);
+  const hasFilters = !!(
+    search ||
+    filters.staffId ||
+    filters.startDate ||
+    filters.endDate ||
+    filters.status !== "All" ||
+    filters.includeSystemAdmin
+  );
+  const datePresets = periods.map(({ id, label }) => {
+    const { start, end } = getBDTPresetCalendarRange(id);
+    return { id, label, startDate: dateKey(start), endDate: dateKey(end) };
+  });
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-BD", {
-      style: "currency",
-      currency: "BDT",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const shifts = data?.shifts || [];
-  const summary = data?.summary || {
-    totalCollected: 0,
-    totalRefunded: 0,
-    activeShiftsCount: 0,
-  };
+  const pages = (position: "top" | "bottom") =>
+    pagination && pagination.totalPages > 1 ? (
+      <nav
+        aria-label={
+          position === "top"
+            ? "HSI shift pages"
+            : "HSI shift pages at end of list"
+        }
+        className="flex flex-wrap items-center justify-end gap-2"
+      >
+        <button
+          type="button"
+          className={pagerButton}
+          disabled={currentPage <= 1 || changingPage}
+          onClick={() => setPage(currentPage - 1)}
+        >
+          <ChevronLeft aria-hidden size={15} /> Previous
+        </button>
+        <p className="px-1 text-xs font-medium tabular-nums text-slate-700">
+          Page {currentPage} of {pagination.totalPages}
+        </p>
+        <button
+          type="button"
+          className={pagerButton}
+          disabled={currentPage >= pagination.totalPages || changingPage}
+          onClick={() => setPage(currentPage + 1)}
+        >
+          Next <ChevronRight aria-hidden size={15} />
+        </button>
+      </nav>
+    ) : null;
 
   return (
-    <div className="min-h-screen bg-fnh-porcelain pb-4 sm:pb-6 lg:pb-8 w-full overflow-x-hidden">
-      <div className="mx-auto w-full max-w-full px-3 sm:px-4 lg:px-6 pt-16 sm:pt-12 lg:pt-2">
-        <div className="space-y-4 sm:space-y-5 lg:space-y-6 w-full">
-          <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
-            <PageHeader
-              title="HSI Center Cash Tracking"
-              subtitle="Monitor HSI Center collections and financial flow."
-              actions={
-                <button
-                  onClick={() => refetch()}
-                  className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors shadow-sm text-sm font-semibold cursor-pointer"
-                >
-                  <RefreshCw className={cn("w-4 h-4", isFetching ? "animate-spin" : "")} />
-                  <span>Refresh</span>
-                </button>
-              }
-            />
+    <div className="min-h-screen min-w-0 bg-fnh-porcelain pt-16 pb-8 sm:pt-12 lg:pt-3">
+      <div className="@container mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-3 sm:gap-5 sm:px-5 xl:px-7">
+        <CashLedgerHeader
+          refreshing={isFetching}
+          onRefresh={() => void refetch()}
+        />
+        <CashLedgerOverview
+          summary={data?.summary}
+          period={period}
+          loading={isLoading}
+        />
+
+        <section
+          aria-labelledby="hsi-cash-ledger-filters"
+          className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2
+                id="hsi-cash-ledger-filters"
+                className="flex items-center gap-2 text-sm font-semibold text-slate-900"
+              >
+                <SlidersHorizontal
+                  aria-hidden
+                  size={15}
+                  className="text-clinic-ink"
+                />{" "}
+                Filter shifts
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Dates use shift start time in Bangladesh. Totals cover whole
+                shifts.
+              </p>
+            </div>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  resetFilters();
+                }}
+                className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold text-clinic-ink hover:bg-clinic-soft ${focusStyle}`}
+              >
+                <X aria-hidden size={13} /> Reset filters
+              </button>
+            )}
           </div>
 
-          {/* Stats Grid */}
-          <div className="px-1 sm:px-2 lg:px-4">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
-                    <DollarSign className="w-5 h-5 text-emerald-700" />
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">Net Infertility Cash</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{hasData ? formatCurrency(summary.totalCollected) : "—"}</p>
-                <p className="text-xs font-medium mt-1 text-slate-500">Total collected from investigations</p>
-              </div>
-
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
-                    <TrendingUp className="w-5 h-5 text-blue-700" />
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">Total Investigations</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                  {hasData ? shifts.reduce((sum, s) => sum + ((s as any).infertilityPaymentsCount || 0), 0) : "—"}
-                </p>
-                <p className="text-xs font-medium mt-1 text-slate-500">Number of paid investigations</p>
-              </div>
-
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-clinic-soft rounded-xl flex items-center justify-center">
-                    <Users className="w-5 h-5 text-clinic-ink" />
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">Active Shifts</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">{hasData ? summary.activeShiftsCount : "—"}</p>
-                <p className="text-xs font-medium mt-1 text-slate-500">Staff currently collecting cash</p>
-              </div>
+          <div className="grid min-w-0 grid-cols-2 items-center gap-2 @[55rem]:grid-cols-[minmax(0,1.35fr)_minmax(0,.9fr)_minmax(0,.68fr)_minmax(0,1.15fr)]">
+            <label className="relative col-span-2 block min-w-0 @[55rem]:col-span-1">
+              <span className="sr-only">Search by staff name</span>
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-3 left-3 size-4 text-slate-500"
+              />
+              <input
+                type="search"
+                value={search}
+                maxLength={150}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search staff name…"
+                className={`h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-500 ${focusStyle}`}
+              />
+            </label>
+            <StaffFilter
+              staff={data?.filterOptions.staff ?? []}
+              currentStaffId={filters.staffId}
+              onStaffChange={(staffId) => setFilters({ staffId })}
+              placeholder="All staff"
+              disabled={!data}
+              className="min-w-0"
+            />
+            <ShiftStatusFilter
+              currentStatus={filters.status}
+              onStatusChange={(status) => setFilters({ status })}
+            />
+            <div className="col-span-2 min-w-0 @[55rem]:col-span-1">
+              <DateRangePicker
+                value={{
+                  from: calendarDate(filters.startDate),
+                  to: calendarDate(filters.endDate),
+                }}
+                onChange={(range) =>
+                  setFilters({
+                    startDate: dateKey(range?.from),
+                    endDate: dateKey(range?.to),
+                  })
+                }
+                placeholder="Choose dates"
+                showQuickPresets={false}
+              />
             </div>
           </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Shift date presets"
+            >
+              {datePresets.map(({ id, label, startDate, endDate }) => {
+                const active =
+                  filters.startDate === startDate &&
+                  filters.endDate === endDate;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilters({ startDate, endDate })}
+                    className={`min-h-9 cursor-pointer rounded-xl px-2.5 text-xs font-semibold transition-colors ${focusStyle} ${
+                      active
+                        ? "bg-clinic text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-clinic-soft hover:text-clinic-ink"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={filters.includeSystemAdmin}
+                onChange={(event) =>
+                  setFilters({
+                    includeSystemAdmin: event.target.checked,
+                    staffId: null,
+                  })
+                }
+                className={`size-4 rounded accent-clinic ${focusStyle}`}
+              />
+              Include system admin shifts
+            </label>
+          </div>
+        </section>
 
-          {/* Filters */}
-          <div className="px-1 sm:px-2 lg:px-4">
-            <div className="flex flex-col items-stretch gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:flex-wrap md:items-center">
-              <div className="relative w-full min-w-0 flex-1 md:w-auto md:min-w-48">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder="Search staff name..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-fnh-blue/20 transition-colors"
+        <section
+          aria-labelledby="hsi-cash-ledger-shifts"
+          aria-busy={changingPage}
+          className="flex min-w-0 flex-col gap-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2
+                id="hsi-cash-ledger-shifts"
+                className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg"
+              >
+                Shift records
+              </h2>
+              <p className="text-xs text-slate-600" aria-live="polite">
+                {isPlaceholderData
+                  ? `Loading page ${page}…`
+                  : pagination?.total
+                    ? `Showing ${((currentPage - 1) * pageSize + 1).toLocaleString("en-BD")}–${Math.min(currentPage * pageSize, pagination.total).toLocaleString("en-BD")} of ${pagination.total.toLocaleString("en-BD")} shifts`
+                    : "Open a shift to review its cash movements."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <span id="hsi-cash-rows-per-page-label">Rows per page</span>
+                <ClinicSelect
+                  value={pageSize}
+                  options={PAGE_SIZE_OPTIONS}
+                  onChange={setPageSize}
+                  ariaLabel="Rows per page"
+                  size="sm"
+                  className="min-w-[6.25rem]"
+                  dropdownClassName="min-w-[7.5rem]"
+                  matchButtonWidth={true}
                 />
               </div>
-
-              <div className="w-full md:w-[320px]">
-                <DateRangePicker
-                  value={{
-                    from: filters.startDate ? new Date(filters.startDate) : undefined,
-                    to: filters.endDate ? new Date(filters.endDate) : undefined,
-                  }}
-                  onChange={(range) => {
-                    const formatLocalDate = (date: Date | undefined) => {
-                      if (!date) return "";
-                      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-                    };
-                    setFilter("startDate", formatLocalDate(range?.from));
-                    setFilter("endDate", formatLocalDate(range?.to));
-                  }}
-                  placeholder="Filter by date range"
-                />
-              </div>
-
-              {searchTerm || filters.startDate ? (
-                <button
-                  onClick={() => {
-                    useInfertilityCashTrackingStore.getState().resetFilters();
-                    setSearchTerm("");
-                  }}
-                  className="h-9 px-3 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                >
-                  Clear filters
-                </button>
-              ) : null}
+              {pages("top")}
             </div>
           </div>
-
-          {/* Shifts Table */}
-          <div className="px-1 sm:px-2 lg:px-4 pb-10">
-            <ShiftTable
-              shifts={shifts}
-              isLoading={isLoading && !data}
-              isError={isError && !data}
-              onRetry={() => refetch()}
-              onSelectShift={(id) => setSelectedShiftId(id)}
-            />
-          </div>
-        </div>
+          {isError && data && (
+            <p
+              role="alert"
+              className="rounded-xl bg-amber-50 p-3 text-xs text-amber-950"
+            >
+              Couldn’t refresh. Showing the last loaded figures for this page.
+            </p>
+          )}
+          <ShiftTable
+            shifts={isPlaceholderData ? [] : (data?.shifts ?? [])}
+            isLoading={changingPage}
+            isError={isError && !data}
+            onRetry={() => void refetch()}
+            onSelectShift={(shift) => setSelectedShiftId(shift.id)}
+          />
+          {pages("bottom")}
+        </section>
       </div>
-
       <ShiftDetailModal
         shiftId={selectedShiftId ?? 0}
         isOpen={selectedShiftId !== null}
@@ -172,6 +338,4 @@ const InfertilityCashTrackingPage = () => {
       />
     </div>
   );
-};
-
-export default InfertilityCashTrackingPage;
+}

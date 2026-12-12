@@ -12,7 +12,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { Save, Edit3, ChevronDown, User, AtSign, Briefcase, Shield, Mail, Phone, Stethoscope } from "lucide-react";
+import { Save, Edit3, ChevronDown, User, AtSign, Briefcase, Shield, Mail, Phone, Stethoscope, Award } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   modalVariants,
@@ -24,6 +24,13 @@ import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { useNotification } from "@/hooks/useNotification";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
+import {
+  DOCTOR_RANKS,
+  applyDoctorRank,
+  isDoctorStaffRole,
+  parseDoctorNamePrefix,
+} from "@/lib/doctorRank";
 import { useUpdateUserData } from "../../hooks";
 import { EDITABLE_SYSTEM_ROLES, STAFF_ROLES } from "../../types";
 import type { UserWithStaff } from "../../types";
@@ -58,6 +65,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
   const [staffRole, setStaffRole] = useState("");
+  const [doctorRank, setDoctorRank] = useState("");
   const [specialization, setSpecialization] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -74,7 +82,11 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
   useEffect(() => {
     if (isOpen && user) {
       preserveLockBodyScroll();
-      setFirstName(user.staff.firstName);
+      const parsed = isDoctorStaffRole(user.staff.role)
+        ? parseDoctorNamePrefix(user.staff.firstName)
+        : { rankValue: "", baseName: user.staff.firstName };
+      setDoctorRank(parsed.rankValue);
+      setFirstName(parsed.baseName);
       setLastName(user.staff.lastName || "");
       setRole(user.role);
       setStaffRole(user.staff.role);
@@ -94,11 +106,17 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     onSuccess: () => onClose(),
   });
 
-  const fullName = useMemo(() => {
+  const isDoctor = isDoctorStaffRole(staffRole);
+
+  const effectiveFirstName = useMemo(() => {
     const f = firstName.trim();
+    return isDoctor ? applyDoctorRank(doctorRank, f) : f;
+  }, [firstName, isDoctor, doctorRank]);
+
+  const fullName = useMemo(() => {
     const l = lastName.trim();
-    return l ? `${f} ${l}` : f;
-  }, [firstName, lastName]);
+    return l ? `${effectiveFirstName} ${l}` : effectiveFirstName;
+  }, [effectiveFirstName, lastName]);
 
   const validateForm = useCallback((): boolean => {
     const nextErrors: FormErrors = {};
@@ -107,8 +125,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
     if (!trimmedFirstName) {
       nextErrors.firstName = "First name is required";
-    } else if (trimmedFirstName.length > 100) {
-      nextErrors.firstName = "First name must be 100 characters or less";
+    } else if (effectiveFirstName.length > 100) {
+      nextErrors.firstName = "First name with rank must be 100 characters or less";
     }
 
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
@@ -119,12 +137,12 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
-  }, [firstName, email]);
+  }, [firstName, effectiveFirstName, email]);
 
   const hasChanges = useMemo(() => {
     if (!user) return false;
     return (
-      firstName.trim() !== user.staff.firstName ||
+      effectiveFirstName !== user.staff.firstName ||
       lastName.trim() !== (user.staff.lastName || "") ||
       role !== user.role ||
       staffRole !== user.staff.role ||
@@ -132,7 +150,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
       phoneNumber.trim() !== (user.staff.phoneNumber || "") ||
       email.trim() !== (user.staff.email || "")
     );
-  }, [user, firstName, lastName, role, staffRole, specialization, phoneNumber, email]);
+  }, [user, effectiveFirstName, lastName, role, staffRole, specialization, phoneNumber, email]);
 
   const handleClose = useCallback(() => {
     if (isSubmitting) return;
@@ -168,8 +186,8 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     } = {};
 
     if (role !== user.role) payload.role = role as typeof payload.role;
-    if (firstName.trim() !== user.staff.firstName)
-      payload.firstName = firstName.trim();
+    if (effectiveFirstName !== user.staff.firstName)
+      payload.firstName = effectiveFirstName;
     if (lastName.trim() !== (user.staff.lastName || ""))
       payload.lastName = lastName.trim();
     if (staffRole !== user.staff.role) payload.staffRole = staffRole;
@@ -191,7 +209,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
     hasChanges,
     updateUser,
     role,
-    firstName,
+    effectiveFirstName,
     lastName,
     staffRole,
     specialization,
@@ -420,6 +438,15 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                               key={sr}
                               onClick={() => {
                                 setStaffRole(sr);
+                                if (isDoctorStaffRole(sr) && !doctorRank) {
+                                  const parsed = parseDoctorNamePrefix(firstName);
+                                  if (parsed.rankValue) {
+                                    setDoctorRank(parsed.rankValue);
+                                    setFirstName(parsed.baseName);
+                                  } else {
+                                    setDoctorRank("Dr.");
+                                  }
+                                }
                                 setStaffRoleOpen(false);
                               }}
                               className={cn(
@@ -435,6 +462,26 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
                         </div>
                       </DropdownPortal>
                     </div>
+                    {isDoctor && (
+                      <div className="md:col-span-2">
+                        <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
+                          <Award aria-hidden className="w-3.5 h-3.5 text-clinic" />
+                          Doctor Rank / Title
+                        </label>
+                        <div className="[&>div]:block [&>div]:w-full">
+                          <ClinicSelect
+                            value={doctorRank}
+                            options={DOCTOR_RANKS}
+                            onChange={setDoctorRank}
+                            ariaLabel="Doctor rank"
+                            dropdownClassName="min-w-[240px]"
+                          />
+                        </div>
+                        <p className="mt-1.5 text-2xs text-slate-500">
+                          Controls seniority order in doctor dropdowns and updates the full name prefix.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
 

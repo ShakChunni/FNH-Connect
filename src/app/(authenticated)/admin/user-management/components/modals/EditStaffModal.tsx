@@ -21,6 +21,7 @@ import {
   Mail,
   Phone,
   Stethoscope,
+  Award,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -33,6 +34,13 @@ import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { useNotification } from "@/hooks/useNotification";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
+import {
+  DOCTOR_RANKS,
+  applyDoctorRank,
+  isDoctorStaffRole,
+  parseDoctorNamePrefix,
+} from "@/lib/doctorRank";
 import { useUpdateStaffData } from "../../hooks";
 import { STAFF_ROLES } from "../../types";
 import type { StaffRecord } from "../../types";
@@ -65,6 +73,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [staffRole, setStaffRole] = useState("");
+  const [doctorRank, setDoctorRank] = useState("");
   const [specialization, setSpecialization] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -79,7 +88,11 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
   useEffect(() => {
     if (isOpen && staff) {
       preserveLockBodyScroll();
-      setFirstName(staff.firstName);
+      const parsed = isDoctorStaffRole(staff.role)
+        ? parseDoctorNamePrefix(staff.firstName)
+        : { rankValue: "", baseName: staff.firstName };
+      setDoctorRank(parsed.rankValue);
+      setFirstName(parsed.baseName);
       setLastName(staff.lastName || "");
       setStaffRole(staff.role);
       setSpecialization(staff.specialization || "");
@@ -99,11 +112,17 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
     onSuccess: () => onClose(),
   });
 
-  const fullName = useMemo(() => {
+  const isDoctor = isDoctorStaffRole(staffRole);
+
+  const effectiveFirstName = useMemo(() => {
     const f = firstName.trim();
+    return isDoctor ? applyDoctorRank(doctorRank, f) : f;
+  }, [firstName, isDoctor, doctorRank]);
+
+  const fullName = useMemo(() => {
     const l = lastName.trim();
-    return l ? `${f} ${l}` : f;
-  }, [firstName, lastName]);
+    return l ? `${effectiveFirstName} ${l}` : effectiveFirstName;
+  }, [effectiveFirstName, lastName]);
 
   const validateForm = useCallback((): boolean => {
     const nextErrors: FormErrors = {};
@@ -112,8 +131,8 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
 
     if (!trimmedFirstName) {
       nextErrors.firstName = "First name is required";
-    } else if (trimmedFirstName.length > 100) {
-      nextErrors.firstName = "First name must be 100 characters or less";
+    } else if (effectiveFirstName.length > 100) {
+      nextErrors.firstName = "First name with rank must be 100 characters or less";
     }
 
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
@@ -124,12 +143,12 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
-  }, [firstName, email]);
+  }, [firstName, effectiveFirstName, email]);
 
   const hasChanges = useMemo(() => {
     if (!staff) return false;
     return (
-      firstName.trim() !== staff.firstName ||
+      effectiveFirstName !== staff.firstName ||
       lastName.trim() !== (staff.lastName || "") ||
       staffRole !== staff.role ||
       specialization.trim() !== (staff.specialization || "") ||
@@ -139,7 +158,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
     );
   }, [
     staff,
-    firstName,
+    effectiveFirstName,
     lastName,
     staffRole,
     specialization,
@@ -176,8 +195,8 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
       isActive?: boolean;
     } = {};
 
-    if (firstName.trim() !== staff.firstName)
-      payload.firstName = firstName.trim();
+    if (effectiveFirstName !== staff.firstName)
+      payload.firstName = effectiveFirstName;
     if (lastName.trim() !== (staff.lastName || ""))
       payload.lastName = lastName.trim();
     if (staffRole !== staff.role) payload.role = staffRole;
@@ -198,7 +217,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
     validateForm,
     hasChanges,
     updateStaff,
-    firstName,
+    effectiveFirstName,
     lastName,
     staffRole,
     specialization,
@@ -364,6 +383,15 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                             key={sr}
                             onClick={() => {
                               setStaffRole(sr);
+                              if (isDoctorStaffRole(sr) && !doctorRank) {
+                                const parsed = parseDoctorNamePrefix(firstName);
+                                if (parsed.rankValue) {
+                                  setDoctorRank(parsed.rankValue);
+                                  setFirstName(parsed.baseName);
+                                } else {
+                                  setDoctorRank("Dr.");
+                                }
+                              }
                               setStaffRoleOpen(false);
                             }}
                             className={cn(
@@ -379,6 +407,27 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                       </div>
                     </DropdownPortal>
                   </div>
+
+                  {isDoctor && (
+                    <div className="mt-4">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
+                        <Award aria-hidden className="w-3.5 h-3.5 text-clinic" />
+                        Doctor Rank / Title
+                      </label>
+                      <div className="[&>div]:block [&>div]:w-full">
+                        <ClinicSelect
+                          value={doctorRank}
+                          options={DOCTOR_RANKS}
+                          onChange={setDoctorRank}
+                          ariaLabel="Doctor rank"
+                          dropdownClassName="min-w-[240px]"
+                        />
+                      </div>
+                      <p className="mt-1.5 text-2xs text-slate-500">
+                        Controls seniority order in doctor dropdowns and updates the full name prefix.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Contact & Professional Details */}

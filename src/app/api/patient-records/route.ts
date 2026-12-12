@@ -14,13 +14,20 @@ import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
 import { isReceptionistRole, isReceptionistInfertilityRole, isPharmacistRole } from "@/lib/roles";
 import { serializeDateOfBirth } from "@/lib/dateOfBirth";
 
-function getPatientAccessWhereByRole(userRole: string, portal?: string) {
+const ACTIVE_INFERTILITY_PATIENT_WHERE: Prisma.PatientWhereInput = {
+  infertilityRecords: {
+    some: {
+      mergedIntoId: null,
+    },
+  },
+};
+
+function getPatientAccessWhereByRole(
+  userRole: string,
+  portal?: string,
+): Prisma.PatientWhereInput {
   if (portal === "infertility" || isReceptionistInfertilityRole(userRole)) {
-    return {
-      infertilityRecords: {
-        some: {},
-      },
-    };
+    return ACTIVE_INFERTILITY_PATIENT_WHERE;
   }
 
   if (isReceptionistRole(userRole)) {
@@ -59,26 +66,33 @@ export async function GET(request: NextRequest) {
     const infertilityOnly = validation.data.infertilityOnly === "true";
 
     // 3. Build where clause
-    const where: Record<string, unknown> = {};
+    const where: Prisma.PatientWhereInput = {};
+    const isHsiScoped =
+      user.portal === "infertility" ||
+      isReceptionistInfertilityRole(user.role) ||
+      infertilityOnly;
 
     Object.assign(where, getPatientAccessWhereByRole(user.role, user.portal));
 
-    // Infertility portal Patient Records: restrict to patients that have
-    // infertility records. Combined via AND so it can only *narrow* the
-    // role-based scope, never widen it (a role restricted to non-infertility
-    // patients still cannot see infertility patients by passing this flag).
+    // Infertility portal Patient Records: restrict to patients that have an
+    // active (non-merged) HSI Center record. Combined via AND so it can only
+    // *narrow* the role-based scope, never widen it (a role restricted to
+    // non-infertility patients still cannot see infertility patients by
+    // passing this flag).
     if (infertilityOnly) {
       const existingAnd = Array.isArray(where.AND)
-        ? (where.AND as Prisma.PatientWhereInput[])
-        : [];
-      where.AND = [...existingAnd, { infertilityRecords: { some: {} } }];
+        ? where.AND
+        : where.AND
+          ? [where.AND]
+          : [];
+      where.AND = [...existingAnd, ACTIVE_INFERTILITY_PATIENT_WHERE];
     }
 
     const normalizedSearch = search?.trim() ?? "";
 
     const admissionEligibilityWhere: Prisma.AdmissionWhereInput = {};
 
-    if (gyneOnly) {
+    if (!isHsiScoped && gyneOnly) {
       admissionEligibilityWhere.department = {
         OR: [
           { name: { contains: "gyn", mode: "insensitive" } },
@@ -89,11 +103,11 @@ export async function GET(request: NextRequest) {
       admissionEligibilityWhere.status = { not: "Canceled" };
     }
 
-    if (dischargedOnly) {
+    if (!isHsiScoped && dischargedOnly) {
       admissionEligibilityWhere.isDischarged = true;
     }
 
-    if (gyneOnly || dischargedOnly) {
+    if (!isHsiScoped && (gyneOnly || dischargedOnly)) {
       where.admissions = {
         some: admissionEligibilityWhere,
       };
@@ -105,27 +119,36 @@ export async function GET(request: NextRequest) {
         { phoneNumber: { contains: normalizedSearch, mode: "insensitive" } },
         { guardianName: { contains: normalizedSearch, mode: "insensitive" } },
         { address: { contains: normalizedSearch, mode: "insensitive" } },
-        {
-          admissions: {
-            some: {
-              admissionNumber: {
-                contains: normalizedSearch,
-                mode: "insensitive",
+        isHsiScoped
+          ? {
+              infertilityRecords: {
+                some: {
+                  mergedIntoId: null,
+                  caseNumber: {
+                    contains: normalizedSearch,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            }
+          : {
+              admissions: {
+                some: {
+                  admissionNumber: {
+                    contains: normalizedSearch,
+                    mode: "insensitive",
+                  },
+                },
               },
             },
-          },
-        },
       ];
     }
 
     if (startDate || endDate) {
-      where.createdAt = {};
-      if (startDate) {
-        (where.createdAt as Record<string, unknown>).gte = new Date(startDate);
-      }
-      if (endDate) {
-        (where.createdAt as Record<string, unknown>).lte = new Date(endDate);
-      }
+      where.createdAt = {
+        ...(startDate ? { gte: new Date(startDate) } : {}),
+        ...(endDate ? { lte: new Date(endDate) } : {}),
+      };
     }
 
     // 4. Pagination calculations
@@ -161,25 +184,27 @@ export async function GET(request: NextRequest) {
           createdBy: true,
           createdAt: true,
           updatedAt: true,
-          admissions: {
-            where:
-              gyneOnly || dischargedOnly
-                ? admissionEligibilityWhere
-                : {
-                    admissionNumber: {
-                      contains: normalizedSearch,
-                      mode: "insensitive",
-                    },
-                  },
-            select: {
-              id: true,
-              admissionNumber: true,
-            },
-            orderBy: {
-              dateAdmitted: "desc",
-            },
-            take: 1,
-          },
+          admissions: isHsiScoped
+            ? false
+            : {
+                where:
+                  gyneOnly || dischargedOnly
+                    ? admissionEligibilityWhere
+                    : {
+                        admissionNumber: {
+                          contains: normalizedSearch,
+                          mode: "insensitive",
+                        },
+                      },
+                select: {
+                  id: true,
+                  admissionNumber: true,
+                },
+                orderBy: {
+                  dateAdmitted: "desc",
+                },
+                take: 1,
+              },
         },
       }),
     ]);

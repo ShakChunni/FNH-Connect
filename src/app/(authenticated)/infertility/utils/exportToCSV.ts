@@ -1,6 +1,6 @@
 import type { InfertilityTestData } from "../types";
 import { formatBDT } from "@/lib/timezone";
-import { downloadClinicalCSV, downloadClinicalExcel, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
+import { downloadClinicalCSV, downloadClinicalExcel, sortOldestFirst, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
 
 type InvestigationExportRow = Pick<InfertilityTestData,
   "testNumber" | "testDate" | "patientFullName" | "subjectName" | "subjectLabel" |
@@ -52,5 +52,11 @@ function investigationSpreadsheet(data: readonly InvestigationExportRow[]) {
 export const exportInvestigationsToCSV = (data: readonly InvestigationExportRow[]) =>
   downloadClinicalCSV(investigationSpreadsheet(data));
 
-export const exportInvestigationsToExcel = (data: readonly InvestigationExportRow[], scope: ClinicalReportScope) =>
-  downloadClinicalExcel(investigationSpreadsheet(data), scope);
+export const exportInvestigationsToExcel = (data: readonly InvestigationExportRow[], scope: ClinicalReportScope) => {
+  const orderedData = sortOldestFirst(
+    data,
+    (row) => row.testDate,
+    (row) => `${row.createdAt ?? ""}|${row.testNumber}`,
+  );
+  return downloadClinicalExcel(investigationSpreadsheet(orderedData), scope);
+};

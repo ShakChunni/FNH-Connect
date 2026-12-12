@@ -5,7 +5,14 @@ import { getDashboardSources } from "@/lib/dashboardWorkspaces";
 import { prisma } from "@/lib/prisma";
 import { isAdminRole } from "@/lib/roles";
 import { getBDTDayBounds } from "@/lib/timezone";
-import type { DashboardData, DashboardSource, DashboardWorkload, PatientCreationStat } from "@/app/(authenticated)/dashboard/types";
+import type {
+  AdmissionBreakdownStats,
+  AdmissionGroupStat,
+  DashboardData,
+  DashboardSource,
+  DashboardWorkload,
+  PatientCreationStat,
+} from "@/app/(authenticated)/dashboard/types";
 
 type Range = { gte: Date; lt: Date };
 const patientName = { select: { fullName: true } } as const;
@@ -122,6 +129,78 @@ async function getPatientCreationStats(
   }));
 }
 
+async function getAdmissionBreakdownStats(today: Range): Promise<AdmissionBreakdownStats> {
+  const rangeFrom = (days: number) => ({ gte: new Date(today.gte.getTime() - (days - 1) * DAY_MS), lt: today.lt });
+  const byDoctor = (dateAdmitted?: Range) => prisma.admission.groupBy({
+    by: ["doctorId"], where: dateAdmitted ? { dateAdmitted } : undefined, _count: { _all: true },
+  });
+  const byDepartment = (dateAdmitted?: Range) => prisma.admission.groupBy({
+    by: ["departmentId"], where: dateAdmitted ? { dateAdmitted } : undefined, _count: { _all: true },
+  });
+
+  const [
+    docAll, docMonth, docWeek, docDay,
+    deptAll, deptMonth, deptWeek, deptDay,
+  ] = await Promise.all([
+    byDoctor(), byDoctor(rangeFrom(30)), byDoctor(rangeFrom(7)), byDoctor(today),
+    byDepartment(), byDepartment(rangeFrom(30)), byDepartment(rangeFrom(7)), byDepartment(today),
+  ]);
+
+  const docIds = docAll.map(row => row.doctorId);
+  const deptIds = deptAll.map(row => row.departmentId);
+  const [doctors, departments] = await Promise.all([
+    docIds.length > 0
+      ? prisma.staff.findMany({ where: { id: { in: docIds } }, select: { id: true, fullName: true } })
+      : Promise.resolve([]),
+    deptIds.length > 0
+      ? prisma.department.findMany({ where: { id: { in: deptIds } }, select: { id: true, name: true } })
+      : Promise.resolve([]),
+  ]);
+
+  const doctorNameById = new Map(doctors.map(d => [d.id, d.fullName]));
+  const deptNameById = new Map(departments.map(d => [d.id, d.name]));
+
+  const buildRows = (
+    allRows: Array<{ id: number; count: number }>,
+    monthRows: Array<{ id: number; count: number }>,
+    weekRows: Array<{ id: number; count: number }>,
+    dayRows: Array<{ id: number; count: number }>,
+    names: Map<number, string>,
+    fallbackPrefix: string,
+  ): AdmissionGroupStat[] => {
+    const month = new Map(monthRows.map(r => [r.id, r.count]));
+    const week = new Map(weekRows.map(r => [r.id, r.count]));
+    const day = new Map(dayRows.map(r => [r.id, r.count]));
+    return allRows.map(({ id, count }) => ({
+      id,
+      name: names.get(id) ?? `${fallbackPrefix} #${id}`,
+      today: day.get(id) ?? 0,
+      last7Days: week.get(id) ?? 0,
+      last30Days: month.get(id) ?? 0,
+      allTime: count,
+    }));
+  };
+
+  return {
+    byDoctor: buildRows(
+      docAll.map(r => ({ id: r.doctorId, count: r._count._all })),
+      docMonth.map(r => ({ id: r.doctorId, count: r._count._all })),
+      docWeek.map(r => ({ id: r.doctorId, count: r._count._all })),
+      docDay.map(r => ({ id: r.doctorId, count: r._count._all })),
+      doctorNameById,
+      "Doctor",
+    ),
+    byDepartment: buildRows(
+      deptAll.map(r => ({ id: r.departmentId, count: r._count._all })),
+      deptMonth.map(r => ({ id: r.departmentId, count: r._count._all })),
+      deptWeek.map(r => ({ id: r.departmentId, count: r._count._all })),
+      deptDay.map(r => ({ id: r.departmentId, count: r._count._all })),
+      deptNameById,
+      "Department",
+    ),
+  };
+}
+
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthenticatedUserForAPI();
@@ -134,11 +213,19 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const { startDate, endDate } = getBDTDayBounds(now);
     const today = { gte: startDate, lt: endDate };
-    const [workload, patientCreationStats] = await Promise.all([
-      Promise.all(getDashboardSources(user.role).map(source => getWorkload(source, today, take))),
+    const sources = getDashboardSources(user.role);
+    const includeAdmissions = sources.includes("admissions");
+    const [workload, patientCreationStats, admissionBreakdown] = await Promise.all([
+      Promise.all(sources.map(source => getWorkload(source, today, take))),
       getPatientCreationStats(user, today),
+      includeAdmissions ? getAdmissionBreakdownStats(today) : Promise.resolve(undefined),
     ]);
-    const data: DashboardData = { snapshotAt: now.toISOString(), workload, patientCreationStats };
+    const data: DashboardData = {
+      snapshotAt: now.toISOString(),
+      workload,
+      patientCreationStats,
+      ...(admissionBreakdown ? { admissionBreakdown } : {}),
+    };
     return NextResponse.json({ success: true, data }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("[Dashboard API] Error:", error);

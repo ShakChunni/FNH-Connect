@@ -43,6 +43,8 @@ export function useUpdateUserData(options?: UseUpdateUserDataOptions) {
       queryClient.invalidateQueries({
         queryKey: ["user-management"],
       });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 
       showNotification(
         response.message || "User updated successfully!",

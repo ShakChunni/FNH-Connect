@@ -27,8 +27,23 @@ export interface PatientCreationStat {
   allTime: number;
 }
 
+export interface AdmissionGroupStat {
+  id: number;
+  name: string;
+  today: number;
+  last7Days: number;
+  last30Days: number;
+  allTime: number;
+}
+
+export interface AdmissionBreakdownStats {
+  byDoctor: AdmissionGroupStat[];
+  byDepartment: AdmissionGroupStat[];
+}
+
 export interface DashboardData {
   snapshotAt: string;
   workload: DashboardWorkload[];
   patientCreationStats: PatientCreationStat[];
+  admissionBreakdown?: AdmissionBreakdownStats;
 }

@@ -37,8 +37,9 @@ export function useAddAdmissionData(options?: UseAddAdmissionDataOptions) {
       return response.data;
     },
     onSuccess: (response) => {
-      // Invalidate admissions queries
+      // Invalidate admissions and dashboard queries so counts update immediately
       queryClient.invalidateQueries({ queryKey: ["admissions"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 
       // Reset form
       resetForm();

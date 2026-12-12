@@ -26,7 +26,9 @@ function getPatientAccessWhereByRole(userRole: string, portal?: string) {
   if (portal === "infertility" || isReceptionistInfertilityRole(userRole)) {
     return {
       infertilityRecords: {
-        some: {},
+        some: {
+          mergedIntoId: null,
+        },
       },
     };
   }

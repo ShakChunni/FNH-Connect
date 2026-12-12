@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { sortOldestFirst } from "@/lib/clinicalSpreadsheet";
 import { formatBDT } from "@/lib/timezone";
 import type {
   MedicineInventoryReport,
@@ -376,7 +377,13 @@ const addPurchaseSheet = (
     [18, 18, 24, 22, 28, 28, 14, 20, 18, 18, 18, 20, 18, 18],
   );
 
-  purchases.forEach((purchase) => {
+  const orderedPurchases = sortOldestFirst(
+    purchases,
+    (purchase) => purchase.purchaseDate,
+    (purchase) => purchase.id,
+  );
+
+  orderedPurchases.forEach((purchase) => {
     worksheet.addRow([
       displayDate(purchase.purchaseDate),
       safeText(purchase.invoiceNumber),
@@ -434,7 +441,13 @@ const addSalesSheet = (
     [18, 26, 18, 20, 22, 28, 28, 14, 18, 20, 20, 18, 24],
   );
 
-  sales.forEach((sale) => {
+  const orderedSales = sortOldestFirst(
+    sales,
+    (sale) => sale.saleDate,
+    (sale) => sale.id,
+  );
+
+  orderedSales.forEach((sale) => {
     worksheet.addRow([
       displayDate(sale.saleDate),
       safeText(sale.patient.fullName),

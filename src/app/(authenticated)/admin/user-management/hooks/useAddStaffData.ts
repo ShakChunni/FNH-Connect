@@ -38,6 +38,8 @@ export function useAddStaffData(options?: UseAddStaffDataOptions) {
       queryClient.invalidateQueries({
         queryKey: ["user-management"],
       });
+      queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 
       showNotification(
         response.message || "Staff member created successfully!",

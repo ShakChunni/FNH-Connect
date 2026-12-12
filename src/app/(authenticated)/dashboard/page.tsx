@@ -8,6 +8,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEndShift } from "@/hooks/useEndShift";
 import { getDashboardSources } from "@/lib/dashboardWorkspaces";
 import { getRoleDisplayName, isAdminRole, normalizeRole, SystemRole } from "@/lib/roles";
+import { AdmissionBreakdownCard } from "./components/AdmissionBreakdownCard";
 import { FrontDeskHeader, TodayWorkload, WorkspaceLinks } from "./components/FrontDeskOverview";
 import { PatientActivity } from "./components/PatientActivity";
 import { PatientCreationStats } from "./components/PatientCreationStats";
@@ -32,6 +33,9 @@ export default function Dashboard() {
     </section>
   );
   const activity = <PatientActivity key={viewerKey} sources={sources} workload={data?.workload} isLoading={isLoading} />;
+  const admissionsBreakdown = sources.includes("admissions") ? (
+    <AdmissionBreakdownCard key={`${viewerKey}-admissions`} data={data?.admissionBreakdown} isLoading={isLoading} />
+  ) : null;
   const registrations = <PatientCreationStats key={viewerKey} data={data?.patientCreationStats} isLoading={isLoading} isAdmin={isAdmin} />;
 
   return (
@@ -62,10 +66,11 @@ export default function Dashboard() {
         {isAdmin ? (
           <>
             {cash}
-            <div className="grid min-w-0 items-start gap-4 @[52rem]:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] sm:gap-5">
-              {activity}
+            <div className="grid min-w-0 items-start gap-4 @[52rem]:grid-cols-2 sm:gap-5">
+              {admissionsBreakdown}
               {registrations}
             </div>
+            {activity}
           </>
         ) : (
           <>
@@ -73,7 +78,10 @@ export default function Dashboard() {
               <div className="min-w-0 @[52rem]:col-start-2 @[52rem]:row-start-1">{cash}</div>
               <div className="min-w-0 @[52rem]:col-start-1 @[52rem]:row-start-1">{activity}</div>
             </div>
-            {registrations}
+            <div className={`grid min-w-0 items-start gap-4 sm:gap-5 ${admissionsBreakdown ? "@[52rem]:grid-cols-2" : ""}`}>
+              {admissionsBreakdown}
+              {registrations}
+            </div>
           </>
         )}
       </div>

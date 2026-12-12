@@ -1,6 +1,6 @@
 import type { PathologyPatientData } from "../types";
 import { formatBDT } from "@/lib/timezone";
-import { downloadClinicalCSV, downloadClinicalExcel, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
+import { downloadClinicalCSV, downloadClinicalExcel, sortOldestFirst, type ClinicalReportScope } from "@/lib/clinicalSpreadsheet";
 
 type PathologyExportRow = Pick<PathologyPatientData,
   "testNumber" | "testDate" | "patientFullName" | "mobileNumber" | "testCategory" |
@@ -45,5 +45,11 @@ function pathologySpreadsheet(data: readonly PathologyExportRow[]) {
 export const exportPathologyToCSV = (data: readonly PathologyExportRow[]) =>
   downloadClinicalCSV(pathologySpreadsheet(data));
 
-export const exportPathologyToExcel = (data: readonly PathologyExportRow[], scope: ClinicalReportScope) =>
-  downloadClinicalExcel(pathologySpreadsheet(data), scope);
+export const exportPathologyToExcel = (data: readonly PathologyExportRow[], scope: ClinicalReportScope) => {
+  const orderedData = sortOldestFirst(
+    data,
+    (row) => row.testDate,
+    (row) => row.testNumber,
+  );
+  return downloadClinicalExcel(pathologySpreadsheet(orderedData), scope);
+};

@@ -21,6 +21,7 @@ import {
   Copy,
   Check,
   RefreshCw,
+  Award,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -33,6 +34,13 @@ import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { useNotification } from "@/hooks/useNotification";
 import { DropdownPortal } from "@/components/ui/DropdownPortal";
+import { ClinicSelect } from "@/components/ui/ClinicSelect";
+import {
+  DOCTOR_RANKS,
+  applyDoctorRank,
+  isDoctorStaffRole,
+  parseDoctorNamePrefix,
+} from "@/lib/doctorRank";
 import { useAddUserData, useFetchAvailableStaff } from "../../hooks";
 import { SYSTEM_ROLES, STAFF_ROLES } from "../../types";
 import type { StaffRecord } from "../../types";
@@ -60,6 +68,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
   const [password, setPassword] = useState(() => generatePassword());
   const [role, setRole] = useState("staff");
   const [staffRole, setStaffRole] = useState("");
+  const [doctorRank, setDoctorRank] = useState("Dr.");
   const [specialization, setSpecialization] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -97,6 +106,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
       setPassword(generatePassword());
       setRole("staff");
       setStaffRole("");
+      setDoctorRank("Dr.");
       setSpecialization("");
       setPhoneNumber("");
       setEmail("");
@@ -158,10 +168,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
       return;
     }
 
+    const formattedFirstName =
+      !linkExisting && isDoctorStaffRole(staffRole)
+        ? applyDoctorRank(doctorRank, firstName.trim())
+        : firstName.trim();
+
     addUser({
       ...(linkExisting && selectedStaff ? { staffId: selectedStaff.id } : {}),
       ...(!linkExisting
-        ? { firstName: firstName.trim(), lastName: lastName.trim() }
+        ? { firstName: formattedFirstName, lastName: lastName.trim() }
         : {}),
       username: username.trim(),
       password,
@@ -186,6 +201,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
     selectedStaff,
     firstName,
     lastName,
+    doctorRank,
     username,
     password,
     role,
@@ -641,10 +657,15 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                           {STAFF_ROLES.map((sr) => (
                             <div
                               key={sr}
-                              onClick={() => {
-                                setStaffRole(sr);
-                                setStaffRoleOpen(false);
-                              }}
+                                onClick={() => {
+                                  setStaffRole(sr);
+                                  if (isDoctorStaffRole(sr)) {
+                                    const parsed = parseDoctorNamePrefix(firstName);
+                                    setDoctorRank(parsed.rankValue || "Dr.");
+                                    if (parsed.rankValue) setFirstName(parsed.baseName);
+                                  }
+                                  setStaffRoleOpen(false);
+                                }}
                               className={cn(
                                 "cursor-pointer px-4 py-3 rounded-md text-xs sm:text-sm transition-colors",
                                 staffRole === sr
@@ -659,6 +680,34 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                       </DropdownPortal>
                     </div>
                   </div>
+
+                  {!linkExisting && isDoctorStaffRole(staffRole) && (
+                    <div className="mt-4 pt-4 border-t border-clinic-line/70">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
+                        <Award className="w-3.5 h-3.5 text-clinic" />
+                        Doctor Rank / Title
+                      </label>
+                      <ClinicSelect
+                        value={doctorRank}
+                        options={DOCTOR_RANKS.map((rank) => ({
+                          value: rank.value,
+                          label: rank.label,
+                          description: rank.description,
+                        }))}
+                        onChange={(value) => setDoctorRank(value)}
+                        ariaLabel="Doctor rank"
+                        size="md"
+                      />
+                      {firstName.trim() && (
+                        <p className="mt-2 text-xs text-slate-600">
+                          Will be saved as:{" "}
+                          <span className="font-semibold text-clinic-ink">
+                            {`${applyDoctorRank(doctorRank, firstName.trim())}${lastName.trim() ? ` ${lastName.trim()}` : ""}`}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Optional Details */}

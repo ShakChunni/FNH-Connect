@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { sortOldestFirst } from "@/lib/clinicalSpreadsheet";
 import type { DoctorChamberVisitRecord } from "../types";
 
 const MIME_TYPE =
@@ -63,7 +64,13 @@ export async function exportDoctorChamberToExcel(
   header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF111827" } };
   header.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
 
-  visits.forEach((visit, index) => {
+  const orderedVisits = sortOldestFirst(
+    visits,
+    (visit) => visit.visitDate,
+    (visit) => visit.id ?? visit.visitNumber,
+  );
+
+  orderedVisits.forEach((visit, index) => {
     const otherCharges = visit.fees.reduce((sum, fee) => sum + fee.amount, 0);
     const testCharges =
       visit.ultrasoundCharge +

@@ -321,6 +321,9 @@ export function canAccessApplicationPath(
   if (matches("/api") && method.toUpperCase() === "DELETE" && !isAdminRole(normalized)) {
     return false;
   }
+  if (path === "/api/staff/doctors" && method.toUpperCase() === "POST") {
+    return isAdminRole(normalized) || isReceptionistRole(normalized);
+  }
   if (matches("/api/auth") || path === "/api/shifts/end" || path === "/login" || path === "/") return true;
   if (path === "/cash-handover" || path === "/api/cash-handover") {
     return isAdminRole(normalized) || isReceptionistRole(normalized) || isStaffRole(normalized);

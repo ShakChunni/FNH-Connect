@@ -1,5 +1,32 @@
 import { formatBDT, getInclusiveEndDateFromExclusiveUTC } from "./timezone";
 
+/**
+ * Non-mutating chronological sort (oldest date first, newest date last).
+ * Records with missing/invalid dates sort to the end; same-timestamp rows
+ * break ties deterministically in ascending order.
+ */
+export function sortOldestFirst<T>(
+  items: readonly T[],
+  getDate: (item: T) => string | Date | null | undefined,
+  getTieBreaker?: (item: T) => string | number | null | undefined,
+): T[] {
+  const toTimestamp = (value: string | Date | null | undefined): number => {
+    if (!value) return Number.POSITIVE_INFINITY;
+    const ms = value instanceof Date ? value.getTime() : new Date(value).getTime();
+    return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
+  };
+
+  return [...items].sort((a, b) => {
+    const diff = toTimestamp(getDate(a)) - toTimestamp(getDate(b));
+    if (diff !== 0) return diff;
+    if (!getTieBreaker) return 0;
+    const ta = getTieBreaker(a) ?? "";
+    const tb = getTieBreaker(b) ?? "";
+    if (typeof ta === "number" && typeof tb === "number") return ta - tb;
+    return String(ta).localeCompare(String(tb), undefined, { numeric: true });
+  });
+}
+
 export interface ClinicalReportScope {
   startDate?: string;
   endDate?: string;

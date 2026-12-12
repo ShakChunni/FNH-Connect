@@ -29,6 +29,12 @@ check(allow("medicine-pharmacist", "general", "/api/patient-records"), true, "ph
 check(allow("medicine-pharmacist", "general", "/api/patient-records/123"), false, "pharmacy cannot fetch complete clinical record");
 check(allow("medicine-pharmacist", "general", "/api/patient-records", "PATCH"), false, "pharmacy cannot edit patients");
 check(allow("receptionist", "general", "/api/hospitals", "POST"), true, "preserve hospital creation during receptionist data entry");
+check(allow("receptionist", "general", "/api/staff/doctors", "POST"), true, "receptionist can add new doctors");
+check(allow("receptionist-infertility", "infertility", "/api/staff/doctors", "POST"), true, "infertility receptionist can add new doctors");
+check(allow("admin", "general", "/api/staff/doctors", "POST"), true, "admin can add new doctors");
+check(allow("system-admin", "general", "/api/staff/doctors", "POST"), true, "system-admin can add new doctors");
+check(allow("staff", "general", "/api/staff/doctors", "POST"), false, "regular staff cannot add new doctors");
+check(allow("medicine-pharmacist", "general", "/api/staff/doctors", "POST"), false, "pharmacist cannot add new doctors");
 check(allow("receptionist-infertility", "infertility", "/api/shifts/end", "POST"), true, "infertility shift-end logout remains accessible");
 check(allow("medicine-pharmacist", "general", "/api/shifts/end", "POST"), true, "pharmacy shift-end logout remains accessible");
 check(allow("receptionist-infertility", "general", "/api/patient-records"), false, "infertility-only role cannot use general portal");

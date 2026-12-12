@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { AdmissionPatientData } from "../types";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
+import { sortOldestFirst } from "@/lib/clinicalSpreadsheet";
 
 // Bangladesh timezone
 const BANGLADESH_TIMEZONE = "Asia/Dhaka";
@@ -89,7 +90,13 @@ export const exportAdmissionsToExcel = (
   data: AdmissionPatientData[],
   filterMeta?: ExportFilterMeta,
 ) => {
-  const worksheetData = data.map((item, index) => ({
+  const orderedData = sortOldestFirst(
+    data,
+    (item) => item.dateAdmitted,
+    (item) => item.id ?? item.admissionNumber,
+  );
+
+  const worksheetData = orderedData.map((item, index) => ({
     SL: index + 1,
     "Reg:No": item.admissionNumber || "",
     "Admit Date": formatToBangladeshDate(item.dateAdmitted),

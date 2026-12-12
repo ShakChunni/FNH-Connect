@@ -60,7 +60,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
             transition-colors duration-200
             ${
               isFocused
-                ? "border-blue-600 ring-1 ring-blue-600/20"
+                ? "border-clinic ring-1 ring-clinic/20"
                 : "border-slate-200 shadow-sm hover:border-slate-300"
             }
           `}
@@ -69,7 +69,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
             <div className="relative flex items-center h-full">
               <Search
                 className={`absolute left-3 w-4 h-4 pointer-events-none transition-colors duration-200 ${
-                  isFocused ? "text-blue-600" : "text-slate-500"
+                  isFocused ? "text-clinic" : "text-slate-500"
                 }`}
               />
               <input
@@ -108,7 +108,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
             transition-colors duration-200
             ${
               isFocused
-                ? "border-blue-600 ring-1 ring-blue-600/20"
+                ? "border-clinic ring-1 ring-clinic/20"
                 : "border-slate-200 shadow-sm hover:border-slate-300"
             }
           `}
@@ -118,7 +118,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
             <div className="relative flex items-center h-full">
               <Search
                 className={`absolute left-4 w-5 h-5 pointer-events-none transition-colors duration-200 ${
-                  isFocused ? "text-blue-600" : "text-slate-500"
+                  isFocused ? "text-clinic" : "text-slate-500"
                 }`}
               />
               <input
@@ -140,7 +140,7 @@ export const PatientRecordsSearch: React.FC<PatientRecordsSearchProps> = ({
 
         {/* Record Count Badge */}
         {recordCount > 0 && (
-          <div className="shrink-0 px-4 py-2 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">
+          <div className="shrink-0 px-4 py-2 bg-clinic-soft text-clinic-ink border border-clinic-line rounded-full text-sm font-medium">
             {recordCount} patient{recordCount !== 1 ? "s" : ""}
           </div>
         )}

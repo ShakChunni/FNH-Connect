@@ -1,51 +1,79 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma, type InfertilityShift } from "@prisma/client";
+import type { CashTrackingStaffOption } from "./adminShiftService";
 
-interface InfertilityShiftFilters {
+export interface InfertilityShiftFilters {
   staffId?: number;
   startDate?: string;
   endDate?: string;
   status?: "Active" | "Closed";
   search?: string;
+  excludeSystemAdmin?: boolean;
 }
 
-/**
- * Get shifts from the dedicated InfertilityShift table
- * (includes both live portal data and migrated historical data)
- */
-export async function getAdminInfertilityShifts(filters: InfertilityShiftFilters) {
-  const where: Record<string, unknown> = {};
+type InfertilityCashReadClient = Pick<
+  Prisma.TransactionClient,
+  "infertilityShift" | "infertilityPayment" | "infertilityCashMovement"
+>;
 
-  if (filters.staffId) {
-    where.staffId = filters.staffId;
-  }
+function buildInfertilityShiftWhere(
+  filters: InfertilityShiftFilters,
+): Prisma.InfertilityShiftWhereInput {
+  const { staffId, startDate, endDate, status, search, excludeSystemAdmin } =
+    filters;
+  const midnight = (date: string) => new Date(`${date}T00:00:00+06:00`);
+  return {
+    staffId,
+    startTime:
+      startDate || endDate
+        ? {
+            gte: startDate ? midnight(startDate) : undefined,
+            lt: endDate
+              ? new Date(midnight(endDate).getTime() + 86_400_000)
+              : undefined,
+          }
+        : undefined,
+    isActive: status ? status === "Active" : undefined,
+    staff:
+      search || excludeSystemAdmin
+        ? {
+            fullName: search
+              ? { contains: search, mode: "insensitive" }
+              : undefined,
+            user: excludeSystemAdmin
+              ? { role: { not: "system-admin" } }
+              : undefined,
+          }
+        : undefined,
+  };
+}
 
-  if (filters.startDate || filters.endDate) {
-    where.startTime = {};
-    const BDT_OFFSET_MS = 6 * 60 * 60 * 1000;
+function shiftAmounts(shift: Pick<
+  InfertilityShift,
+  | "openingCash"
+  | "closingCash"
+  | "systemCash"
+  | "variance"
+  | "totalCollected"
+  | "totalRefunded"
+>) {
+  return {
+    openingCash: shift.openingCash.toNumber(),
+    closingCash: shift.closingCash.toNumber(),
+    systemCash: shift.systemCash.toNumber(),
+    variance: shift.variance.toNumber(),
+    totalCollected: shift.totalCollected.toNumber(),
+    totalRefunded: shift.totalRefunded.toNumber(),
+  };
+}
 
-    if (filters.startDate) {
-      const [year, month, day] = filters.startDate.split("-").map(Number);
-      const startBDT = new Date(Date.UTC(year, month - 1, day) - BDT_OFFSET_MS);
-      (where.startTime as Record<string, Date>).gte = startBDT;
-    }
-    if (filters.endDate) {
-      const [year, month, day] = filters.endDate.split("-").map(Number);
-      const endBDT = new Date(Date.UTC(year, month - 1, day + 1) - BDT_OFFSET_MS);
-      (where.startTime as Record<string, Date>).lte = endBDT;
-    }
-  }
-
-  if (filters.status) {
-    where.isActive = filters.status === "Active";
-  }
-
-  if (filters.search) {
-    where.staff = {
-      fullName: { contains: filters.search, mode: "insensitive" },
-    };
-  }
-
-  const shifts = await prisma.infertilityShift.findMany({
+async function readInfertilityShiftRows(
+  db: InfertilityCashReadClient,
+  where: Prisma.InfertilityShiftWhereInput,
+  slice?: { skip: number; take: number },
+) {
+  const shifts = await db.infertilityShift.findMany({
+    ...slice,
     where,
     select: {
       id: true,
@@ -74,22 +102,72 @@ export async function getAdminInfertilityShifts(filters: InfertilityShiftFilters
         },
       },
     },
-    orderBy: {
-      startTime: "desc",
-    },
+    orderBy: [{ startTime: "desc" }, { id: "desc" }],
   });
 
   return shifts.map((shift) => ({
     ...shift,
-    openingCash: Number(shift.openingCash),
-    closingCash: Number(shift.closingCash),
-    systemCash: Number(shift.systemCash),
-    variance: Number(shift.variance),
-    totalCollected: Number(shift.totalCollected),
-    totalRefunded: Number(shift.totalRefunded),
+    ...shiftAmounts(shift),
     paymentsCount: shift._count.payments,
     cashMovementsCount: shift._count.cashMovements,
   }));
+}
+
+async function summarizeInfertilityShifts(
+  db: InfertilityCashReadClient,
+  where: Prisma.InfertilityShiftWhereInput,
+) {
+  const groups = await db.infertilityShift.groupBy({
+    where,
+    by: ["isActive"],
+    _count: { _all: true },
+    _sum: { totalCollected: true, totalRefunded: true, variance: true },
+  });
+
+  const total = (field: "totalCollected" | "totalRefunded" | "variance") =>
+    groups.reduce(
+      (sum, group) => sum.plus(group._sum[field] ?? 0),
+      new Prisma.Decimal(0),
+    );
+  const collected = total("totalCollected");
+  const refunded = total("totalRefunded");
+  const activeShiftsCount =
+    groups.find((group) => group.isActive)?._count._all ?? 0;
+  const closedShiftsCount =
+    groups.find((group) => !group.isActive)?._count._all ?? 0;
+
+  return {
+    totalCollected: collected.toNumber(),
+    totalRefunded: refunded.toNumber(),
+    netCash: collected.minus(refunded).toNumber(),
+    totalVariance: total("variance").toNumber(),
+    activeShiftsCount,
+    closedShiftsCount,
+    totalShifts: activeShiftsCount + closedShiftsCount,
+  };
+}
+
+export async function getInfertilityCashTrackingStaff(
+  excludeSystemAdmin = true,
+): Promise<CashTrackingStaffOption[]> {
+  return prisma.staff.findMany({
+    where: {
+      infertilityShifts: { some: {} },
+      user: excludeSystemAdmin ? { role: { not: "system-admin" } } : undefined,
+    },
+    select: { id: true, fullName: true, role: true },
+    orderBy: [{ fullName: "asc" }, { id: "asc" }],
+  });
+}
+
+/**
+ * Get shifts from the dedicated InfertilityShift table
+ * (includes both live portal data and migrated historical data)
+ */
+export async function getAdminInfertilityShifts(
+  filters: InfertilityShiftFilters,
+) {
+  return readInfertilityShiftRows(prisma, buildInfertilityShiftWhere(filters));
 }
 
 /**
@@ -145,6 +223,27 @@ export async function getInfertilityShiftDetails(id: number) {
                   },
                 },
               },
+              paymentAllocations: {
+                select: {
+                  allocatedAmount: true,
+                  serviceCharge: {
+                    select: {
+                      serviceName: true,
+                      serviceType: true,
+                      infertilityTest: {
+                        select: {
+                          orderedBy: {
+                            select: {
+                              id: true,
+                              fullName: true,
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -189,69 +288,58 @@ export async function getInfertilityShiftDetails(id: number) {
 
   return {
     ...shift,
-    openingCash: Number(shift.openingCash),
-    closingCash: Number(shift.closingCash),
-    systemCash: Number(shift.systemCash),
-    variance: Number(shift.variance),
-    totalCollected: Number(shift.totalCollected),
-    totalRefunded: Number(shift.totalRefunded),
+    ...shiftAmounts(shift),
   };
 }
 
 /**
  * Summary stats for HSI Center cash tracking dashboard
  */
-export async function getInfertilityCashTrackingSummary(filters?: InfertilityShiftFilters) {
-  const where: Record<string, unknown> = {};
+export async function getInfertilityCashTrackingSummary(
+  filters: InfertilityShiftFilters = {},
+) {
+  return summarizeInfertilityShifts(
+    prisma,
+    buildInfertilityShiftWhere(filters),
+  );
+}
 
-  if (filters?.staffId) {
-    where.staffId = filters.staffId;
-  }
+/**
+ * Paginated, snapshot-consistent HSI Center cash tracking ledger
+ */
+export async function getInfertilityCashTrackingPage(
+  filters: InfertilityShiftFilters,
+  requestedPage: number,
+  pageSize: number,
+) {
+  const where = buildInfertilityShiftWhere(filters);
+  const [ledger, staff] = await Promise.all([
+    prisma.$transaction(
+      async (tx) => {
+        const summary = await summarizeInfertilityShifts(tx, where);
+        const totalPages = Math.max(
+          1,
+          Math.ceil(summary.totalShifts / pageSize),
+        );
+        const page = Math.min(requestedPage, totalPages);
+        const [shifts, payments, cashMovements] = await Promise.all([
+          readInfertilityShiftRows(tx, where, {
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+          }),
+          tx.infertilityPayment.count({ where: { shift: { is: where } } }),
+          tx.infertilityCashMovement.count({ where: { shift: { is: where } } }),
+        ]);
+        return {
+          shifts,
+          summary: { ...summary, payments, cashMovements },
+          pagination: { page, pageSize, totalPages, total: summary.totalShifts },
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    ),
+    getInfertilityCashTrackingStaff(filters.excludeSystemAdmin),
+  ]);
 
-  if (filters?.startDate || filters?.endDate) {
-    where.startTime = {};
-    const BDT_OFFSET_MS = 6 * 60 * 60 * 1000;
-
-    if (filters.startDate) {
-      const [year, month, day] = filters.startDate.split("-").map(Number);
-      const startBDT = new Date(Date.UTC(year, month - 1, day) - BDT_OFFSET_MS);
-      (where.startTime as Record<string, Date>).gte = startBDT;
-    }
-    if (filters.endDate) {
-      const [year, month, day] = filters.endDate.split("-").map(Number);
-      const endBDT = new Date(Date.UTC(year, month - 1, day + 1) - BDT_OFFSET_MS);
-      (where.startTime as Record<string, Date>).lte = endBDT;
-    }
-  }
-
-  if (filters?.status) {
-    where.isActive = filters.status === "Active";
-  }
-
-  if (filters?.search) {
-    where.staff = {
-      fullName: { contains: filters.search, mode: "insensitive" },
-    };
-  }
-
-  const aggregate = await prisma.infertilityShift.aggregate({
-    where,
-    _sum: {
-      totalCollected: true,
-      totalRefunded: true,
-    },
-  });
-
-  const activeShiftsCount = await prisma.infertilityShift.count({
-    where: {
-      ...where,
-      isActive: true,
-    },
-  });
-
-  return {
-    totalCollected: Number(aggregate._sum.totalCollected || 0),
-    totalRefunded: Number(aggregate._sum.totalRefunded || 0),
-    activeShiftsCount,
-  };
+  return { ...ledger, filterOptions: { staff } };
 }

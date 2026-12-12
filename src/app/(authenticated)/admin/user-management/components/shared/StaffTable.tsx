@@ -24,6 +24,7 @@ import type { StaffRecord } from "../../types";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TONE_BADGE } from "@/lib/statusStyles";
+import { getDoctorRankBadge, isDoctorStaffRole } from "@/lib/doctorRank";
 
 const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -226,9 +227,16 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn("inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold ring-1 ring-inset", TONE_BADGE.neutral)}>
-                      {s.role}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={cn("inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold ring-1 ring-inset", TONE_BADGE.neutral)}>
+                        {s.role}
+                      </span>
+                      {isDoctorStaffRole(s.role) && getDoctorRankBadge(s.fullName) && (
+                        <span className="inline-flex px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-clinic-soft text-clinic-ink border border-clinic-line">
+                          {getDoctorRankBadge(s.fullName)}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-sm text-slate-600">
