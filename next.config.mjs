@@ -9,6 +9,11 @@ const nextConfig = {
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }] },
     ];
   },
+  turbopack: {
+    resolveAlias: {
+      "@aws-sdk/client-s3": "./src/lib/emptyModule.ts",
+    },
+  },
   experimental: {
     reactCompiler: true,
   },
