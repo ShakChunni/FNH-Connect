@@ -234,10 +234,10 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
 
   const getInputClass = (hasValue: boolean) => {
     const base =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
     return hasValue
-      ? `${base} bg-white border-2 border-emerald-600`
-      : `${base} bg-white border-2 border-slate-300`;
+      ? `${base} field-filled`
+      : `${base} field-empty`;
   };
 
   const roleLabel = SYSTEM_ROLES.find((r) => r.value === role)?.label || role;
@@ -405,8 +405,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                         <span
                           className={
                             selectedStaff
-                              ? "text-slate-700 font-normal text-xs sm:text-sm"
-                              : "text-slate-400 font-light text-xs sm:text-sm"
+                              ? "text-slate-900"
+                              : "font-normal text-slate-500"
                           }
                         >
                           {selectedStaff
@@ -431,7 +431,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                             value={staffSearchTerm}
                             onChange={(e) => setStaffSearchTerm(e.target.value)}
                             placeholder="Search by name..."
-                            className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-clinic/20 mb-2"
                             autoFocus
                           />
                           <div className="max-h-48 overflow-y-auto">
@@ -536,7 +536,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="12+ characters, upper/lowercase, number and symbol"
-                          className={`flex-1 ${getInputClass(password.length >= 8)}`}
+                          className={`min-w-0 flex-1 ${getInputClass(password.length >= 8).replace("px-4", "px-2.5")} sm:text-sm`}
                         />
                         <button
                           type="button"
@@ -635,8 +635,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ isOpen, onClose }) => {
                         <span
                           className={
                             staffRole
-                              ? "text-slate-700 font-normal text-xs sm:text-sm"
-                              : "text-slate-400 font-light text-xs sm:text-sm"
+                              ? "text-slate-900"
+                              : "font-normal text-slate-500"
                           }
                         >
                           {staffRole || "Select role..."}

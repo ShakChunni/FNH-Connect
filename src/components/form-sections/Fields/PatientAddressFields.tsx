@@ -100,7 +100,7 @@ const PatientAddressFields: React.FC<PatientAddressFieldsProps> = ({
         <div>
           <label
             htmlFor={`${detailsId}-district`}
-            className="mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm"
+            className="mb-1.5 block text-[13px] font-semibold text-slate-700 sm:mb-2 sm:text-sm"
           >
             District / Zilla
             <span className="text-red-600">*</span>
@@ -122,7 +122,7 @@ const PatientAddressFields: React.FC<PatientAddressFieldsProps> = ({
         <div>
           <label
             htmlFor={detailsId}
-            className="mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm"
+            className="mb-1.5 block text-[13px] font-semibold text-slate-700 sm:mb-2 sm:text-sm"
           >
             Other Address
             <span className="ml-1 text-xs font-normal text-slate-500">
@@ -136,10 +136,10 @@ const PatientAddressFields: React.FC<PatientAddressFieldsProps> = ({
             onChange={handleDetailsChange}
             disabled={disabled}
             placeholder="Village, union, upazila, road or house"
-            className={`h-12 w-full rounded-lg border-2 px-3 py-2 text-xs font-normal text-slate-700 outline-none transition-colors duration-200 placeholder:font-light placeholder:text-slate-400 focus:border-blue-900 focus:ring-2 focus:ring-blue-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 sm:px-4 sm:text-sm md:h-14 ${
+            className={`field h-12 w-full px-3 py-2 sm:px-4 md:h-14 ${
               detailsDraft.trim()
-                ? "border-green-700 bg-white"
-                : "border-slate-300 bg-white"
+                ? "field-filled"
+                : "field-empty"
             }`}
           />
           <p className="mt-1.5 rounded-md border border-clinic-line bg-clinic-soft px-2 py-1.5 text-xs font-semibold leading-4 text-clinic-ink">

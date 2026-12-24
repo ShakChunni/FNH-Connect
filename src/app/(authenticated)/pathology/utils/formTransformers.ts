@@ -72,7 +72,8 @@ export function transformPathologyDataForEdit(
   id: number,
   patientData: PatientData,
   guardianData: GuardianInfo,
-  pathologyInfo: PathologyInfo
+  pathologyInfo: PathologyInfo,
+  alreadyPaid: number
 ): EditPathologyPatientRequest {
   return {
     id,
@@ -100,6 +101,7 @@ export function transformPathologyDataForEdit(
       ...pathologyInfo,
       discountType: pathologyInfo.discountType,
       discountValue: pathologyInfo.discountValue,
+      expectedPaidAmount: alreadyPaid,
     },
   };
 }

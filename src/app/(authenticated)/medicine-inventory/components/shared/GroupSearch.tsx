@@ -153,21 +153,21 @@ export const GroupSearch: React.FC<GroupSearchProps> = ({
 
   const inputClassName = useMemo(() => {
     const base =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 pr-10 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 pr-10 w-full";
 
     if (disabled) {
-      return `${base} bg-slate-200 border-2 border-slate-300 cursor-not-allowed`;
+      return `${base} field-locked cursor-not-allowed`;
     }
 
     if (error) {
-      return `${base} bg-red-50 border-2 border-red-500 cursor-pointer`;
+      return `${base} field-error cursor-pointer`;
     }
 
     if (value) {
-      return `${base} bg-white border-2 border-emerald-600 cursor-pointer`;
+      return `${base} field-filled cursor-pointer`;
     }
 
-    return `${base} bg-white border-2 border-slate-300 cursor-pointer`;
+    return `${base} field-empty cursor-pointer`;
   }, [disabled, error, value]);
 
   const showNoResults =

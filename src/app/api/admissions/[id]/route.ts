@@ -1,4 +1,8 @@
-import { publicErrorMessage } from "@/lib/publicError";
+import {
+  PaymentConflictError,
+  PaymentExceedsBillError,
+  publicErrorMessage,
+} from "@/lib/publicError";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 /**
  * Single Admission API Route
@@ -187,6 +191,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         discountValue: validated.discountValue,
         discountAmount: validated.discountAmount,
         paidAmount: validated.paidAmount,
+        expectedPaidAmount: validated.expectedPaidAmount,
         isDischarged: validated.isDischarged,
         dateDischarged: validated.dateDischarged,
         chiefComplaint: validated.chiefComplaint,
@@ -211,6 +216,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     return addCSRFTokenToResponse(request, response);
   } catch (error) {
+    if (
+      error instanceof PaymentConflictError ||
+      error instanceof PaymentExceedsBillError
+    ) {
+      return NextResponse.json(
+        { success: false, error: publicErrorMessage(error) },
+        { status: error instanceof PaymentConflictError ? 409 : 400 }
+      );
+    }
     console.error("PATCH /api/admissions/[id] error:", error);
     if (error instanceof AdmissionMedicineValidationError) {
       return NextResponse.json(

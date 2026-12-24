@@ -28,8 +28,10 @@ export const useAdmissionScrollSpy = (
 
     const observerOptions = {
       root: scrollContainer,
-      rootMargin: "-30% 0px -30% 0px",
-      threshold: 0.2,
+      // A thin line near the top: the section crossing it is the one being read,
+      // however tall or short that section is.
+      rootMargin: "-20% 0px -79% 0px",
+      threshold: 0,
     };
 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {

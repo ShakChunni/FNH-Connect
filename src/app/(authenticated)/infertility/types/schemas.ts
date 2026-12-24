@@ -199,6 +199,8 @@ export const updateInfertilityTestSchema = z.object({
   discountAmount: moneySchema.optional(),
   grandTotal: moneySchema.optional(),
   paidAmount: moneySchema.optional(),
+  /** Paid total the form was opened with; a mismatch rejects the save. */
+  expectedPaidAmount: moneySchema.optional(),
   dueAmount: moneySchema.optional(),
   orderedById: positiveIdSchema.optional(),
   doneById: positiveIdSchema.nullable().optional(),

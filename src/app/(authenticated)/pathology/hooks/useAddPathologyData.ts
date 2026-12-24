@@ -65,9 +65,8 @@ export function useAddPathologyData(
       if (axios.isAxiosError(error) && error.response?.data) {
         const data = error.response.data as any;
 
-        // Prefer explicit error message from server
-        if (data.error) errorMessage = data.error;
-        if (data.message) errorMessage = data.message;
+        // The specific reason is in `error`; `message` may only be generic
+        errorMessage = data.error || data.message || errorMessage;
 
         // Append detailed validation errors if available
         if (data.details && typeof data.details === "object") {

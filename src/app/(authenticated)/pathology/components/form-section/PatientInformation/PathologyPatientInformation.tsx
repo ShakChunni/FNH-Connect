@@ -35,11 +35,11 @@ const PathologyPatientInformation: React.FC = () => {
   // Input class helper
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
     return (value: string) =>
       value
-        ? `bg-white border-2 border-green-700 ${baseStyle}`
-        : `bg-white border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
   }, []);
 
   // Derived logic for description using store only
@@ -89,7 +89,7 @@ const PathologyPatientInformation: React.FC = () => {
           {/* Gender - No default selection for pathology */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Patient Gender<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.gender && (
@@ -109,7 +109,7 @@ const PathologyPatientInformation: React.FC = () => {
           {/* Date of Birth + Age Boxes */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Date of Birth<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.dateOfBirth && (
@@ -131,7 +131,7 @@ const PathologyPatientInformation: React.FC = () => {
           {/* Phone Number */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Phone Number<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.phoneNumber && (
@@ -154,7 +154,7 @@ const PathologyPatientInformation: React.FC = () => {
           {/* Email */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Email
               </label>
               {isExisting && patientData.email && (
@@ -183,7 +183,7 @@ const PathologyPatientInformation: React.FC = () => {
           {/* Guardian Name (full width) */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Guardian Name
               </label>
               {isExisting && guardianData.name && (
@@ -211,7 +211,7 @@ const PathologyPatientInformation: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Guardian Gender */}
             <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Guardian Gender
               </label>
               <GenderDropdown
@@ -226,7 +226,7 @@ const PathologyPatientInformation: React.FC = () => {
 
             {/* Guardian Date of Birth */}
             <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Guardian Date of Birth
               </label>
               <DateOfBirthDropdown

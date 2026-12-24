@@ -84,15 +84,15 @@ type ChamberSection = "patient" | "doctor" | "billing";
 const CHAMBER_SECTION_IDS: ChamberSection[] = ["patient", "doctor", "billing"];
 
 const inputClassName =
-  "w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-2 text-xs font-normal text-slate-700 shadow-sm outline-none transition-colors placeholder:font-light placeholder:text-slate-400 focus:border-blue-900 focus:ring-2 focus:ring-blue-950 sm:text-sm md:h-14";
+  "field field-empty h-12 w-full px-4 py-2 md:h-14";
 
 const filledInputClassName = (value: string) =>
   value.trim().length > 0
-    ? inputClassName.replace("border-slate-300", "border-green-700")
+    ? inputClassName.replace("field-empty", "field-filled")
     : inputClassName;
 
 const labelClassName =
-  "mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm";
+  "mb-1.5 block text-[13px] font-semibold text-slate-700 sm:mb-2 sm:text-sm";
 
 
 function patientFromVisit(visit: DoctorChamberVisitRecord): DoctorChamberPatientInput {
@@ -695,9 +695,9 @@ export default function DoctorChamberForm({
                           disabled={isBusy}
                           aria-label="Discount value"
                         />
-                        <div className="flex h-12 overflow-hidden rounded-lg border-2 border-slate-300 bg-white sm:h-14">
-                          <button type="button" onClick={() => setDiscountType("percentage")} disabled={isBusy} className={`min-w-16 cursor-pointer px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "percentage" ? "bg-green-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>%</button>
-                          <button type="button" onClick={() => setDiscountType("value")} disabled={isBusy} className={`min-w-16 cursor-pointer border-l border-slate-200 px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "value" ? "bg-green-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}>৳</button>
+                        <div className="field field-empty flex h-12 overflow-hidden md:h-14">
+                          <button type="button" onClick={() => setDiscountType("percentage")} disabled={isBusy} className={`min-w-16 cursor-pointer px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "percentage" ? "bg-clinic text-white" : "text-slate-600 hover:bg-slate-100"}`}>%</button>
+                          <button type="button" onClick={() => setDiscountType("value")} disabled={isBusy} className={`min-w-16 cursor-pointer border-l border-slate-200 px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "value" ? "bg-clinic text-white" : "text-slate-600 hover:bg-slate-100"}`}>৳</button>
                         </div>
                       </div>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">

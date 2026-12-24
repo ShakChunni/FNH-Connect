@@ -1,6 +1,6 @@
 "use client";
 import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
 import { Stethoscope } from "lucide-react";
 import {
   useAdmissionDepartmentData,
@@ -26,21 +26,22 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
   allowDoctorEdit = false,
   hideWardRoom = false,
 }) => {
+  const fieldId = useId();
   const departmentData = useAdmissionDepartmentData();
   const doctorData = useAdmissionDoctorData();
   const { setDepartmentData, setDoctorData } = useAdmissionActions();
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-clinic focus:ring-2 focus:ring-clinic/20 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
     return (value: string | number | null, disabled: boolean = false) => {
       if (disabled) {
-        return `bg-slate-200 border-2 border-slate-300 cursor-not-allowed ${baseStyle}`;
+        return `field-locked cursor-not-allowed ${baseStyle}`;
       }
       const hasValue = value !== null && value !== "";
       return hasValue
-        ? `bg-white border-2 border-green-700 ${baseStyle}`
-        : `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
     };
   }, []);
 
@@ -73,13 +74,13 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
   };
 
   return (
-    <div id="department" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
+    <div>
       <ClinicalSectionHeading icon={Stethoscope} title="Department & Doctor" description={getDescription()} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Department Dropdown */}
         <div>
-          <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+          <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Department<span className="text-red-600">*</span>
           </label>
           <DepartmentDropdown
@@ -92,7 +93,7 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
         {/* Doctor Dropdown */}
         <div>
-          <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+          <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Referred By / Doctor<span className="text-red-600">*</span>
           </label>
           <DoctorDropdown
@@ -108,10 +109,10 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
         {/* Chief Complaint - Full Width Row */}
         <div className="sm:col-span-2 mt-2">
-          <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+          <label htmlFor={`${fieldId}-complaint`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Chief Complaint
           </label>
-          <textarea
+          <textarea id={`${fieldId}-complaint`}
             className={`${inputClassName(
               admissionInfo.chiefComplaint,
               readonly && !allowEditComplaint
@@ -130,10 +131,10 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
           <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
             {/* Ward / Cabin */}
             <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+              <label htmlFor={`${fieldId}-ward`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Ward / Cabin
               </label>
-              <input
+              <input id={`${fieldId}-ward`}
                 type="text"
                 className={inputClassName(
                   admissionInfo.ward,
@@ -148,10 +149,10 @@ const DepartmentSelection: React.FC<DepartmentSelectionProps> = ({
 
             {/* Room / Seat Number */}
             <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+              <label htmlFor={`${fieldId}-seat`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                 Room / Seat No.
               </label>
-              <input
+              <input id={`${fieldId}-seat`}
                 type="text"
                 className={inputClassName(
                   admissionInfo.seatNumber,

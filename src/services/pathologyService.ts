@@ -1,4 +1,9 @@
-import { PublicError } from "@/lib/publicError";
+import {
+  PaymentConflictError,
+  PaymentExceedsBillError,
+  PublicError,
+} from "@/lib/publicError";
+import { roundMoney } from "@/lib/paymentCollection";
 /**
  * Pathology Service Layer
  * Business logic for pathology patient management with payment tracking
@@ -82,6 +87,7 @@ export interface PathologyData {
   discountAmount: number;
   grandTotal: number;
   paidAmount: number; // Amount paid by patient
+  expectedPaidAmount?: number; // Updates only: paid total the form was opened with
   dueAmount: number;
   remarks: string;
   isCompleted: boolean;
@@ -584,6 +590,8 @@ export async function updatePathologyPatient(
   activityLogContext?: ActivityLogContext,
 ) {
   return await prisma.$transaction(async (tx) => {
+    // Serialize saves of one bill so each payment difference uses the latest total.
+    await tx.$queryRaw`SELECT "id" FROM "PathologyTest" WHERE "id" = ${id} FOR UPDATE`;
     // Check if record exists
     const existingRecord = await tx.pathologyTest.findUnique({
       where: { id, migratedToInfertility: false },
@@ -592,6 +600,22 @@ export async function updatePathologyPatient(
 
     if (!existingRecord) {
       throw new PublicError("Pathology test record not found");
+    }
+
+    const oldPaidAmount = roundMoney(Number(existingRecord.paidAmount));
+    if (
+      pathologyData.expectedPaidAmount !== undefined &&
+      roundMoney(pathologyData.expectedPaidAmount) !== oldPaidAmount
+    ) {
+      throw new PaymentConflictError();
+    }
+    const submittedGrandTotal = roundMoney(pathologyData.grandTotal);
+    const submittedPaidAmount = roundMoney(pathologyData.paidAmount);
+    if (
+      pathologyData.expectedPaidAmount !== undefined &&
+      submittedPaidAmount > submittedGrandTotal
+    ) {
+      throw new PaymentExceedsBillError();
     }
 
     // 1. Update patient
@@ -615,15 +639,20 @@ export async function updatePathologyPatient(
 
     // 2. Calculate payment difference for updating totals
     const oldGrandTotal = Number(existingRecord.grandTotal);
-    const oldPaidAmount = Number(existingRecord.paidAmount);
     const normalizedTotals = normalizeFinancialTotals(
-      pathologyData.grandTotal,
-      pathologyData.paidAmount,
+      submittedGrandTotal,
+      submittedPaidAmount,
     );
-    const grandTotalDiff = normalizedTotals.grandTotal - oldGrandTotal;
-    const paidAmountDiff = normalizedTotals.paidAmount - oldPaidAmount;
-    const dueAmountDiff =
-      normalizedTotals.dueAmount - Math.max(0, oldGrandTotal - oldPaidAmount);
+    normalizedTotals.dueAmount = roundMoney(normalizedTotals.dueAmount);
+    const grandTotalDiff = roundMoney(
+      normalizedTotals.grandTotal - oldGrandTotal,
+    );
+    const paidAmountDiff = roundMoney(
+      normalizedTotals.paidAmount - oldPaidAmount,
+    );
+    const dueAmountDiff = roundMoney(
+      normalizedTotals.dueAmount - Math.max(0, oldGrandTotal - oldPaidAmount),
+    );
 
     // 3. Determine orderedById - use orderedById if provided, otherwise keep existing
     const finalOrderedById =

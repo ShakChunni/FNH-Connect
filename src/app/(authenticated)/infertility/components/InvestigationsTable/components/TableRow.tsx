@@ -66,7 +66,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
   const handleStatusToggle = () => {
     editPatient(
-      { id: row.id, isCompleted: !row.isCompleted } as InfertilityTestData,
+      { id: row.id, isCompleted: !row.isCompleted },
       {
         onSuccess: () => {
           setShowStatusConfirm(false);

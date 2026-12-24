@@ -22,6 +22,7 @@ import { buildInvestigationSubjectCards } from "../utils/investigationSubjects";
 
 import { api } from "@/lib/axios";
 import { formatBDT } from "@/lib/timezone";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 
 interface OrderInvestigationModalProps {
@@ -73,6 +74,8 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
     useState<string | null>(null);
 
   const testInfo = useInfertilityTestFormStore((state) => state.testInfo);
+  const alreadyPaid = useInfertilityTestFormStore((state) => state.alreadyPaid);
+  const openedGrandTotal = useInfertilityTestFormStore((state) => state.openedGrandTotal);
   const resetTestForm = useInfertilityTestFormStore((state) => state.resetForm);
 
   const checkout = useHsiCheckout(onClose, `investigation:${patient?.id ?? "none"}`);
@@ -181,6 +184,17 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
       return;
     }
 
+    const paymentIssue = getPaymentIssue({
+      grandTotal: testInfo.grandTotal,
+      paidAmount: testInfo.paidAmount,
+      alreadyPaid,
+      unchangedGrandTotal: openedGrandTotal ?? undefined,
+    });
+    if (paymentIssue) {
+      showNotification(paymentIssue, "error");
+      return;
+    }
+
     const order = {
         infertilityPatientId: patient.id,
         subjectType: testInfo.subjectType,
@@ -206,13 +220,16 @@ export const OrderInvestigationModal: React.FC<OrderInvestigationModalProps> = (
       const response = await api.post("/infertility-patients/tests", order, { timeout: 25000, headers: { "Idempotency-Key": key } });
       return response.data.data;
     }, true);
-  }, [patient, isFormValid, testInfo, checkout, subjectCards, showNotification]);
+  }, [patient, isFormValid, testInfo, alreadyPaid, openedGrandTotal, checkout, subjectCards, showNotification]);
 
   useEffect(() => {
     if (!isOpen) return;
     resetTestForm();
     fetchExistingInvestigations();
   }, [fetchExistingInvestigations, isOpen, resetTestForm]);
+
+  // Leaving the page skips handleClose, and the store outlives this component.
+  useEffect(() => () => resetTestForm(), [resetTestForm]);
 
   useEffect(() => {
     if (isOpen) return;

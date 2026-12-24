@@ -18,6 +18,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Package, Pill } from "lucide-react";
+import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import { api } from "@/lib/axios";
 import {
   useAdmissionDepartmentData,
@@ -335,24 +336,16 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
   );
 
   return (
-    <div id="medicines" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
-      <div className="bg-emerald-50 border-emerald-200 rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-sm border transition-colors">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <Pill className="text-emerald-700" size={28} />
-          </div>
-          <div className="flex flex-col">
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
-              Medicines
-            </h3>
-            <p className="text-emerald-700 text-xs font-medium leading-tight transition-colors mt-1">
-              {medicineBillingEnabled
-                ? "Legacy billable medicines — these rows affect the admission invoice."
-                : "Inventory-only — stock is deducted but no charge is added to admission billing."}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div>
+      <ClinicalSectionHeading
+        icon={Pill}
+        title="Medicines"
+        description={
+          medicineBillingEnabled
+            ? "Medicines added here are charged on this bill."
+            : "Medicines added here are taken from stock. They are not charged on this bill."
+        }
+      />
 
       {medicineBillingEnabled && (
         <div className="mb-4 sm:mb-5 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
@@ -373,8 +366,8 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
               Admission Canceled
             </h4>
             <p className="text-red-700 text-xs mt-0.5">
-              All medicines have been cleared. Stock was already restored
-              when the admission was canceled.
+              The medicines list is cleared. When you save, the medicines go
+              back to pharmacy stock.
             </p>
           </div>
         </div>

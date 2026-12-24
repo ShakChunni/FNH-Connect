@@ -123,10 +123,10 @@ function MedicineLookupInput({ item, onSelect, disabled }: MedicineLookupProps) 
           className={cn(
             "h-9 w-full rounded-lg border bg-white pl-8 pr-8 text-xs font-medium outline-none transition-colors focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100",
             isMatched
-              ? "border-emerald-300 text-emerald-900 focus:border-emerald-500 focus:ring-emerald-100"
+              ? "border-emerald-300 text-emerald-900 focus:border-clinic focus:ring-clinic/20"
               : needsMatch
                 ? "border-amber-300 text-amber-900 focus:border-amber-500 focus:ring-amber-100"
-                : "border-slate-300 text-slate-800 focus:border-blue-500 focus:ring-blue-100"
+                : "border-slate-300 text-slate-800 focus:border-clinic focus:ring-clinic/20"
           )}
         />
         {isLoading ? (
@@ -505,7 +505,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                             }
                             disabled={isSubmitting}
                             aria-label="Unit price"
-                            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 text-right text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 text-right text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20 disabled:cursor-not-allowed disabled:bg-slate-100"
                           />
                         </div>
                       </td>
@@ -690,7 +690,7 @@ export const SaleItemsTable: React.FC<SaleItemsTableProps> = ({
                           }
                           disabled={isSubmitting}
                           aria-label="Unit price"
-                          className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 text-right text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 text-right text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20 disabled:cursor-not-allowed disabled:bg-slate-100"
                         />
                       </div>
                     </div>

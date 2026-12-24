@@ -24,6 +24,7 @@ import {
   useAdmissionDoctorData,
   useAdmissionInfo,
   useAdmissionFinancialData,
+  useAdmissionAlreadyPaid,
   useAdmissionMedicineChargeItems,
   useAdmissionActions,
 } from "../../stores";
@@ -34,6 +35,7 @@ import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { isAdminRole, isReceptionistRole } from "@/lib/roles";
 import { AdmissionPatientData } from "../../types";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 interface EditDataProps {
   isOpen: boolean;
@@ -41,7 +43,7 @@ interface EditDataProps {
   patientData: AdmissionPatientData;
 }
 
-const SECTION_IDS = ["patient", "status", "medicines", "financial"];
+const SECTION_IDS = ["financial", "status", "medicines", "patient"];
 
 
 const EditDataAdmission: React.FC<EditDataProps> = ({
@@ -58,6 +60,7 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
   const doctorData = useAdmissionDoctorData();
   const admissionInfo = useAdmissionInfo();
   const financialData = useAdmissionFinancialData();
+  const alreadyPaid = useAdmissionAlreadyPaid();
   const medicineChargeItems = useAdmissionMedicineChargeItems();
   const { initializeFormForEdit, resetForm, afterEditModalClosed } =
     useAdmissionActions();
@@ -199,6 +202,20 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
       return;
     }
 
+    if (admissionInfo.status !== "Canceled") {
+      const paymentIssue = getPaymentIssue({
+        grandTotal: financialData.grandTotal,
+        paidAmount: financialData.paidAmount,
+        alreadyPaid,
+        minimumPaid: financialData.admissionFee,
+      });
+      if (paymentIssue) {
+        showNotification(paymentIssue, "error");
+        scrollToSection("financial");
+        return;
+      }
+    }
+
     startPreview();
     editAdmission({
       id: initialPatientData.id,
@@ -241,6 +258,7 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
       discountValue: financialData.discountValue,
       discountAmount: financialData.discountAmount,
       paidAmount: financialData.paidAmount,
+      expectedPaidAmount: alreadyPaid ?? undefined,
       chiefComplaint: admissionInfo.chiefComplaint,
       isDischarged: admissionInfo.status === "Discharged",
       medicineChargeItems:
@@ -254,6 +272,8 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
     isSubmitting,
     admissionInfo,
     financialData,
+    alreadyPaid,
+    scrollToSection,
     medicineChargeItems,
     editAdmission,
     startPreview,
@@ -285,14 +305,14 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
 
   const sections = [
     {
-      id: "patient",
-      label: "Patient",
-      icon: User,
-      color: "indigo",
+      id: "financial",
+      label: "Bill & payment",
+      icon: Wallet,
+      color: "green",
     },
     {
       id: "status",
-      label: "Status & Room",
+      label: "Status & room",
       icon: Activity,
       color: "amber",
     },
@@ -303,10 +323,10 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
       color: "emerald",
     },
     {
-      id: "financial",
-      label: "Financial",
-      icon: Wallet,
-      color: "green",
+      id: "patient",
+      label: "Patient details",
+      icon: User,
+      color: "indigo",
     },
   ];
 
@@ -347,14 +367,11 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
               className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6"
             >
               <div className="space-y-3 sm:space-y-5">
-                <div id="patient" className="clinic-form-group">
-                  <AdmissionPatientInformation />
-                </div>
-                <div id="department" className="clinic-form-group">
-                  <DepartmentSelection
-                    readonly
-                    allowEditComplaint
-                    allowDoctorEdit={canEditDoctorReassignment}
+                <div id="financial" className="clinic-form-group">
+                  <FinancialInformation
+                    medicineBillingEnabled={
+                      initialPatientData.medicineBillingEnabled
+                    }
                   />
                 </div>
                 <div id="status" className="clinic-form-group">
@@ -367,12 +384,17 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
                     }
                   />
                 </div>
-                <div id="financial" className="clinic-form-group">
-                  <FinancialInformation
-                    medicineBillingEnabled={
-                      initialPatientData.medicineBillingEnabled
-                    }
-                  />
+                <div id="patient" className="space-y-3 sm:space-y-5">
+                  <div className="clinic-form-group">
+                    <AdmissionPatientInformation />
+                  </div>
+                  <div className="clinic-form-group">
+                    <DepartmentSelection
+                      readonly
+                      allowEditComplaint
+                      allowDoctorEdit={canEditDoctorReassignment}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

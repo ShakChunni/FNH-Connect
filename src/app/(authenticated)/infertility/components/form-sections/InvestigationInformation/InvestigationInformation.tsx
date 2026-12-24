@@ -1,7 +1,10 @@
 import React, { useMemo, useEffect, useState } from "react";
 import { Beaker } from "lucide-react";
+import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import {
   useInfertilityTestInfo,
+  useInfertilityTestAlreadyPaid,
+  useInfertilityTestOpenedGrandTotal,
   useInfertilityTestFormActions,
 } from "../../../stores";
 import { INFERTILITY_ORDERING_DOCTOR_ID } from "../../../stores/testFormStore";
@@ -11,6 +14,7 @@ import InvestigationSubjectSelector from "./InvestigationSubjectSelector";
 import type { InvestigationSubjectCardData } from "../../../utils/investigationSubjects";
 
 import NumberInput from "@/components/form-sections/Fields/NumberInput";
+import { PaymentCollection } from "@/components/form-sections/PaymentCollection";
 
 interface InvestigationInformationProps {
   patientSubject: InvestigationSubjectCardData;
@@ -22,23 +26,12 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
   spouseSubject,
 }) => {
   const testInfo = useInfertilityTestInfo();
-  // Destructure smart actions
-  const { setInfertilityTestInfo, setTestCharge, setDiscount, setPaidAmount } =
+  const alreadyPaid = useInfertilityTestAlreadyPaid();
+  const openedGrandTotal = useInfertilityTestOpenedGrandTotal();
+  // Update single fields only: writing back a rendered copy of testInfo could
+  // restore an outdated payment or total.
+  const { updateInfertilityTestInfo, setTestCharge, setDiscount, setPaidAmount } =
     useInfertilityTestFormActions();
-
-  // Destructure needed fields to avoid full object dependency
-  const {
-    testCharge,
-    // paidAmount, // Not used directly in rendering input value (we use testInfo.paidAmount) to avoid stale closure if we destructured
-    // discountType, // We rely on store value
-    // discountValue, // We rely on store value
-    discountAmount,
-    grandTotal,
-  } = testInfo;
-  const calculatedDueAmount = Math.max(
-    0,
-    Number(grandTotal) - Number(testInfo.paidAmount),
-  );
 
   // Local state for discount input to handle empty strings gracefully while user types
   const [discountInput, setDiscountInput] = useState<number | "">("");
@@ -68,23 +61,15 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
       // Format as ISO string for date input (YYYY-MM-DD)
       const dateString = bdtTime.toISOString().split("T")[0];
 
-      setInfertilityTestInfo({
-        ...testInfo,
-        testDate: dateString,
-      });
+      updateInfertilityTestInfo("testDate", dateString);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Handlers
   const handleTestsChange = (tests: string[], total: number) => {
-    // This helper both updates specific fields via setInfertilityTestInfo AND sets the charge for recalc
-    setInfertilityTestInfo({
-      ...testInfo,
-      selectedTests: tests,
-      testCharge: total, // Still update this just in case
-    });
-    // Trigger calculation using smart action
+    updateInfertilityTestInfo("selectedTests", tests);
+    // Recalculates the discount, total and due
     setTestCharge(total);
   };
 
@@ -108,26 +93,17 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
     }
   };
 
-  const handlePaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value === "" ? 0 : Number(e.target.value);
-    setPaidAmount(value);
-  };
-
   const handleSubjectChange = (subjectType: "PATIENT" | "SPOUSE") => {
-    setInfertilityTestInfo({
-      ...testInfo,
-      subjectType,
-      subjectNameSnapshot:
-        subjectType === "SPOUSE" ? spouseSubject.displayName : null,
-    });
+    updateInfertilityTestInfo("subjectType", subjectType);
+    updateInfertilityTestInfo(
+      "subjectNameSnapshot",
+      subjectType === "SPOUSE" ? spouseSubject.displayName : null,
+    );
   };
 
   useEffect(() => {
     if (testInfo.orderedById !== INFERTILITY_ORDERING_DOCTOR_ID) {
-      setInfertilityTestInfo({
-        ...testInfo,
-        orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
-      });
+      updateInfertilityTestInfo("orderedById", INFERTILITY_ORDERING_DOCTOR_ID);
       return;
     }
 
@@ -136,23 +112,17 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
       spouseSubject.isAvailable &&
       testInfo.subjectNameSnapshot !== spouseSubject.displayName
     ) {
-      setInfertilityTestInfo({
-        ...testInfo,
-        subjectNameSnapshot: spouseSubject.displayName,
-      });
+      updateInfertilityTestInfo("subjectNameSnapshot", spouseSubject.displayName);
     }
 
     if (
       testInfo.subjectType === "PATIENT" &&
       testInfo.subjectNameSnapshot !== null
     ) {
-      setInfertilityTestInfo({
-        ...testInfo,
-        subjectNameSnapshot: null,
-      });
+      updateInfertilityTestInfo("subjectNameSnapshot", null);
     }
   }, [
-    setInfertilityTestInfo,
+    updateInfertilityTestInfo,
     spouseSubject.displayName,
     spouseSubject.isAvailable,
     testInfo,
@@ -160,45 +130,21 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm  transition duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
     return (value: string | number, readonly: boolean = false) => {
       if (readonly) {
-        return `bg-slate-100 border-2 border-slate-200 cursor-not-allowed ${baseStyle}`;
+        return `field-locked cursor-not-allowed ${baseStyle}`;
       }
       return value
-        ? `bg-white border-2 border-emerald-700 ${baseStyle}`
-        : `bg-white border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
     };
   }, []);
-
-  // Handle discount input change - allow empty string for better UX
-  const handleDiscountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    if (val === "") {
-      setDiscountInput("");
-    } else {
-      setDiscountInput(Number(val));
-    }
-  };
 
   return (
     <div id="pathology" className="mt-2 sm:mt-0 mb-6 sm:mb-8 md:mb-10">
       {/* Header */}
-      <div className="bg-clinic-soft border-clinic-line rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 mb-4 sm:mb-5 md:mb-6 shadow-xs border">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="p-2 sm:p-2.5 md:p-3 bg-white rounded-lg sm:rounded-xl shadow-sm shrink-0">
-            <Beaker className="text-clinic-ink" size={28} />
-          </div>
-          <div className="flex flex-col">
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1 leading-tight">
-              Investigation Information
-            </h3>
-            <p className="text-clinic-ink text-xs font-medium leading-tight">
-              Select tests and configure payment details
-            </p>
-          </div>
-        </div>
-      </div>
+      <ClinicalSectionHeading icon={Beaker} title="Investigation Information" description="Select tests and configure payment details" />
 
       {/* Ordered By Doctor - At the top */}
       <div className="mb-6">
@@ -247,10 +193,10 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
               <OrderingDoctorDropdown
                 value={INFERTILITY_ORDERING_DOCTOR_ID}
                 onSelect={() =>
-                  setInfertilityTestInfo({
-                    ...testInfo,
-                    orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
-                  })
+                  updateInfertilityTestInfo(
+                    "orderedById",
+                    INFERTILITY_ORDERING_DOCTOR_ID,
+                  )
                 }
                 disabled
                 inputClassName={inputClassName(
@@ -278,7 +224,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
       <div className="mb-6 pt-6 border-t border-slate-200">
         <h4 className="text-sm font-bold text-slate-800 mb-4">Test Details</h4>
         <div>
-          <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+          <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Test Date{" "}
             <span className="text-xs font-normal text-slate-500">
               (Auto-filled)
@@ -308,16 +254,16 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
         </div>
       </div>
 
-      {/* Financial Information - Simplified Layout */}
+      {/* Bill and payment */}
       <div className="mt-6 pt-6 border-t border-slate-200">
         <h4 className="text-sm font-bold text-slate-800 mb-4">
-          Financial Information
+          Bill and Payment
         </h4>
 
         <div className="space-y-4">
           {/* Test Charge (Auto-calculated - Readonly) - Full Width */}
           <div>
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+            <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Test Charge (BDT){" "}
               <span className="text-xs font-normal text-slate-500">
                 (Auto-calculated)
@@ -341,15 +287,15 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
 
           {/* Discount with Integrated Type Switcher - Full Width */}
           <div>
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+            <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Discount
             </label>
 
             {/* Input with integrated switcher */}
-            <div className="relative flex items-stretch rounded-lg border-2 border-slate-300 bg-white overflow-hidden focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-100 transition duration-200 h-12 md:h-14">
+            <div className={`field relative flex h-12 items-stretch overflow-hidden md:h-14 ${discountInput ? "field-filled" : "field-empty"}`}>
               {/* Discount Input */}
               <NumberInput
-                className="flex-1 px-4 py-2 text-slate-700 font-normal outline-none text-xs sm:text-sm bg-transparent cursor-pointer"
+                className="flex-1 px-4 py-2 min-w-0 bg-transparent outline-none cursor-pointer"
                 value={discountInput}
                 onChange={handleDiscountInputChange}
                 placeholder="Enter discount amount"
@@ -408,91 +354,13 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
             )}
           </div>
 
-          {/* Grand Total (Auto-calculated - Readonly) - Full Width */}
-          <div>
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
-              Grand Total (BDT){" "}
-              <span className="text-xs font-normal text-slate-500">
-                (After Discount)
-              </span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">
-                ৳
-              </span>
-              <NumberInput
-                className={`${inputClassName(
-                  testInfo.grandTotal,
-                  true
-                )} pl-10 font-bold text-emerald-700`}
-                value={testInfo.grandTotal}
-                readOnly
-                placeholder="0"
-              />
-            </div>
-          </div>
-
-          {/* Amount Paid and Due Amount - Side by side on larger screens */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Amount Paid (Editable) */}
-            <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
-                Amount Paid (BDT)
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">
-                  ৳
-                </span>
-                <NumberInput
-                  className={`${inputClassName(
-                    testInfo.paidAmount,
-                    false
-                  )} pl-10`}
-                  value={testInfo.paidAmount || ""}
-                  onChange={handlePaymentChange}
-                  placeholder="Enter payment amount"
-                  min="0"
-                  max={testInfo.grandTotal}
-                />
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Amount collected from the patient
-              </p>
-            </div>
-
-            {/* Due Amount (Auto-calculated - Readonly) */}
-            <div>
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
-                Due Amount (BDT){" "}
-                <span className="text-xs font-normal text-slate-500">
-                  (Auto-calculated)
-                </span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">
-                  ৳
-                </span>
-                <NumberInput
-                  className={`${inputClassName(
-                    calculatedDueAmount,
-                    true,
-                  )} pl-10 ${
-                    calculatedDueAmount > 0
-                      ? "text-orange-600 font-bold"
-                      : "text-emerald-700 font-bold"
-                  }`}
-                  value={calculatedDueAmount}
-                  readOnly
-                  placeholder="0"
-                />
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                {calculatedDueAmount > 0
-                  ? "Remaining balance to be collected"
-                  : "Fully paid ✓"}
-              </p>
-            </div>
-          </div>
+          <PaymentCollection
+            grandTotal={testInfo.grandTotal}
+            paidAmount={testInfo.paidAmount}
+            alreadyPaid={alreadyPaid}
+            unchangedGrandTotal={openedGrandTotal ?? undefined}
+            onPaidAmountChange={setPaidAmount}
+          />
         </div>
       </div>
 
@@ -505,7 +373,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
         <div className="grid grid-cols-1 gap-4">
           {/* Remarks */}
           <div>
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+            <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Remarks / Notes
             </label>
             <textarea
@@ -515,10 +383,7 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
               )} resize-none`}
               value={testInfo.remarks}
               onChange={(e) =>
-                setInfertilityTestInfo({
-                  ...testInfo,
-                  remarks: e.target.value,
-                })
+                updateInfertilityTestInfo("remarks", e.target.value)
               }
               placeholder="Additional notes or remarks"
               rows={3}

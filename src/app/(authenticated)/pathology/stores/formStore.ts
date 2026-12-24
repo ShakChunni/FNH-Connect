@@ -15,6 +15,7 @@ import type {
   PathologyPatientData,
 } from "../types";
 import { parseDateOfBirth } from "@/lib/dateOfBirth";
+import { roundMoney } from "@/lib/paymentCollection";
 
 // ═══════════════════════════════════════════════════════════════
 // TYPE DEFINITIONS
@@ -25,6 +26,8 @@ interface FormState {
   patientData: PatientData;
   guardianData: GuardianInfo;
   pathologyInfo: PathologyInfo;
+  /** Total paid when the saved test was opened; null for a new test. */
+  alreadyPaid: number | null;
   validationStatus: ValidationStatus;
 }
 
@@ -121,6 +124,7 @@ const initialFormState: FormState = {
     orderedById: null,
     doneById: null,
   },
+  alreadyPaid: null,
   validationStatus: {
     phone: true,
     email: true,
@@ -237,6 +241,7 @@ export const usePathologyFormStore = create<FormState & FormActions>()(
             orderedById: patient.orderedById,
             doneById: patient.doneById,
           },
+          alreadyPaid: Number(patient.paidAmount) || 0,
           validationStatus: {
             phone: true,
             email: true,
@@ -256,8 +261,9 @@ export const usePathologyFormStore = create<FormState & FormActions>()(
               discountAmount = discountValue;
             }
           }
-          const grandTotal = Math.max(0, charge - discountAmount);
-          const dueAmount = Math.max(0, grandTotal - paidAmount);
+          discountAmount = roundMoney(discountAmount);
+          const grandTotal = roundMoney(Math.max(0, charge - discountAmount));
+          const dueAmount = roundMoney(Math.max(0, grandTotal - paidAmount));
 
           return {
             pathologyInfo: {
@@ -281,8 +287,11 @@ export const usePathologyFormStore = create<FormState & FormActions>()(
               discountAmount = value;
             }
           }
-          const grandTotal = Math.max(0, testCharge - discountAmount);
-          const dueAmount = Math.max(0, grandTotal - paidAmount);
+          discountAmount = roundMoney(discountAmount);
+          const grandTotal = roundMoney(
+            Math.max(0, testCharge - discountAmount),
+          );
+          const dueAmount = roundMoney(Math.max(0, grandTotal - paidAmount));
 
           return {
             pathologyInfo: {
@@ -299,14 +308,18 @@ export const usePathologyFormStore = create<FormState & FormActions>()(
       setPaidAmount: (amount) =>
         set((state) => {
           const { grandTotal } = state.pathologyInfo;
-          // Cap paid amount at grand total
-          const finalPaid = Math.min(amount, grandTotal);
-          const dueAmount = Math.max(0, grandTotal - finalPaid);
+          // Limits are checked on save, never while typing. An unusable value
+          // means "no payment now", so it cannot record a refund.
+          const paidAmount =
+            Number.isFinite(amount) && amount >= 0
+              ? amount
+              : (state.alreadyPaid ?? 0);
+          const dueAmount = roundMoney(Math.max(0, grandTotal - paidAmount));
 
           return {
             pathologyInfo: {
               ...state.pathologyInfo,
-              paidAmount: finalPaid,
+              paidAmount,
               dueAmount,
             },
           };
@@ -331,6 +344,9 @@ export const useGuardianData = () =>
 
 export const usePathologyInfo = () =>
   usePathologyFormStore((state) => state.pathologyInfo);
+
+export const useAlreadyPaid = () =>
+  usePathologyFormStore((state) => state.alreadyPaid);
 
 export const useValidationStatus = () =>
   usePathologyFormStore((state) => state.validationStatus);

@@ -1,4 +1,5 @@
-import { PublicError } from "@/lib/publicError";
+import { PaymentConflictError, PublicError } from "@/lib/publicError";
+import { roundMoney } from "@/lib/paymentCollection";
 import { calculateInfertilityBill } from "@/lib/infertilityBilling";
 /**
  * Infertility Patient Service Layer
@@ -989,7 +990,10 @@ export interface InfertilityTestData {
 
 export type InfertilityTestUpdateData = Partial<
   Omit<InfertilityTestData, "infertilityPatientId">
->;
+> & {
+  /** Paid total the form was opened with. */
+  expectedPaidAmount?: number;
+};
 
 interface SerializedTestResults {
   tests: string[];
@@ -1665,6 +1669,8 @@ export async function updateInfertilityTest(
   activityLogContext?: ActivityLogContext,
 ) {
   return await prisma.$transaction(async (tx) => {
+    // Serialize saves of one bill so each payment difference uses the latest total.
+    await tx.$queryRaw`SELECT "id" FROM "InfertilityTest" WHERE "id" = ${id} FOR UPDATE`;
     const existingTest = await tx.infertilityTest.findUnique({
       where: { id },
       include: {
@@ -1680,6 +1686,14 @@ export async function updateInfertilityTest(
       throw new PublicError("HSI Center test not found");
     }
 
+    const oldPaidAmount = roundMoney(Number(existingTest.paidAmount));
+    if (
+      testData.expectedPaidAmount !== undefined &&
+      roundMoney(testData.expectedPaidAmount) !== oldPaidAmount
+    ) {
+      throw new PaymentConflictError();
+    }
+
     const currentSelectedTests = parseSelectedTests(existingTest.testResults);
     const nextSelectedTests = testData.selectedTests ?? currentSelectedTests;
     const bill = calculateInfertilityBill(testData, {
@@ -1693,9 +1707,9 @@ export async function updateInfertilityTest(
     });
     const { testCharge: nextTestCharge, discountAmount: nextDiscountAmount,
       grandTotal: nextGrandTotal, paidAmount: nextPaidAmount, dueAmount: nextDueAmount } = bill;
-    const paidAmountDiff = nextPaidAmount - Number(existingTest.paidAmount);
-    const grandTotalDiff = nextGrandTotal - Number(existingTest.grandTotal);
-    const dueAmountDiff = nextDueAmount - Number(existingTest.dueAmount);
+    const paidAmountDiff = roundMoney(nextPaidAmount - oldPaidAmount);
+    const grandTotalDiff = roundMoney(nextGrandTotal - Number(existingTest.grandTotal));
+    const dueAmountDiff = roundMoney(nextDueAmount - Number(existingTest.dueAmount));
 
     const dataToUpdate: Prisma.InfertilityTestUncheckedUpdateInput = {
       lastModifiedBy: staffId,

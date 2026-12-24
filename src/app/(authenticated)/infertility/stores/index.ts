@@ -46,6 +46,8 @@ export {
 export {
   useInfertilityTestFormStore,
   useInfertilityTestInfo,
+  useAlreadyPaid as useInfertilityTestAlreadyPaid,
+  useOpenedGrandTotal as useInfertilityTestOpenedGrandTotal,
   useFormActions as useInfertilityTestFormActions
 } from "./testFormStore";
 

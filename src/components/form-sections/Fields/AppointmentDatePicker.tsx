@@ -78,11 +78,11 @@ const AppointmentDatePicker: React.FC<AppointmentDatePickerProps> = ({
   // Input styling function matching PatientInformation
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
 
     return selectedDate
-      ? `bg-white border-2 border-green-700 ${baseStyle}`
-      : `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+      ? `field-filled ${baseStyle}`
+      : `field-empty ${baseStyle}`;
   }, [selectedDate]);
 
   return (

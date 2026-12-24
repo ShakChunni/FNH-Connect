@@ -15,6 +15,7 @@ import type {
   InfertilityTestData,
 } from "../types";
 import { parseDateOfBirth } from "@/lib/dateOfBirth";
+import { roundMoney } from "@/lib/paymentCollection";
 
 export const INFERTILITY_ORDERING_DOCTOR_ID = 3;
 
@@ -27,6 +28,10 @@ interface FormState {
   patientData: PatientData;
   guardianData: SpouseInfo;
   testInfo: InfertilityTestInfo;
+  /** Total paid on the saved record when it was opened; null for a new investigation. */
+  alreadyPaid: number | null;
+  /** Grand total on the saved record when it was opened; null for a new investigation. */
+  openedGrandTotal: number | null;
   validationStatus: ValidationStatus;
 }
 
@@ -127,10 +132,29 @@ const initialFormState: FormState = {
     doneById: null,
     subjectNameSnapshot: null,
   },
+  alreadyPaid: null,
+  openedGrandTotal: null,
   validationStatus: {
     phone: true,
     email: true,
   },
+};
+
+/** Same rounding as calculateInfertilityBill, so the form matches what is saved. */
+const calculateTotals = (
+  testInfo: InfertilityTestInfo,
+): Pick<InfertilityTestInfo, "discountAmount" | "grandTotal" | "dueAmount"> => {
+  const { testCharge, discountType, discountValue, paidAmount } = testInfo;
+  const value = discountValue ?? 0;
+  const discountAmount = roundMoney(
+    discountType === "percentage" ? (testCharge * value) / 100 : value,
+  );
+  const grandTotal = roundMoney(Math.max(0, testCharge - discountAmount));
+  return {
+    discountAmount,
+    grandTotal,
+    dueAmount: roundMoney(Math.max(0, grandTotal - paidAmount)),
+  };
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -198,9 +222,11 @@ export const useInfertilityTestFormStore = create<FormState & FormActions>()(
 
         const grandTotal = Math.max(0, Number(patient.grandTotal) || 0);
         const paidAmount = Math.max(0, Number(patient.paidAmount) || 0);
-        const dueAmount = Math.max(0, grandTotal - paidAmount);
+        const dueAmount = roundMoney(Math.max(0, grandTotal - paidAmount));
 
         set({
+          alreadyPaid: paidAmount,
+          openedGrandTotal: grandTotal,
           hospitalData: {
             id: null,
             name: patient.hospitalName || "",
@@ -260,68 +286,33 @@ export const useInfertilityTestFormStore = create<FormState & FormActions>()(
 
       setTestCharge: (charge) =>
         set((state) => {
-          const { discountType, discountValue, paidAmount } =
-            state.testInfo;
-          let discountAmount = 0;
-          if (discountValue) {
-            if (discountType === "percentage") {
-              discountAmount = (charge * discountValue) / 100;
-            } else {
-              discountAmount = discountValue;
-            }
-          }
-          const grandTotal = Math.max(0, charge - discountAmount);
-          const dueAmount = Math.max(0, grandTotal - paidAmount);
-
-          return {
-            testInfo: {
-              ...state.testInfo,
-              testCharge: charge,
-              discountAmount,
-              grandTotal,
-              dueAmount,
-            },
-          };
+          const testInfo = { ...state.testInfo, testCharge: charge };
+          return { testInfo: { ...testInfo, ...calculateTotals(testInfo) } };
         }),
 
       setDiscount: (type, value) =>
         set((state) => {
-          const { testCharge, paidAmount } = state.testInfo;
-          let discountAmount = 0;
-          if (value !== null) {
-            if (type === "percentage") {
-              discountAmount = (testCharge * value) / 100;
-            } else {
-              discountAmount = value;
-            }
-          }
-          const grandTotal = Math.max(0, testCharge - discountAmount);
-          const dueAmount = Math.max(0, grandTotal - paidAmount);
-
-          return {
-            testInfo: {
-              ...state.testInfo,
-              discountType: type,
-              discountValue: value,
-              discountAmount,
-              grandTotal,
-              dueAmount,
-            },
+          const testInfo = {
+            ...state.testInfo,
+            discountType: type,
+            discountValue: value,
           };
+          return { testInfo: { ...testInfo, ...calculateTotals(testInfo) } };
         }),
 
+      // Never cap at the grand total here: that rewrites the amount while it is
+      // being typed. getPaymentIssue reports the limit and blocks the save.
       setPaidAmount: (amount) =>
         set((state) => {
-          const { grandTotal } = state.testInfo;
-          // Cap paid amount at grand total
-          const finalPaid = Math.min(amount, grandTotal);
-          const dueAmount = Math.max(0, grandTotal - finalPaid);
-
+          if (!Number.isFinite(amount)) return state;
+          const paidAmount = Math.max(0, amount);
           return {
             testInfo: {
               ...state.testInfo,
-              paidAmount: finalPaid,
-              dueAmount,
+              paidAmount,
+              dueAmount: roundMoney(
+                Math.max(0, state.testInfo.grandTotal - paidAmount),
+              ),
             },
           };
         }),
@@ -345,6 +336,12 @@ export const useGuardianData = () =>
 
 export const useInfertilityTestInfo = () =>
   useInfertilityTestFormStore((state) => state.testInfo);
+
+export const useAlreadyPaid = () =>
+  useInfertilityTestFormStore((state) => state.alreadyPaid);
+
+export const useOpenedGrandTotal = () =>
+  useInfertilityTestFormStore((state) => state.openedGrandTotal);
 
 export const useValidationStatus = () =>
   useInfertilityTestFormStore((state) => state.validationStatus);

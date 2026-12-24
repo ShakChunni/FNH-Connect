@@ -326,6 +326,8 @@ export interface UpdateAdmissionPayload {
   discountValue?: number | null;
   discountAmount?: number;
   paidAmount?: number;
+  /** Total paid when the form was opened; the server rejects a stale value with 409. */
+  expectedPaidAmount?: number;
   isDischarged?: boolean;
   dateDischarged?: Date | null;
   medicineChargeItems?: AdmissionMedicineChargeItem[];

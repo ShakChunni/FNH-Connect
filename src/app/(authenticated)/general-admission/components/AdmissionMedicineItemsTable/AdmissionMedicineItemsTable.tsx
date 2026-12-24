@@ -272,7 +272,7 @@ function MedicineLookupInput({
             closeTimerRef.current = setTimeout(() => setIsOpen(false), 150);
           }}
           placeholder="Search pharmacy"
-          className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-7 text-xs font-medium text-slate-800 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+          className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-7 text-xs font-medium text-slate-800 outline-none transition-colors focus:border-clinic focus:ring-2 focus:ring-clinic/20 disabled:cursor-not-allowed disabled:bg-slate-100"
         />
         {isLoading ? (
           <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-emerald-700" />

@@ -69,8 +69,8 @@ const StatusDropdown: React.FC<StatusDropdownProps> = ({
       >
         <span
           className={`flex items-center gap-2 ${
-            value ? "text-slate-700 font-normal" : "text-slate-500 font-light"
-          } text-xs sm:text-sm`}
+            value ? "text-slate-900" : "font-normal text-slate-500"
+          }`}
         >
           {value || "Select status"}
         </span>

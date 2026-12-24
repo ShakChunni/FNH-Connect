@@ -209,15 +209,15 @@ const EditMedicineModal: React.FC<EditMedicineModalProps> = ({
 
   const getInputClass = (hasValue: boolean, hasError: boolean = false) => {
     const base =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
 
     if (hasError) {
-      return `${base} bg-red-50 border-2 border-red-500`;
+      return `${base} field-error`;
     }
 
     return hasValue
-      ? `${base} bg-white border-2 border-green-600`
-      : `${base} bg-white border-2 border-slate-300`;
+      ? `${base} field-filled`
+      : `${base} field-empty`;
   };
 
   return (
@@ -340,9 +340,9 @@ const EditMedicineModal: React.FC<EditMedicineModalProps> = ({
                         <span
                           className={`${
                             dosageForm
-                              ? "text-slate-700 font-normal"
-                              : "text-slate-400 font-light"
-                          } text-xs sm:text-sm`}
+                              ? "text-slate-900"
+                              : "font-normal text-slate-500"
+                          }`}
                         >
                           {dosageForm || "Select form..."}
                         </span>

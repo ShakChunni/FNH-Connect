@@ -259,12 +259,12 @@ const InvestigationTestSelector: FC<InvestigationTestSelectorProps> = ({
         onClick={toggleDropdown}
         disabled={disabled}
         type="button"
-        className={`text-slate-700 font-normal rounded-lg flex justify-between items-center w-full px-4 py-3 min-h-[56px] outline-none transition-colors duration-200 border-2 ${
+        className={`field flex justify-between items-center w-full px-4 py-3 min-h-[56px] ${
           disabled
-            ? "bg-slate-200 border-slate-300 cursor-not-allowed"
+            ? "field-locked cursor-not-allowed"
             : selectedTests.length > 0
-            ? "bg-white border-clinic cursor-pointer focus:ring-2 focus:ring-clinic-line shadow-sm "
-            : "bg-white border-slate-300 cursor-pointer focus:border-clinic focus:ring-2 focus:ring-clinic-line hover:border-slate-400"
+            ? "field-filled cursor-pointer"
+            : "field-empty cursor-pointer"
         }`}
       >
         <div className="flex-1 text-left">

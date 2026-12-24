@@ -31,6 +31,7 @@ import {
   useAdmissionDoctorData,
   useAdmissionInfo,
   useAdmissionFinancialData,
+  useAdmissionAlreadyPaid,
   useAdmissionValidationStatus,
   useAdmissionMedicineChargeItems,
   useAdmissionActions,
@@ -41,6 +42,7 @@ import { useNotification } from "@/hooks/useNotification";
 import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { useAuth } from "@/app/AuthContext";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 import { DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED } from "@/lib/admissionMedicineBilling";
 
 interface AddNewDataProps {
@@ -71,6 +73,7 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
   const validationStatus = useAdmissionValidationStatus();
   const admissionInfo = useAdmissionInfo();
   const financialData = useAdmissionFinancialData();
+  const alreadyPaid = useAdmissionAlreadyPaid();
   const medicineChargeItems = useAdmissionMedicineChargeItems();
   const { resetForm, afterAddModalClosed } = useAdmissionActions();
 
@@ -204,6 +207,20 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
       return;
     }
 
+    if (admissionInfo.status !== "Canceled") {
+      const paymentIssue = getPaymentIssue({
+        grandTotal: financialData.grandTotal,
+        paidAmount: financialData.paidAmount,
+        alreadyPaid,
+        minimumPaid: financialData.admissionFee,
+      });
+      if (paymentIssue) {
+        showNotification(paymentIssue, "error");
+        scrollToSection("financial");
+        return;
+      }
+    }
+
     startPreview();
     addAdmission({
       hospital: {
@@ -268,6 +285,8 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     startPreview,
     admissionInfo,
     financialData,
+    alreadyPaid,
+    scrollToSection,
     medicineChargeItems,
     validationErrors,
     showNotification,
@@ -314,7 +333,7 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     },
     {
       id: "financial",
-      label: "Financial",
+      label: "Bill & payment",
       icon: Wallet,
       color: "green",
     },

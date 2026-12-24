@@ -11,6 +11,7 @@ export {
   useAdmissionDoctorData,
   useAdmissionInfo,
   useAdmissionFinancialData,
+  useAdmissionAlreadyPaid,
   useAdmissionValidationStatus,
   useAdmissionMedicineChargeItems,
   useAdmissionFormActions,

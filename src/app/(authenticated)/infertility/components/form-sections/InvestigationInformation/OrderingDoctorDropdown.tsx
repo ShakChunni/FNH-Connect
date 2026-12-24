@@ -188,9 +188,9 @@ const OrderingDoctorDropdown: React.FC<OrderingDoctorDropdownProps> = ({
         <span
           className={`flex min-w-0 flex-1 items-center gap-2 ${
             value !== null
-              ? "text-slate-700 font-normal"
-              : "text-slate-500 font-light"
-          } text-xs sm:text-sm`}
+              ? "text-slate-900"
+              : "font-normal text-slate-500"
+          }`}
         >
           {isLoading ? (
             "Loading doctors..."

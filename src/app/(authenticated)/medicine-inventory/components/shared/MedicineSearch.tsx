@@ -204,21 +204,21 @@ export const MedicineSearch: React.FC<MedicineSearchProps> = ({
 
   const inputClassName = useMemo(() => {
     const base =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 pr-10 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 pr-10 w-full";
 
     if (disabled) {
-      return `${base} bg-slate-200 border-2 border-slate-300 cursor-not-allowed`;
+      return `${base} field-locked cursor-not-allowed`;
     }
 
     if (error) {
-      return `${base} bg-red-50 border-2 border-red-500 cursor-pointer`;
+      return `${base} field-error cursor-pointer`;
     }
 
     if (value) {
-      return `${base} bg-white border-2 border-emerald-600 cursor-pointer`;
+      return `${base} field-filled cursor-pointer`;
     }
 
-    return `${base} bg-white border-2 border-slate-300 cursor-pointer`;
+    return `${base} field-empty cursor-pointer`;
   }, [disabled, error, value]);
 
   const showNoResults =
@@ -296,7 +296,7 @@ export const MedicineSearch: React.FC<MedicineSearchProps> = ({
                     ref={groupFilterButtonRef}
                     type="button"
                     onClick={() => setIsGroupFilterOpen(!isGroupFilterOpen)}
-                    className="w-full h-9 px-2.5 flex items-center justify-between gap-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none cursor-pointer"
+                    className="w-full h-9 px-2.5 flex items-center justify-between gap-1.5 text-xs text-slate-700 bg-white border border-slate-300 rounded-lg focus:border-clinic focus:ring-2 focus:ring-clinic/20 outline-none cursor-pointer"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Layers className="w-3.5 h-3.5 text-clinic shrink-0" />

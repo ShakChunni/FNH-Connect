@@ -11,11 +11,11 @@ const MedicalHistory: React.FC = () => {
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm  transition duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field py-2 px-4 w-full";
     return (value: string) =>
       value
-        ? `bg-white border-2 border-emerald-700 ${baseStyle}`
-        : `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
   }, []);
 
   // Also putting Blood Pressure here or create separate?
@@ -39,7 +39,7 @@ const MedicalHistory: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Medical History
           </label>
           <textarea
@@ -55,7 +55,7 @@ const MedicalHistory: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Surgical History
           </label>
           <textarea
@@ -71,7 +71,7 @@ const MedicalHistory: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Menstrual History
           </label>
           <textarea
@@ -87,7 +87,7 @@ const MedicalHistory: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Contraceptive History
           </label>
           <textarea

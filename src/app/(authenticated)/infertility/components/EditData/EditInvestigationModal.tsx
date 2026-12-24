@@ -19,6 +19,7 @@ import { InfertilityTestData } from "../../types";
 import { useNotification } from "@/hooks/useNotification";
 import { buildInvestigationSubjectCards } from "../../utils/investigationSubjects";
 import { formatBDT } from "@/lib/timezone";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 interface EditInvestigationModalProps {
   isOpen: boolean;
@@ -32,7 +33,8 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
   investigationData,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
-  const { initializeFormForEdit, resetForm, testInfo } = useInfertilityTestFormStore();
+  const { initializeFormForEdit, resetForm, testInfo, alreadyPaid, openedGrandTotal } =
+    useInfertilityTestFormStore();
   const { editPatient: updateInvestigation, isPending: isSubmitting } = useEditInfertilityTest();
   const { showNotification } = useNotification();
   const subjectCards = buildInvestigationSubjectCards({
@@ -53,6 +55,9 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
       initializeFormForEdit(investigationData);
     }
   }, [isOpen, investigationData, initializeFormForEdit]);
+
+  // Leaving the page skips the exit animation, and the store outlives this component.
+  useEffect(() => () => resetForm(), [resetForm]);
 
   const handleClose = useCallback(() => {
     if (isSubmitting) return;
@@ -78,6 +83,31 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
       return;
     }
 
+    if (testInfo.selectedTests.length === 0) {
+      showNotification("Select at least one investigation", "error");
+      return;
+    }
+
+    if (alreadyPaid === null) {
+      showNotification("Close this form and open the investigation again", "error");
+      return;
+    }
+
+    const paymentIssue = getPaymentIssue({
+      grandTotal: testInfo.grandTotal,
+      paidAmount: testInfo.paidAmount,
+      alreadyPaid,
+      unchangedGrandTotal: openedGrandTotal ?? undefined,
+    });
+    if (paymentIssue) {
+      showNotification(paymentIssue, "error");
+      return;
+    }
+
+    // The form shows "%" when the record has no discount. Leave the saved value
+    // alone in that case, or the server treats it as a changed bill.
+    const hasDiscount = Boolean(testInfo.discountValue || investigationData.discountValue);
+
     updateInvestigation(
       {
         ...investigationData,
@@ -86,13 +116,15 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
           testInfo.subjectType === "SPOUSE"
             ? subjectCards.spouse.displayName
             : null,
+        selectedTests: testInfo.selectedTests,
         testResults: { tests: testInfo.selectedTests },
         testCharge: testInfo.testCharge,
-        discountType: testInfo.discountType,
-        discountValue: testInfo.discountValue,
+        discountType: hasDiscount ? testInfo.discountType : undefined,
+        discountValue: hasDiscount ? testInfo.discountValue : undefined,
         discountAmount: testInfo.discountAmount || 0,
         grandTotal: testInfo.grandTotal,
         paidAmount: testInfo.paidAmount,
+        expectedPaidAmount: alreadyPaid,
         dueAmount: testInfo.dueAmount,
         orderedById: INFERTILITY_ORDERING_DOCTOR_ID,
         remarks: testInfo.remarks,
@@ -105,9 +137,11 @@ export const EditInvestigationModal: React.FC<EditInvestigationModalProps> = ({
       }
     );
   }, [
+    alreadyPaid,
     handleClose,
     investigationData,
     isSubmitting,
+    openedGrandTotal,
     showNotification,
     subjectCards,
     testInfo,

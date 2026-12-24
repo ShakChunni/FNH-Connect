@@ -300,10 +300,152 @@ async function main() {
   await expect(await g(cashLedger + "?startDate=2026-02-30"), 400);
   await expect(await generalClerk(cashLedger + "?page=1"), 403);
 
+  // Bill edits. A fresh cashier keeps these shift totals apart from the cash above.
+  const cashier = await session("admin", "general", "Synthetic Bill Cashier");
+  const billFor = (kind, id) => {
+    const hsi = kind === "hsi";
+    const model = { admission: db.admission, pathology: db.pathologyTest, hsi: db.infertilityTest }[kind];
+    const link = { admission: "admissionId", pathology: "pathologyTestId", hsi: "infertilityTestId" }[kind];
+    return async () => {
+      const bill = await model.findUniqueOrThrow({ where: { id } });
+      const charge = await (hsi ? db.infertilityServiceCharge : db.serviceCharge).findFirstOrThrow({
+        where: { [link]: id },
+        include: { patientAccount: true, paymentAllocations: { orderBy: { id: "asc" }, include: { payment: { include: { cashMovements: true } } } } },
+      });
+      const shift = await (hsi ? db.infertilityShift : db.shift).findFirst({ where: { staffId: cashier.actor.staffId, isActive: true } });
+      const movements = charge.paymentAllocations.flatMap(row => row.payment.cashMovements).sort((a, b) => a.id - b.id);
+      const account = charge.patientAccount;
+      return {
+        remarks: bill.remarks, total: Number(bill.grandTotal), paid: Number(bill.paidAmount), due: Number(bill.dueAmount), charged: Number(charge.finalAmount),
+        payments: charge.paymentAllocations.map(row => Number(row.payment.amount)),
+        allocations: charge.paymentAllocations.map(row => Number(row.allocatedAmount)),
+        movements: movements.map(row => [row.movementType, Number(row.amount)]),
+        // Every movement on the shift, so an unlinked refund cannot go unnoticed.
+        shiftMovements: shift ? await (hsi ? db.infertilityCashMovement : db.cashMovement).count({ where: { shiftId: shift.id } }) : 0,
+        shift: { cash: Number(shift?.systemCash ?? 0), collected: Number(shift?.totalCollected ?? 0), refunded: Number(shift?.totalRefunded ?? 0) },
+        account: { charges: Number(account.totalCharges), paid: Number(account.totalPaid), due: Number(account.totalDue) },
+      };
+    };
+  };
+  const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 0.001, `${message}: ${actual} should be ${expected}`);
+  const assertCashChange = (before, after, total, paid, collectionType) => {
+    const change = paid - before.paid;
+    near(after.total, total, "bill total");
+    near(after.charged, total, "service charge total");
+    near(after.paid, paid, "bill paid");
+    near(after.due, total - paid, "bill due");
+    assert.deepEqual(after.payments, change > 0 ? [...before.payments, change] : before.payments);
+    assert.deepEqual(after.allocations, after.payments);
+    assert.deepEqual(after.movements, [...before.movements, [change > 0 ? collectionType : "REFUND", Math.abs(change)]]);
+    assert.equal(after.shiftMovements, before.shiftMovements + 1);
+    near(after.shift.cash - before.shift.cash, change, "shift cash");
+    near(after.shift.collected - before.shift.collected, Math.max(0, change), "shift collected");
+    near(after.shift.refunded - before.shift.refunded, Math.max(0, -change), "shift refunded");
+    near(after.account.charges - before.account.charges, total - before.total, "account charges");
+    near(after.account.paid - before.account.paid, change, "account paid");
+    near(after.account.due - before.account.due, after.due - before.due, "account due");
+  };
+  const conflictMessage = /Another payment was recorded on this bill after you opened it/;
+  const checkBillEdits = async ({ state, save, total, amounts: [opened, first, second, reduced], collectionType }) => {
+    const start = await state();
+    assert.equal(start.paid, opened);
+    await expect(await save(first, opened, "collected"), 200);
+    const collected = await state();
+    assertCashChange(start, collected, total, first, collectionType);
+
+    assert.match((await expect(await save(first, opened, "stale"), 409)).error, conflictMessage);
+    assert.deepEqual(await state(), collected, "a stale save must change nothing");
+
+    const race = await Promise.all([save(second, first, "race"), save(second, first, "race")]);
+    assert.deepEqual(race.map(reply => reply.status).sort(), [200, 409], "only one of two concurrent payments may be saved");
+    const raced = await state();
+    assertCashChange(collected, raced, total, second, collectionType);
+
+    await expect(await save(total + 1, second, "overpaid"), 400);
+    await expect(await save(-1, second, "negative"), 400);
+    assert.deepEqual(await state(), raced, "a rejected payment must change nothing");
+
+    await expect(await save(reduced, second, "refunded"), 200);
+    const refunded = await state();
+    assertCashChange(raced, refunded, total, reduced, collectionType);
+    return refunded;
+  };
+
+  const ward = await db.department.upsert({ where: { name: "Synthetic Ward" }, create: { name: "Synthetic Ward" }, update: {} });
+  const admit = async (charges) => (await expect(await cashier.request("general", "/api/admissions", "POST", {
+    patient: { ...createPatient(`Synthetic admission ${randomUUID()}`), guardianName: "Synthetic Guardian", guardianPhone: "" },
+    hospital, departmentId: ward.id, doctorId: actor.staffId, ...charges,
+  }), 201)).data;
+  const editAdmission = (id, body) => cashier.request("general", `/api/admissions/${id}`, "PATCH", body);
+
+  const admitted = await admit({ paidAmount: 300 });
+  assert.equal(admitted.grandTotal, 300, "the synthetic admission fee is 300");
+  const admissionState = billFor("admission", admitted.id);
+  const beforeCancel = await checkBillEdits({
+    state: admissionState, total: 10300, amounts: [300, 5300, 6300, 6000], collectionType: "COLLECTION",
+    save: (paidAmount, expectedPaidAmount, remarks) => editAdmission(admitted.id, { serviceCharge: 10000, paidAmount, expectedPaidAmount, remarks }),
+  });
+  await expect(await editAdmission(admitted.id, { status: "Canceled", expectedPaidAmount: 5300 }), 409);
+  assert.deepEqual(await admissionState(), beforeCancel, "a stale cancel must change nothing");
+  await expect(await editAdmission(admitted.id, { status: "Canceled", paidAmount: 6000, expectedPaidAmount: 6000 }), 200);
+  assertCashChange(beforeCancel, await admissionState(), 0, 0, "COLLECTION");
+
+  // A percentage discount must not leave a sub-cent balance or movement.
+  const discounted = await admit({ paidAmount: 0 });
+  const discountedState = billFor("admission", discounted.id);
+  const discountedCharges = { serviceCharge: 33.33, discountType: "percentage", discountValue: 7.5 };
+  const discountedTotal = 308.33;
+  await expect(await editAdmission(discounted.id, { ...discountedCharges, paidAmount: discountedTotal, expectedPaidAmount: 0 }), 200);
+  const settled = await discountedState();
+  assert.deepEqual([settled.total, settled.paid, settled.due], [discountedTotal, discountedTotal, 0]);
+  assert.deepEqual(settled.movements, [["COLLECTION", discountedTotal]]);
+  await expect(await editAdmission(discounted.id, { ...discountedCharges, paidAmount: discountedTotal, expectedPaidAmount: discountedTotal }), 200);
+  assert.deepEqual(await discountedState(), settled, "saving a settled bill again must not move cash");
+  await expect(await editAdmission(discounted.id, { ...discountedCharges, paidAmount: 9999 }), 200);
+  assert.deepEqual(await discountedState(), settled, "requests without expectedPaidAmount are still limited to the bill total");
+
+  // Discharging from the table sends no bill fields, so the discount must stay.
+  await expect(await editAdmission(discounted.id, { status: "Discharged", isDischarged: true }), 200);
+  assert.deepEqual(await discountedState(), settled, "a status change must not alter the bill");
+  const dischargedAt = new Date("2026-01-02T03:04:05.000Z");
+  await db.admission.update({ where: { id: discounted.id }, data: { dateDischarged: dischargedAt } });
+  // An old row without a pharmacy link cannot be rebuilt, but must not block a payment.
+  const oldRow = await db.admissionMedicineCharge.create({ data: {
+    admissionId: discounted.id, medicineId: null, operationName: "Synthetic operation", medicineName: "Synthetic medicine",
+    quantity: 1, unitPrice: 0, totalAmount: 0, createdBy: actor.staffId,
+  } });
+  const oldRows = [{ id: oldRow.id, medicineId: null, packageCode: null, operationName: "Synthetic operation", medicineName: "Synthetic medicine", genericName: null, groupName: null, companyName: null, quantity: 1 }];
+  await expect(await editAdmission(discounted.id, {
+    serviceCharge: 33.33, discountType: "percentage", discountValue: null, discountAmount: 0, status: "Discharged", isDischarged: true,
+    paidAmount: 333.33, expectedPaidAmount: discountedTotal, medicineChargeItems: oldRows,
+  }), 200);
+  const undiscounted = await db.admission.findUniqueOrThrow({ where: { id: discounted.id }, include: { medicineChargeItems: true } });
+  assert.deepEqual([undiscounted.discountValue, Number(undiscounted.discountAmount), Number(undiscounted.grandTotal), Number(undiscounted.dueAmount)], [null, 0, 333.33, 0]);
+  assert.deepEqual(undiscounted.dateDischarged, dischargedAt, "a later payment must not move the discharge date");
+  assert.deepEqual(undiscounted.medicineChargeItems.map(row => row.id), [oldRow.id], "unchanged medicine rows are left alone");
+  await expect(await editAdmission(discounted.id, { medicineChargeItems: [{ ...oldRows[0], quantity: 2 }] }), 400);
+
+  const cashierPath = await createPath(300, (...args) => cashier.request("general", ...args), actor.staffId);
+  await checkBillEdits({
+    state: billFor("pathology", cashierPath.id), total: 2000, amounts: [300, 1000, 1200, 1100], collectionType: "COLLECTION",
+    save: (paidAmount, expectedPaidAmount, remarks) => cashier.request("general", `/api/pathology-patients/${cashierPath.id}`, "PATCH", {
+      patient: createPatient("Synthetic pathology edit"), hospital, guardianInfo: {},
+      pathologyInfo: { selectedTests: ["CBC"], testCharge: 2000, grandTotal: 2000, paidAmount, expectedPaidAmount, dueAmount: Math.max(0, 2000 - paidAmount), orderedById: actor.staffId, remarks },
+    }),
+  });
+
+  const cashierTest = await expect(await cashier.request("infertility", testsPath, "POST", { ...investigation, infertilityPatientId: caseId, paidAmount: 100 }, { "Idempotency-Key": randomUUID() }), 201);
+  const cashierTestId = cashierTest.data.infertilityTest.id;
+  await checkBillEdits({
+    state: billFor("hsi", cashierTestId), total: 900, amounts: [100, 500, 600, 550], collectionType: "PAYMENT_RECEIVED",
+    save: (paidAmount, expectedPaidAmount, remarks) => cashier.request("infertility", `${testsPath}/${cashierTestId}`, "PATCH", { paidAmount, expectedPaidAmount, remarks }),
+  });
+
   console.log("Validated transaction rollback, concurrent and later replays, receipt lookup, stale transfer protection, archive retention, separate ledgers, and denied-request guidance.");
   console.log("Validated admin-only receptionist totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
   console.log("Validated the dashboard workload, activity categories, migrated receipt handling, day boundaries, and role-scoped registration counts.");
   console.log("Validated server-side cash pagination, stable order, full filtered totals, decimal variance, transfer exclusion, and role restrictions.");
+  console.log("Validated admission, pathology and HSI bill edits: collection, stale and concurrent saves, overpayment, refund, cancel, and cent rounding.");
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());

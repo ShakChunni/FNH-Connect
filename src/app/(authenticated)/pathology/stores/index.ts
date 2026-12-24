@@ -14,6 +14,7 @@ export {
   usePatientData,
   useGuardianData,
   usePathologyInfo,
+  useAlreadyPaid,
   useValidationStatus,
   useFormActions,
 } from "./formStore";
@@ -52,6 +53,7 @@ export { useHospitalData as usePathologyHospitalData } from "./formStore";
 export { usePatientData as usePathologyPatientData } from "./formStore";
 export { useGuardianData as usePathologyGuardianData } from "./formStore";
 export { usePathologyInfo as usePathologyPathologyInfo } from "./formStore";
+export { useAlreadyPaid as usePathologyAlreadyPaid } from "./formStore";
 export { useValidationStatus as usePathologyValidationStatus } from "./formStore";
 
 // UI state selectors (backward compatible names)

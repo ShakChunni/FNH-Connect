@@ -411,15 +411,15 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
 
   const getInputClass = (hasValue: boolean, hasError: boolean = false) => {
     const base =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
 
     if (hasError) {
-      return `${base} bg-red-50 border-2 border-red-500`;
+      return `${base} field-error`;
     }
 
     return hasValue
-      ? `${base} bg-white border-2 border-green-600`
-      : `${base} bg-white border-2 border-slate-300`;
+      ? `${base} field-filled`
+      : `${base} field-empty`;
   };
 
   return (
@@ -693,7 +693,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                               ),
                             })
                           }
-                          placeholder="Discount"
+                          placeholder="0"
                           className={`${getInputClass(
                             draftItem.discountAmount > 0,
                           )} pl-10`}
@@ -858,7 +858,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-24 rounded-lg border-2 border-slate-200 px-3 text-right text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-24 rounded-lg border-2 border-slate-300 px-3 text-right text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -873,7 +873,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-28 rounded-lg border-2 border-slate-200 px-3 text-right text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-28 rounded-lg border-2 border-slate-300 px-3 text-right text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -888,7 +888,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-28 rounded-lg border-2 border-slate-200 px-3 text-right text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-28 rounded-lg border-2 border-slate-300 px-3 text-right text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -907,7 +907,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-28 rounded-lg border-2 border-slate-200 px-3 text-right text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-28 rounded-lg border-2 border-slate-300 px-3 text-right text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -922,7 +922,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-28 rounded-lg border-2 border-slate-200 px-3 text-right text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-28 rounded-lg border-2 border-slate-300 px-3 text-right text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -935,7 +935,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       })
                                     }
                                     placeholder="Optional"
-                                    className="h-10 w-32 rounded-lg border-2 border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-32 rounded-lg border-2 border-slate-300 px-3 text-sm outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3">
@@ -954,7 +954,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                         ),
                                       })
                                     }
-                                    className="h-10 w-36 rounded-lg border-2 border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                    className="h-10 w-36 rounded-lg border-2 border-slate-300 px-3 text-sm outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                   />
                                 </td>
                                 <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-emerald-700">
@@ -1015,7 +1015,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1033,7 +1033,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1051,7 +1051,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1071,7 +1071,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1089,7 +1089,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm font-semibold outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm font-semibold outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1115,7 +1115,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                     })
                                   }
                                   placeholder="Optional"
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                               <div>
@@ -1135,7 +1135,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                                       ),
                                     })
                                   }
-                                  className="h-11 w-full rounded-lg border-2 border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-950"
+                                  className="h-11 w-full rounded-lg border-2 border-slate-300 px-3 text-sm outline-none focus:border-clinic focus:ring-2 focus:ring-clinic/20"
                                 />
                               </div>
                             </div>

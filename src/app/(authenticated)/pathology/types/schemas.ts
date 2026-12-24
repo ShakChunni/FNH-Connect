@@ -86,7 +86,7 @@ export const pathologyInfoSchema = z.object({
   discountValue: z.number().nullable().optional(),
   grandTotal: z.number().min(0, "Grand total must be non-negative"),
   // paidAmount tracks total paid - managed via shifts/payments
-  paidAmount: z.number().min(0).default(0),
+  paidAmount: z.number().finite().min(0).default(0),
   dueAmount: z.number().min(0, "Due amount must be non-negative"),
   remarks: z.string().optional().default(""),
   isCompleted: z.boolean().default(false),
@@ -113,7 +113,10 @@ export const editPatientSchema = z.object({
   patient: patientSchema,
   hospital: hospitalSchema,
   guardianInfo: guardianInfoSchema,
-  pathologyInfo: pathologyInfoSchema,
+  pathologyInfo: pathologyInfoSchema.extend({
+    // Paid total the form was opened with; a mismatch rejects the save.
+    expectedPaidAmount: z.number().finite().min(0).optional(),
+  }),
 });
 
 // Pathology filters schema (used for GET requests)

@@ -100,10 +100,10 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
   const inputCls = (v: boolean) => {
     const b =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
     return v
-      ? `${b} bg-white border-2 border-emerald-600`
-      : `${b} bg-white border-2 border-slate-300`;
+      ? `${b} field-filled`
+      : `${b} field-empty`;
   };
 
   if (showSuccess) {

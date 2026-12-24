@@ -4,6 +4,7 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { api } from "@/lib/axios";
 import { useNotification } from "@/hooks/useNotification";
 import { AdmissionPatientData, UpdateAdmissionPayload } from "../types";
@@ -55,6 +56,11 @@ export function useEditAdmissionData(options?: UseEditAdmissionDataOptions) {
       options?.onSuccess?.(response.data);
     },
     onError: (error: Error) => {
+      // Someone else changed this admission: refresh the list so reopening it
+      // shows the current payment.
+      if (isAxiosError(error) && error.response?.status === 409) {
+        queryClient.invalidateQueries({ queryKey: ["admissions"] });
+      }
       showNotification(
         error.message || "Failed to update admission. Please try again.",
         "error"

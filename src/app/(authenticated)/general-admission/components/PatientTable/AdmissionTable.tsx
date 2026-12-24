@@ -47,6 +47,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
   const [pendingStatusChange, setPendingStatusChange] = useState<{
     patientId: number;
     patientName: string;
+    paidAmount: number;
     currentStatus: string;
     newStatus: AdmissionStatus;
   } | null>(null);
@@ -65,6 +66,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
       setPendingStatusChange({
         patientId,
         patientName: patient.patientFullName,
+        paidAmount: patient.paidAmount,
         currentStatus: patient.status,
         newStatus,
       });
@@ -88,10 +90,14 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
   // Get warning message for status changes
   const getWarningMessage = () => {
     if (!pendingStatusChange) return "";
-    const { currentStatus, newStatus, patientName } = pendingStatusChange;
+    const { currentStatus, newStatus, patientName, paidAmount } = pendingStatusChange;
 
     if (newStatus === "Canceled") {
-      return `Canceling admission for ${patientName} will set all charges to ৳0. You must refund any paid amount to the patient.`;
+      const refundNote =
+        paidAmount > 0
+          ? ` The ${formatCurrency(paidAmount)} already paid will be recorded as a refund from your shift. Give this money back to the patient.`
+          : "";
+      return `Canceling admission for ${patientName} will set all charges to ৳0.${refundNote}`;
     }
     if (currentStatus === "Canceled") {
       return `Restoring ${patientName}'s admission will set the admission fee to ৳300. Other charges will remain at ৳0.`;

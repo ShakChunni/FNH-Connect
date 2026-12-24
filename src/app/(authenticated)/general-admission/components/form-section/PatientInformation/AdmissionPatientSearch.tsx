@@ -65,22 +65,22 @@ const AdmissionPatientSearch: React.FC = () => {
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-clinic focus:ring-2 focus:ring-clinic/20 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
     return (
       value: string,
       isValid: boolean = true,
       disabled: boolean = false,
     ) => {
       let style = disabled
-        ? `bg-slate-200 border-2 border-slate-300 cursor-not-allowed ${baseStyle}`
+        ? `field-locked cursor-not-allowed ${baseStyle}`
         : baseStyle;
       if (!disabled) {
         if (!isValid && value) {
-          style = `bg-red-50 border-2 border-red-500 ${baseStyle}`;
+          style = `field-error ${baseStyle}`;
         } else {
           style += value
-            ? ` bg-white border-2 border-green-700`
-            : ` bg-slate-50 border-2 border-slate-300`;
+            ? ` field-filled`
+            : ` field-empty`;
         }
       }
       return style;

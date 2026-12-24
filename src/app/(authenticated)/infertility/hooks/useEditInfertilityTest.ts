@@ -8,6 +8,13 @@ import type { InfertilityTestData } from "../types";
 import { useNotification } from "@/hooks/useNotification";
 import axios from "axios";
 
+/** Fields left out keep their saved value on the server. */
+export type EditInfertilityTestPayload = Pick<InfertilityTestData, "id"> &
+  Partial<InfertilityTestData> & {
+    /** Total paid when the record was opened; the server answers 409 if it has changed since. */
+    expectedPaidAmount?: number;
+  };
+
 interface EditInfertilityTestResponse {
   success: boolean;
   data: InfertilityTestData;
@@ -20,7 +27,7 @@ export function useEditInfertilityTest(
     UseMutationOptions<
       EditInfertilityTestResponse,
       Error,
-      InfertilityTestData
+      EditInfertilityTestPayload
     >
   >
 ) {
@@ -30,7 +37,7 @@ export function useEditInfertilityTest(
   const mutation = useMutation({
     ...options,
     mutationFn: async (
-      data: InfertilityTestData
+      data: EditInfertilityTestPayload
     ): Promise<EditInfertilityTestResponse> => {
       // Show loading notification
       showNotification("Updating investigation...", "loading");
@@ -50,8 +57,10 @@ export function useEditInfertilityTest(
       return response.data;
     },
     onSuccess: (response, variables, context) => {
-      // Invalidate and refetch infertilityTest patients queries
-      queryClient.invalidateQueries({ queryKey: ["infertilityTestPatients"] });
+      // Refresh the list, and the cash views because an edit can record a payment
+      for (const key of ["infertilityTestPatients", "infertility-cash-tracking-shifts", "infertility-cash-tracking-shift-details", "admin-infertility-shifts", "admin-infertility-shift-details", "cash-handover", "session-cash", "dashboard"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
 
       // Show success notification
       showNotification(
@@ -61,6 +70,11 @@ export function useEditInfertilityTest(
     },
     onError: (error: Error, variables, context) => {
       let errorMessage = "Failed to update investigation";
+
+      // Someone else changed the payment: load it so reopening shows the new total
+      if (axios.isAxiosError(error) && error.response?.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: ["infertilityTestPatients"] });
+      }
 
       if (axios.isAxiosError(error) && error.response?.data) {
         const data = error.response.data as {

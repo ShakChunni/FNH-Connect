@@ -102,12 +102,12 @@ const GenderDropdown: FC<GenderDropdownProps> = ({
           handleOpenChange(!isOpen);
         }}
         disabled={disabled}
-        className={`text-slate-700 font-normal rounded-lg flex justify-between items-center w-full px-3 sm:px-4 py-2 h-12 md:h-14 outline-none transition-colors duration-200 border-2 ${
+        className={`field flex justify-between items-center w-full px-3 sm:px-4 py-2 h-12 md:h-14 ${
           disabled
-            ? "bg-slate-200 border-slate-300 cursor-not-allowed"
+            ? "field-locked cursor-not-allowed"
             : selectedValue
-            ? "bg-white border-green-700 cursor-pointer focus:border-blue-950 focus:ring-2 focus:ring-blue-950 shadow-sm"
-            : "bg-slate-50 border-slate-300 cursor-pointer focus:border-blue-950 focus:ring-2 focus:ring-blue-950 shadow-sm"
+            ? "field-filled cursor-pointer"
+            : "field-empty cursor-pointer"
         }`}
         style={style}
         type="button"
@@ -115,9 +115,9 @@ const GenderDropdown: FC<GenderDropdownProps> = ({
         <span
           className={`flex items-center gap-2 ${
             selectedValue
-              ? "text-slate-700 font-normal"
-              : "text-slate-500 font-light"
-          } text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm`}
+              ? "text-slate-900"
+              : "font-normal text-slate-500"
+          }`}
         >
           {selectedValue || "Select Gender"}
         </span>

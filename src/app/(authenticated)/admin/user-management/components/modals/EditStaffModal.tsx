@@ -238,11 +238,11 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
 
   const inputCls = (hasValue: boolean, hasError?: boolean) => {
     const base =
-      "text-slate-700 font-normal rounded-xl h-12 md:h-14 py-2 px-4 w-full focus:ring-2 focus:ring-blue-900/20 focus:border-blue-900 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
-    if (hasError) return `${base} bg-white border-2 border-red-600`;
+      "field h-12 md:h-14 py-2 px-4 w-full";
+    if (hasError) return `${base} field-error`;
     return hasValue
-      ? `${base} bg-white border-2 border-slate-300 focus:border-blue-900`
-      : `${base} bg-white border-2 border-slate-300`;
+      ? `${base} field-filled`
+      : `${base} field-empty`;
   };
 
   return (
@@ -328,7 +328,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                         type="text"
                         value={fullName}
                         disabled
-                        className="text-slate-500 font-normal rounded-xl h-12 md:h-14 py-2 px-4 w-full bg-slate-100 border-2 border-slate-200 text-xs sm:text-sm cursor-not-allowed"
+                        className="field field-locked h-12 md:h-14 py-2 px-4 w-full cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -359,8 +359,8 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                       <span
                         className={
                           staffRole
-                            ? "text-slate-700 font-normal text-xs sm:text-sm"
-                            : "text-slate-400 font-light text-xs sm:text-sm"
+                            ? "text-slate-900"
+                            : "font-normal text-slate-500"
                         }
                       >
                         {staffRole || "Select role..."}

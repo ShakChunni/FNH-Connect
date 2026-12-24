@@ -142,7 +142,7 @@ export const createAdmissionSchema = z.object({
   discountType: z.enum(["percentage", "value"]).nullable().optional(),
   discountValue: z.number().nullable().optional(),
   discountAmount: z.number().optional(),
-  paidAmount: z.number().optional(),
+  paidAmount: z.number().finite().min(0, "Paid amount cannot be negative").optional(),
   medicineChargeItems: z.array(admissionMedicineChargeItemSchema).optional(),
 });
 
@@ -178,7 +178,9 @@ export const updateAdmissionSchema = z.object({
   discountType: z.enum(["percentage", "value"]).nullable().optional(),
   discountValue: z.number().nullable().optional(),
   discountAmount: z.number().optional(),
-  paidAmount: z.number().optional(),
+  paidAmount: z.number().finite().min(0, "Paid amount cannot be negative").optional(),
+  /** Paid total the form was opened with; a mismatch rejects the save. */
+  expectedPaidAmount: z.number().finite().min(0).optional(),
   isDischarged: z.boolean().optional(),
   dateDischarged: z
     .preprocess((val) => {

@@ -35,11 +35,11 @@ const PatientInformation: React.FC = () => {
   // Input class helper
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm  transition duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
     return (value: string) =>
       value
-        ? `bg-white border-2 border-emerald-700 ${baseStyle}`
-        : `bg-white border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
   }, []);
 
   // Derived logic for description using store only
@@ -88,7 +88,7 @@ const PatientInformation: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Gender */}
           <div>
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+            <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
               Patient Gender<span className="text-red-600">*</span>
             </label>
             <GenderDropdown
@@ -102,7 +102,7 @@ const PatientInformation: React.FC = () => {
           {/* Date of Birth + Age Boxes */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Date of Birth
               </label>
               {isExisting && patientData.dateOfBirth && (
@@ -124,7 +124,7 @@ const PatientInformation: React.FC = () => {
           {/* Phone Number */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Patient Phone Number
               </label>
               {isExisting && patientData.phoneNumber && (
@@ -147,7 +147,7 @@ const PatientInformation: React.FC = () => {
           {/* Email */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Email
               </label>
               {isExisting && patientData.email && (
@@ -168,7 +168,7 @@ const PatientInformation: React.FC = () => {
 
         {/* Row 4: Patient Occupation (full width) */}
         <div className="mb-4">
-          <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+          <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
             Patient Occupation
           </label>
           <input
@@ -192,7 +192,7 @@ const PatientInformation: React.FC = () => {
           {/* Row 4: Spouse Name (full width) */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Husband / Spouse Name
               </label>
               {isExisting && spouseData.name && (
@@ -218,7 +218,7 @@ const PatientInformation: React.FC = () => {
           {/* Row 5: Spouse Date of Birth + Age Boxes (full width, calendar half + age boxes half) */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Spouse Date of Birth
               </label>
               {isExisting && spouseData.dateOfBirth && (
@@ -239,7 +239,7 @@ const PatientInformation: React.FC = () => {
             {/* Spouse Phone */}
             <div>
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+                <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                   Husband / Spouse Phone Number
                 </label>
                 {isExisting && spouseData.phoneNumber && (
@@ -262,7 +262,7 @@ const PatientInformation: React.FC = () => {
             {/* Spouse Email */}
             <div>
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+                <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                   Husband / Spouse Email
                 </label>
                 {isExisting && spouseData.email && (
@@ -284,7 +284,7 @@ const PatientInformation: React.FC = () => {
           {/* New Row: Spouse Occupation */}
           <div className="mt-4">
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Husband / Spouse Occupation
               </label>
               {isExisting && spouseData.occupation && (

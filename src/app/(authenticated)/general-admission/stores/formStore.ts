@@ -17,15 +17,20 @@ import {
   AdmissionMedicineChargeItem,
 } from "../types";
 import { parseDateOfBirth } from "@/lib/dateOfBirth";
+import { roundMoney } from "@/lib/paymentCollection";
 import { DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED } from "@/lib/admissionMedicineBilling";
 
-const roundToTwoDecimals = (value: number): number => {
-  return Math.round(value * 100) / 100;
-};
+const roundToTwoDecimals = roundMoney;
 
 // ═══════════════════════════════════════════════════════════════
 // State Interfaces
 // ═══════════════════════════════════════════════════════════════
+
+/** Bill kept aside while the form is Canceled, so undoing the cancel restores it. */
+interface CanceledSnapshot {
+  financialData: FinancialData;
+  medicineChargeItems: AdmissionMedicineChargeItem[];
+}
 
 interface FormState {
   hospitalData: HospitalData;
@@ -34,6 +39,9 @@ interface FormState {
   doctorData: DoctorData;
   admissionInfo: AdmissionInfo;
   financialData: FinancialData;
+  /** Total paid on the saved admission; null for a new admission. */
+  alreadyPaid: number | null;
+  canceledSnapshot: CanceledSnapshot | null;
   validationStatus: ValidationStatus;
   medicineChargeItems: AdmissionMedicineChargeItem[];
   medicineBillingEnabled: boolean;
@@ -150,6 +158,21 @@ const initialFinancialData: FinancialData = {
   dueAmount: 0,
 };
 
+// A canceled admission bills nothing. Totals follow from calculateTotals.
+const canceledCharges = {
+  admissionFee: 0,
+  serviceCharge: 0,
+  seatRent: 0,
+  otCharge: 0,
+  doctorCharge: 0,
+  surgeonCharge: 0,
+  anesthesiaFee: 0,
+  assistantDoctorFee: 0,
+  medicineCharge: 0,
+  otherCharges: 0,
+  paidAmount: 0,
+} satisfies Partial<FinancialData>;
+
 const initialValidationStatus: ValidationStatus = {
   phone: true,
   email: true,
@@ -167,6 +190,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
   doctorData: { ...initialDoctorData },
   admissionInfo: { ...initialAdmissionInfo },
   financialData: { ...initialFinancialData },
+  alreadyPaid: null,
+  canceledSnapshot: null,
   validationStatus: { ...initialValidationStatus },
   medicineChargeItems: [],
   medicineBillingEnabled: DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED,
@@ -192,38 +217,43 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
       doctorData: { ...state.doctorData, ...data },
     })),
 
-  setAdmissionInfo: (data) =>
+  setAdmissionInfo: (data) => {
+    const wasCanceled = get().admissionInfo.status === "Canceled";
     set((state) => ({
       admissionInfo: { ...state.admissionInfo, ...data },
-    })),
-
-  updateAdmissionInfo: (key, value) => {
-    set((state) => ({
-      admissionInfo: { ...state.admissionInfo, [key]: value },
     }));
+    const isCanceled = get().admissionInfo.status === "Canceled";
+    if (isCanceled === wasCanceled) return;
 
-    // If status is changed to Canceled, reset all financial charges to 0
-    if (key === "status" && value === "Canceled") {
-      set((state) => ({
-        medicineChargeItems: [],
+    set((state) => {
+      if (isCanceled) {
+        return {
+          canceledSnapshot: {
+            financialData: state.financialData,
+            medicineChargeItems: state.medicineChargeItems,
+          },
+          medicineChargeItems: [],
+          financialData: { ...state.financialData, ...canceledCharges },
+        };
+      }
+      if (state.canceledSnapshot) {
+        return { ...state.canceledSnapshot, canceledSnapshot: null };
+      }
+      // Opened as Canceled: there is no earlier bill to restore, and the server
+      // charges the fixed admission fee again.
+      return {
         financialData: {
           ...state.financialData,
-          admissionFee: 0,
-          serviceCharge: 0,
-          seatRent: 0,
-          otCharge: 0,
-          doctorCharge: 0,
-          surgeonCharge: 0,
-          anesthesiaFee: 0,
-          assistantDoctorFee: 0,
-          medicineCharge: 0,
-          otherCharges: 0,
-          paidAmount: 0,
+          admissionFee: initialFinancialData.admissionFee,
+          paidAmount: state.alreadyPaid ?? 0,
         },
-      }));
-      get().calculateTotals();
-    }
+      };
+    });
+    get().calculateTotals();
   },
+
+  updateAdmissionInfo: (key, value) =>
+    get().setAdmissionInfo({ [key]: value }),
 
   setFinancialData: (data) =>
     set((state) => ({
@@ -244,6 +274,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
     })),
 
   setMedicineChargeItems: (items) => {
+    // A slow pharmacy request may finish after the admission was canceled.
+    if (get().admissionInfo.status === "Canceled") return;
     const normalized = items.map((item) => {
       const quantity = Math.max(1, Math.trunc(item.quantity || 1));
       const unitPrice = Math.max(0, item.unitPrice || 0);
@@ -274,6 +306,7 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
   },
 
   updateMedicineChargeItem: (index, patch) => {
+    if (!get().medicineChargeItems[index]) return;
     set((state) => {
       const updated = [...state.medicineChargeItems];
       const item = { ...updated[index], ...patch };
@@ -377,7 +410,7 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
         : 0;
 
       // Calculate total before discount
-      const totalAmount =
+      const totalAmount = roundToTwoDecimals(
         admissionFee +
         serviceCharge +
         seatRent +
@@ -387,7 +420,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
         anesthesiaFee +
         assistantDoctorFee +
         effectiveMedicineCharge +
-        otherCharges;
+        otherCharges,
+      );
 
       // Calculate discount amount
       let discountAmount = 0;
@@ -399,18 +433,23 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
         }
       }
 
-      // Ensure discount doesn't exceed total
-      discountAmount = Math.min(discountAmount, totalAmount);
+      // Ensure discount doesn't exceed total. Rounded before subtracting, as the
+      // server does, so a full payment always equals the server's bill total.
+      discountAmount = roundToTwoDecimals(
+        Math.min(discountAmount, totalAmount),
+      );
 
       // Calculate final totals
       const grandTotal = roundToTwoDecimals(totalAmount - discountAmount);
-      const dueAmount = roundToTwoDecimals(grandTotal - paidAmount);
+      const dueAmount = roundToTwoDecimals(
+        Math.max(0, grandTotal - paidAmount),
+      );
 
       return {
         financialData: {
           ...state.financialData,
-          totalAmount: roundToTwoDecimals(totalAmount),
-          discountAmount: roundToTwoDecimals(discountAmount),
+          totalAmount,
+          discountAmount,
           grandTotal,
           dueAmount,
         },
@@ -419,7 +458,10 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
   },
 
   initializeFormForEdit: (admission) => {
+    const isCanceled = admission.status === "Canceled";
     set({
+      alreadyPaid: Number(admission.paidAmount) || 0,
+      canceledSnapshot: null,
       medicineBillingEnabled: admission.medicineBillingEnabled,
       hospitalData: {
         id: admission.hospitalId,
@@ -465,7 +507,10 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
         chiefComplaint: admission.chiefComplaint || "",
       },
       financialData: {
-        admissionFee: Number(admission.admissionFee) || 300,
+        // The server keeps the saved fee, so the form must total with the same one.
+        admissionFee: Number(
+          admission.admissionFee ?? initialFinancialData.admissionFee,
+        ),
         serviceCharge: Number(admission.serviceCharge) || 0,
         seatRent: Number(admission.seatRent) || 0,
         otCharge: Number(admission.otCharge) || 0,
@@ -482,7 +527,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
         discountAmount: Number(admission.discountAmount) || 0,
         grandTotal: Number(admission.grandTotal) || 0,
         paidAmount: Number(admission.paidAmount) || 0,
-        dueAmount: Number(admission.dueAmount) || 0,
+        dueAmount: Math.max(0, Number(admission.dueAmount) || 0),
+        ...(isCanceled ? canceledCharges : {}),
       },
       validationStatus: {
         phone: true,
@@ -498,6 +544,7 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
               : `edit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         })) ?? [],
     });
+    if (isCanceled) get().calculateTotals();
   },
 
   resetForm: () =>
@@ -508,6 +555,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
       doctorData: { ...initialDoctorData },
       admissionInfo: { ...initialAdmissionInfo },
       financialData: { ...initialFinancialData },
+      alreadyPaid: null,
+      canceledSnapshot: null,
       validationStatus: { ...initialValidationStatus },
       medicineChargeItems: [],
       medicineBillingEnabled: DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED,
@@ -533,23 +582,12 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
   },
 
   setPaidAmount: (amount) => {
-    set((state) => {
-      const { grandTotal } = state.financialData;
-      const { status } = state.admissionInfo;
-
-      // Ensure minimum 300 payment unless status is Canceled
-      let finalPaid = amount;
-      if (status !== "Canceled") {
-        finalPaid = Math.max(300, amount);
-      }
-
-      // Cap paid amount at grand total for better UX
-      finalPaid = Math.min(finalPaid, grandTotal);
-
-      return {
-        financialData: { ...state.financialData, paidAmount: finalPaid },
-      };
-    });
+    // Limits are checked on save (getPaymentIssue). Changing the amount here
+    // would overwrite what staff are still typing.
+    if (!Number.isFinite(amount) || amount < 0) return;
+    set((state) => ({
+      financialData: { ...state.financialData, paidAmount: amount },
+    }));
     get().calculateTotals();
   },
 
@@ -562,6 +600,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
       doctorData: { ...initialDoctorData },
       admissionInfo: { ...initialAdmissionInfo },
       financialData: { ...initialFinancialData },
+      alreadyPaid: null,
+      canceledSnapshot: null,
       validationStatus: { ...initialValidationStatus },
       medicineChargeItems: [],
       medicineBillingEnabled: DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED,
@@ -576,6 +616,8 @@ export const useAdmissionFormStore = create<FormStore>((set, get) => ({
       doctorData: { ...initialDoctorData },
       admissionInfo: { ...initialAdmissionInfo },
       financialData: { ...initialFinancialData },
+      alreadyPaid: null,
+      canceledSnapshot: null,
       validationStatus: { ...initialValidationStatus },
       medicineChargeItems: [],
       medicineBillingEnabled: DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED,
@@ -604,6 +646,9 @@ export const useAdmissionInfo = () =>
 
 export const useAdmissionFinancialData = () =>
   useAdmissionFormStore((state) => state.financialData);
+
+export const useAdmissionAlreadyPaid = () =>
+  useAdmissionFormStore((state) => state.alreadyPaid);
 
 export const useAdmissionValidationStatus = () =>
   useAdmissionFormStore((state) => state.validationStatus);

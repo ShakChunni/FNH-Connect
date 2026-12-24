@@ -26,11 +26,11 @@ const CurrentVisit: React.FC = () => {
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm  transition duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
     return (value: string) =>
       value
-        ? `bg-white border-2 border-emerald-700 ${baseStyle}`
-        : `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
   }, []);
 
   // Handle next appointment date change
@@ -50,7 +50,7 @@ const CurrentVisit: React.FC = () => {
       {/* First Row: Referral Source, Status, Next Appointment */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Referral Source
           </label>
           <ReferralSourceDropdown
@@ -61,7 +61,7 @@ const CurrentVisit: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Status
           </label>
           <StatusDropdown
@@ -72,7 +72,7 @@ const CurrentVisit: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Next Appointment
           </label>
           <AppointmentDatePicker
@@ -86,7 +86,7 @@ const CurrentVisit: React.FC = () => {
 
       {/* Chief Complaint */}
       <div>
-        <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+        <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
           Chief Complaint
         </label>
         <textarea

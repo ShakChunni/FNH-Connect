@@ -19,6 +19,7 @@ import {
   usePathologyPatientData,
   usePathologyGuardianData,
   usePathologyPathologyInfo,
+  usePathologyAlreadyPaid,
   usePathologyValidationStatus,
   usePathologyActions,
 } from "../../stores";
@@ -30,6 +31,7 @@ import { useNotification } from "@/hooks/useNotification";
 import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { serializeDateOfBirth } from "@/lib/dateOfBirth";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 interface EditDataProps {
   isOpen: boolean;
@@ -52,6 +54,7 @@ const EditDataPathology: React.FC<EditDataProps> = ({
   const patientData = usePathologyPatientData();
   const guardianData = usePathologyGuardianData();
   const pathologyInfo = usePathologyPathologyInfo();
+  const alreadyPaid = usePathologyAlreadyPaid();
   const validationStatus = usePathologyValidationStatus();
   const { initializeFormForEdit, afterEditModalClosed } = usePathologyActions();
 
@@ -227,11 +230,22 @@ const EditDataPathology: React.FC<EditDataProps> = ({
       return;
     }
 
+    const paymentIssue = getPaymentIssue({
+      grandTotal: pathologyInfo.grandTotal,
+      paidAmount: pathologyInfo.paidAmount,
+      alreadyPaid,
+    });
+    if (paymentIssue) {
+      showNotification(paymentIssue, "error");
+      return;
+    }
+
     const payload = transformPathologyDataForEdit(
       initialPatientData.id,
       patientData,
       guardianData,
       pathologyInfo,
+      alreadyPaid ?? initialPatientData.paidAmount,
     );
 
     startPreview();
@@ -240,9 +254,11 @@ const EditDataPathology: React.FC<EditDataProps> = ({
     isFormValid,
     isSubmitting,
     initialPatientData.id,
+    initialPatientData.paidAmount,
     patientData,
     guardianData,
     pathologyInfo,
+    alreadyPaid,
     editPatient,
     startPreview,
     validationErrors,

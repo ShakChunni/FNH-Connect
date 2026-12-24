@@ -1,3 +1,8 @@
+import {
+  PaymentConflictError,
+  PaymentExceedsBillError,
+  publicErrorMessage,
+} from "@/lib/publicError";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -122,6 +127,15 @@ export async function PATCH(
 
     return addCSRFTokenToResponse(request, response);
   } catch (error) {
+    if (
+      error instanceof PaymentConflictError ||
+      error instanceof PaymentExceedsBillError
+    ) {
+      return NextResponse.json(
+        { success: false, error: publicErrorMessage(error) },
+        { status: error instanceof PaymentConflictError ? 409 : 400 }
+      );
+    }
     console.error("PATCH /api/pathology-patients/[id] error:", error);
 
     return NextResponse.json(

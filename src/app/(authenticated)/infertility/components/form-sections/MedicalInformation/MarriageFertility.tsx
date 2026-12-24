@@ -16,24 +16,24 @@ const MarriageFertility: React.FC = () => {
 
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm  transition duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
     return (
       value: string | number | null,
       isValid: boolean = true,
       disabled: boolean = false
     ) => {
       let style = disabled
-        ? `bg-slate-200 border-2 border-slate-300 cursor-not-allowed ${baseStyle}`
+        ? `field-locked cursor-not-allowed ${baseStyle}`
         : baseStyle;
       if (!disabled && !isValid && value !== null && value !== "") {
         // Simple number validation visual
-        style = `bg-red-50 border-2 border-red-500 ${baseStyle}`;
+        style = `field-error ${baseStyle}`;
       }
       // We can assume valid for now or add complex logic
       if (!disabled && value !== "" && value !== null) {
-        style += ` bg-white border-2 border-emerald-700`;
+        style += ` field-filled`;
       } else if (!disabled) {
-        style += ` bg-slate-50 border-2 border-slate-300`;
+        style += ` field-empty`;
       }
       return style;
     };
@@ -52,7 +52,7 @@ const MarriageFertility: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Years Married
           </label>
           <NumberInput
@@ -71,7 +71,7 @@ const MarriageFertility: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             Years Trying to Conceive
           </label>
           <NumberInput
@@ -90,7 +90,7 @@ const MarriageFertility: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
+          <label className="block text-[13px] sm:text-sm font-semibold text-slate-700 mb-1.5 sm:mb-2">
             HSI Center Type
           </label>
           <InfertilityTypeDropdown

@@ -1,4 +1,9 @@
-import { PublicError } from "@/lib/publicError";
+import {
+  PaymentConflictError,
+  PaymentExceedsBillError,
+  PublicError,
+} from "@/lib/publicError";
+import { roundMoney } from "@/lib/paymentCollection";
 /**
  * Admission Service Layer
  * Business logic for patient admission management with payment tracking
@@ -169,6 +174,35 @@ export class AdmissionMedicineValidationError extends PublicError {
  *    authoritative inventory snapshot. The resulting total is still saved
  *    for pharmacy reporting but never feeds the admission bill.
  */
+/**
+ * True when the submitted rows are the saved ones. Rebuilding them would
+ * re-date and re-check old sales, which can block a save that only takes payment.
+ */
+async function hasSameMedicineRows(
+  tx: Prisma.TransactionClient,
+  admissionId: number,
+  items: AdmissionMedicineChargeItemInput[],
+  medicineBillingEnabled: boolean,
+): Promise<boolean> {
+  const saved = await tx.admissionMedicineCharge.findMany({
+    where: { admissionId },
+    orderBy: { id: "asc" },
+  });
+  return (
+    saved.length === items.length &&
+    saved.every((row, index) => {
+      const item = items[index];
+      return (
+        (item.medicineId ?? null) === row.medicineId &&
+        item.quantity === row.quantity &&
+        (item.packageCode ?? null) === row.packageCode &&
+        item.operationName === row.operationName &&
+        (!medicineBillingEnabled || Number(item.unitPrice) === Number(row.unitPrice))
+      );
+    })
+  );
+}
+
 async function normalizeAdmissionMedicineChargeItems(
   items: AdmissionMedicineChargeItemInput[] | undefined,
   tx: Prisma.TransactionClient,
@@ -942,6 +976,7 @@ export async function updateAdmission(
     discountValue?: number | null;
     discountAmount?: number;
     paidAmount?: number;
+    expectedPaidAmount?: number;
     isDischarged?: boolean;
     dateDischarged?: Date | null;
     chiefComplaint?: string;
@@ -953,6 +988,8 @@ export async function updateAdmission(
   activityLogContext?: ActivityLogContext,
 ) {
   return await prisma.$transaction(async (tx) => {
+    // Serialize saves of one bill so each payment difference uses the latest total.
+    await tx.$queryRaw`SELECT "id" FROM "Admission" WHERE "id" = ${id} FOR UPDATE`;
     const existingAdmission = await tx.admission.findUnique({
       where: { id },
       include: { patient: true },
@@ -960,6 +997,14 @@ export async function updateAdmission(
 
     if (!existingAdmission) {
       throw new PublicError("Admission record not found");
+    }
+
+    const oldPaidAmount = roundMoney(Number(existingAdmission.paidAmount));
+    if (
+      updateData.expectedPaidAmount !== undefined &&
+      roundMoney(updateData.expectedPaidAmount) !== oldPaidAmount
+    ) {
+      throw new PaymentConflictError();
     }
 
     if (
@@ -1031,7 +1076,15 @@ export async function updateAdmission(
       await tx.admissionMedicineCharge.deleteMany({
         where: { admissionId: id },
       });
-    } else if (updateData.medicineChargeItems !== undefined) {
+    } else if (
+      updateData.medicineChargeItems !== undefined &&
+      !(await hasSameMedicineRows(
+        tx,
+        id,
+        updateData.medicineChargeItems,
+        existingAdmission.medicineBillingEnabled,
+      ))
+    ) {
       // Reverse any previously linked sales (stock + rows), then rebuild
       await reverseAdmissionMedicineSales(tx, id);
       await tx.admissionMedicineCharge.deleteMany({
@@ -1204,35 +1257,67 @@ export async function updateAdmission(
       }
     }
 
-    const totalAmount =
+    const totalAmount = roundMoney(
       admissionFee +
-      serviceCharge +
-      seatRent +
-      otCharge +
-      doctorCharge +
-      surgeonCharge +
-      anesthesiaFee +
-      assistantDoctorFee +
-      medicineCharge +
-      otherCharges;
+        serviceCharge +
+        seatRent +
+        otCharge +
+        doctorCharge +
+        surgeonCharge +
+        anesthesiaFee +
+        assistantDoctorFee +
+        medicineCharge +
+        otherCharges,
+    );
 
-    let discountAmount = isCanceling ? 0 : (updateData.discountAmount ?? 0);
-    if (!isCanceling && updateData.discountType && updateData.discountValue) {
-      if (updateData.discountType === "percentage") {
-        discountAmount = (totalAmount * updateData.discountValue) / 100;
+    // Omitted discount fields keep the saved discount; null removes it.
+    const discountSubmitted =
+      updateData.discountType !== undefined ||
+      updateData.discountValue !== undefined ||
+      updateData.discountAmount !== undefined;
+    const discountType = isCanceling
+      ? null
+      : updateData.discountType === undefined
+        ? existingAdmission.discountType
+        : updateData.discountType;
+    const discountValue =
+      isCanceling || discountType === null
+        ? null
+        : updateData.discountValue === undefined
+          ? existingAdmission.discountValue
+          : updateData.discountValue;
+    let discountAmount = 0;
+    if (!isCanceling) {
+      if (discountType && Number(discountValue)) {
+        discountAmount =
+          discountType === "percentage"
+            ? (totalAmount * Number(discountValue)) / 100
+            : Number(discountValue);
       } else {
-        discountAmount = updateData.discountValue;
+        discountAmount = discountSubmitted
+          ? (updateData.discountAmount ?? 0)
+          : Number(existingAdmission.discountAmount);
       }
     }
-    discountAmount = Math.min(discountAmount, totalAmount);
+    discountAmount = roundMoney(Math.min(discountAmount, totalAmount));
 
-    const grandTotal = totalAmount - discountAmount;
+    const grandTotal = roundMoney(totalAmount - discountAmount);
+    paidAmountNew = roundMoney(paidAmountNew);
+    if (
+      !isCanceling &&
+      updateData.expectedPaidAmount !== undefined &&
+      paidAmountNew > grandTotal
+    ) {
+      // Throwing here rolls back the patient and medicine changes above.
+      throw new PaymentExceedsBillError();
+    }
     const normalizedTotals = normalizeFinancialTotals(grandTotal, paidAmountNew);
     const paidAmount = normalizedTotals.paidAmount;
-    const dueAmount = normalizedTotals.dueAmount;
+    const dueAmount = roundMoney(normalizedTotals.dueAmount);
 
-    const oldPaidAmount = Number(existingAdmission.paidAmount);
-    const paidAmountDiff = paidAmount - oldPaidAmount;
+    const paidAmountDiff = roundMoney(paidAmount - oldPaidAmount);
+    const isDischarged =
+      updateData.isDischarged ?? existingAdmission.isDischarged;
 
     const updatedAdmission = await tx.admission.update({
       where: { id },
@@ -1262,19 +1347,18 @@ export async function updateAdmission(
         medicineCharge,
         otherCharges,
         totalAmount,
-        discountType: isCanceling
-          ? null
-          : (updateData.discountType ?? existingAdmission.discountType),
-        discountValue: isCanceling
-          ? null
-          : (updateData.discountValue ?? existingAdmission.discountValue),
+        discountType,
+        discountValue,
         discountAmount,
         grandTotal,
         paidAmount,
         dueAmount,
-        isDischarged: updateData.isDischarged ?? existingAdmission.isDischarged,
-        dateDischarged: updateData.isDischarged
-          ? updateData.dateDischarged || new Date()
+        isDischarged,
+        // A later payment must not move the original discharge date.
+        dateDischarged: isDischarged
+          ? updateData.dateDischarged ||
+            existingAdmission.dateDischarged ||
+            new Date()
           : null,
         lastModifiedBy: staffId,
       },
@@ -1402,9 +1486,9 @@ export async function updateAdmission(
 
     if (patientAccount) {
       const oldGrandTotal = Number(existingAdmission.grandTotal);
-      const grandTotalDiff = grandTotal - oldGrandTotal;
+      const grandTotalDiff = roundMoney(grandTotal - oldGrandTotal);
       const oldDueAmount = Number(existingAdmission.dueAmount);
-      const dueAmountDiff = dueAmount - oldDueAmount;
+      const dueAmountDiff = roundMoney(dueAmount - oldDueAmount);
 
       await tx.patientAccount.update({
         where: { id: patientAccount.id },

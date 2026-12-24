@@ -177,7 +177,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
                       name="firstName"
                       value={formData.firstName}
                       onChange={handleInputChange}
-                      className="w-full px-3 sm:px-4 py-2 h-12 md:h-14 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-950 focus:ring-2 focus:ring-blue-950 transition-colors text-xs sm:text-sm cursor-text"
+                      className="field field-empty w-full px-3 sm:px-4 py-2 h-12 md:h-14 cursor-text"
                       placeholder="First name"
                       required
                     />
@@ -191,7 +191,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
                       name="lastName"
                       value={formData.lastName}
                       onChange={handleInputChange}
-                      className="w-full px-3 sm:px-4 py-2 h-12 md:h-14 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-950 focus:ring-2 focus:ring-blue-950 transition-colors text-xs sm:text-sm cursor-text"
+                      className="field field-empty w-full px-3 sm:px-4 py-2 h-12 md:h-14 cursor-text"
                       placeholder="Last name"
                     />
                   </div>
@@ -207,7 +207,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
                     name="guardianName"
                     value={formData.guardianName}
                     onChange={handleInputChange}
-                    className="w-full px-3 sm:px-4 py-2 h-12 md:h-14 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-blue-950 focus:ring-2 focus:ring-blue-950 transition-colors text-xs sm:text-sm cursor-text"
+                    className="field field-empty w-full px-3 sm:px-4 py-2 h-12 md:h-14 cursor-text"
                     placeholder="Guardian or spouse name"
                   />
                 </div>

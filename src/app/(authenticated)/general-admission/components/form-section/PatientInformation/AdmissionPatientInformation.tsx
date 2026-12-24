@@ -1,5 +1,5 @@
 import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useId } from "react";
 import {
   User,
   Phone,
@@ -30,6 +30,7 @@ interface AdmissionPatientInformationProps {
 const AdmissionPatientInformation: React.FC<
   AdmissionPatientInformationProps
 > = ({ showAdmissionDetails = false }) => {
+  const fieldId = useId();
   const patientData = useAdmissionPatientData();
   const admissionInfo = useAdmissionInfo();
   const { setPatientData, setValidationStatus, updateAdmissionInfo } =
@@ -48,11 +49,11 @@ const AdmissionPatientInformation: React.FC<
   // Input class helper
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm cursor-pointer";
+      "field h-12 md:h-14 py-2 px-4 w-full cursor-pointer";
     return (value: string) =>
       value
-        ? `bg-white border-2 border-green-700 ${baseStyle}`
-        : `bg-white border-2 border-slate-300 ${baseStyle}`;
+        ? `field-filled ${baseStyle}`
+        : `field-empty ${baseStyle}`;
   }, []);
 
   // Derived logic for description using store only
@@ -90,7 +91,7 @@ const AdmissionPatientInformation: React.FC<
           {/* Gender */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Patient Gender<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.gender && (
@@ -110,7 +111,7 @@ const AdmissionPatientInformation: React.FC<
           {/* Date of Birth */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Date of Birth<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.dateOfBirth && (
@@ -132,7 +133,7 @@ const AdmissionPatientInformation: React.FC<
           {/* Phone Number */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Phone Number<span className="text-red-600">*</span>
               </label>
               {isExisting && patientData.phoneNumber && (
@@ -155,7 +156,7 @@ const AdmissionPatientInformation: React.FC<
           {/* Email */}
           <div>
             <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-              <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+              <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                 Email
               </label>
               {isExisting && patientData.email && (
@@ -177,7 +178,7 @@ const AdmissionPatientInformation: React.FC<
         {/* Blood Group - Full width row */}
         <div>
           <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-            <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+            <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
               Blood Group
             </label>
             {isExisting && patientData.bloodGroup && (
@@ -207,7 +208,7 @@ const AdmissionPatientInformation: React.FC<
             {/* Guardian Name */}
             <div>
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+                <label htmlFor={`${fieldId}-guardian`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                   Guardian Name<span className="text-red-600">*</span>
                 </label>
                 {isExisting && patientData.guardianName && (
@@ -217,7 +218,7 @@ const AdmissionPatientInformation: React.FC<
                   </span>
                 )}
               </div>
-              <input
+              <input id={`${fieldId}-guardian`}
                 type="text"
                 className={inputClassName(patientData.guardianName || "")}
                 value={patientData.guardianName || ""}
@@ -234,7 +235,7 @@ const AdmissionPatientInformation: React.FC<
             {/* Guardian Phone */}
             <div>
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <label className="block text-slate-700 text-xs sm:text-sm font-semibold">
+                <label className="block text-slate-700 text-[13px] sm:text-sm font-semibold">
                   Guardian Phone
                 </label>
                 {isExisting && patientData.guardianPhone && (
@@ -264,11 +265,11 @@ const AdmissionPatientInformation: React.FC<
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+                    <label htmlFor={`${fieldId}-ward`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                       <Bed className="w-3.5 h-3.5 inline mr-1 text-clinic" />
                       Ward / Cabin
                     </label>
-                    <input
+                    <input id={`${fieldId}-ward`}
                       type="text"
                       className={inputClassName(admissionInfo.ward || "")}
                       placeholder="e.g. Male Ward"
@@ -281,10 +282,10 @@ const AdmissionPatientInformation: React.FC<
                   </div>
 
                   <div>
-                    <label className="block text-slate-700 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-2">
+                    <label htmlFor={`${fieldId}-seat`} className="block text-slate-700 text-[13px] sm:text-sm font-semibold mb-1.5 sm:mb-2">
                       Room / Seat No.
                     </label>
-                    <input
+                    <input id={`${fieldId}-seat`}
                       type="text"
                       className={inputClassName(admissionInfo.seatNumber || "")}
                       placeholder="e.g. 101"

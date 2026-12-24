@@ -448,23 +448,19 @@ const ContactPhoneInput: React.FC<ContactPhoneInputProps> = memo(
       <div className="relative w-full" ref={dropdownRef}>
         <div
           className={`
-            flex w-full rounded-lg overflow-hidden
+            field flex h-12 w-full overflow-hidden md:h-14
             ${
-              isAutofilled
-                ? "border-2 border-green-300 bg-green-50"
-                : shouldShowSuccess
-                ? "border border-green-700 ring-1 ring-green-700 bg-white"
-                : shouldShowError
-                ? "border-2 border-red-700 ring-2 ring-red-700 bg-slate-50"
-                : "border-2 border-slate-300 bg-slate-50"
+              shouldShowError
+                ? "field-error"
+                : (isAutofilled && localValue.trim()) || shouldShowSuccess
+                ? "field-filled"
+                : "field-empty"
             }
-            focus-within:border-blue-900 focus-within:ring-2 focus-within:ring-blue-950
-            shadow-sm transition-colors duration-200
           `}
         >
           <div
-            className="flex items-center bg-slate-200 px-3 py-2 cursor-pointer h-14"
-            style={{ minWidth: "90px", maxWidth: "90px" }}
+            className="flex h-full cursor-pointer items-center border-r border-slate-200 bg-slate-100 px-3 py-2"
+            style={{ minWidth: "104px", maxWidth: "104px" }}
             onClick={toggleDropdown}
           >
             {selectedCountry && (
@@ -506,16 +502,8 @@ const ContactPhoneInput: React.FC<ContactPhoneInputProps> = memo(
             ref={inputRef}
             type="tel"
             className={`
-              flex-1 px-3 py-2 text-[#2A3136] outline-none h-14 font-normal 
-              text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm 
-              placeholder:text-slate-400 placeholder:font-light
-              ${
-                isAutofilled
-                  ? "bg-green-50"
-                  : shouldShowSuccess
-                  ? "bg-white"
-                  : "bg-slate-50"
-              }
+              h-full min-w-0 flex-1 bg-transparent px-3 py-2 outline-none
+              placeholder:font-normal placeholder:text-slate-500
             `}
             placeholder="Enter phone number"
             value={localValue}
@@ -582,7 +570,7 @@ const ContactPhoneInput: React.FC<ContactPhoneInputProps> = memo(
                     placeholder="Search country..."
                     value={searchTerm}
                     onChange={handleSearchChange}
-                    className="country-search-input w-full p-2 sm:p-2 md:p-2 lg:p-2.5 rounded-xl border-2 border-slate-200 focus:border-blue-950 focus:ring-2 focus:ring-blue-950 focus:outline-none text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm bg-white transition-colors duration-150 ease-in-out"
+                    className="country-search-input w-full p-2 sm:p-2 md:p-2 lg:p-2.5 rounded-xl border-2 border-slate-300 focus:border-clinic focus:ring-2 focus:ring-clinic/20 focus:outline-none text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm bg-white transition-colors duration-150 ease-in-out"
                     autoFocus
                   />
                 </div>

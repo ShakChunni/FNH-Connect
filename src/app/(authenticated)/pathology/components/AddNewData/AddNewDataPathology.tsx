@@ -20,6 +20,7 @@ import {
   usePathologyPatientData,
   usePathologyGuardianData,
   usePathologyPathologyInfo,
+  usePathologyAlreadyPaid,
   usePathologyValidationStatus,
   usePathologyActions,
 } from "../../stores";
@@ -31,6 +32,7 @@ import { useSavePrintPreview } from "@/hooks/useSavePrintPreview";
 import { serializeDateOfBirth } from "@/lib/dateOfBirth";
 import type { PathologyPatientData } from "../../types";
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 interface AddNewDataProps {
   isOpen: boolean;
@@ -51,6 +53,7 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
   const patientData = usePathologyPatientData();
   const guardianData = usePathologyGuardianData();
   const pathologyInfo = usePathologyPathologyInfo();
+  const alreadyPaid = usePathologyAlreadyPaid();
   const validationStatus = usePathologyValidationStatus();
   const { afterAddModalClosed } = usePathologyActions();
 
@@ -231,6 +234,16 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
       return;
     }
 
+    const paymentIssue = getPaymentIssue({
+      grandTotal: pathologyInfo.grandTotal,
+      paidAmount: pathologyInfo.paidAmount,
+      alreadyPaid,
+    });
+    if (paymentIssue) {
+      showNotification(paymentIssue, "error");
+      return;
+    }
+
     const payload = transformPathologyDataForApi(
       patientData,
       guardianData,
@@ -245,6 +258,7 @@ const AddNewDataPathology: React.FC<AddNewDataProps> = ({
     patientData,
     guardianData,
     pathologyInfo,
+    alreadyPaid,
     addPatient,
     startPreview,
     validationErrors,

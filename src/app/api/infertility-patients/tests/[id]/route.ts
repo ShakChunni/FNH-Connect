@@ -1,4 +1,4 @@
-import { publicErrorMessage } from "@/lib/publicError";
+import { PaymentConflictError, publicErrorMessage } from "@/lib/publicError";
 import { InfertilityBillingError } from "@/lib/infertilityBilling";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 import { NextRequest, NextResponse } from "next/server";
@@ -114,6 +114,9 @@ export async function PUT(
       })
     );
   } catch (error) {
+    if (error instanceof PaymentConflictError) {
+      return NextResponse.json({ success: false, error: publicErrorMessage(error) }, { status: 409 });
+    }
     if (error instanceof InfertilityBillingError) {
       return NextResponse.json({ success: false, error: publicErrorMessage(error) }, { status: 400 });
     }

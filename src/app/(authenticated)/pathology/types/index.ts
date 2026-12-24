@@ -115,7 +115,10 @@ export interface EditPathologyPatientRequest {
   patient: PatientData;
   hospital: HospitalData;
   guardianInfo: GuardianInfo;
-  pathologyInfo: PathologyInfo;
+  pathologyInfo: PathologyInfo & {
+    /** Total paid when the form was opened; the server rejects the save if it has changed since. */
+    expectedPaidAmount: number;
+  };
 }
 
 // Edit response type

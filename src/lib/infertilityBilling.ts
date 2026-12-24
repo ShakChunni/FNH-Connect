@@ -58,8 +58,8 @@ export function calculateInfertilityBill(input: BillingInput, existing?: Existin
     discountAmount = round(discountType === "percentage" ? testCharge * value / 100 : discountType === "value" ? value : 0);
     grandTotal = round(testCharge - discountAmount);
   }
-  const paidAmount = amount(input.paidAmount ?? existing?.paidAmount ?? 0, "paid amount");
+  const paidAmount = round(amount(input.paidAmount ?? existing?.paidAmount ?? 0, "paid amount"));
   // Existing overpayments must not be silently refunded by an unrelated metadata edit.
-  if (paidAmount > grandTotal && !(sameTests && sameDiscount && paidAmount === existing?.paidAmount)) throw new InfertilityBillingError("Paid amount exceeds the grand total");
+  if (paidAmount > round(grandTotal) && !(sameTests && sameDiscount && paidAmount === round(existing!.paidAmount))) throw new InfertilityBillingError("Paid amount exceeds the grand total");
   return { testCharge, discountType, discountValue, discountAmount, grandTotal, paidAmount, dueAmount: round(Math.max(0, grandTotal - paidAmount)) };
 }

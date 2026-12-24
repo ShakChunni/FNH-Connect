@@ -218,26 +218,26 @@ const DobDropdown: React.FC<DobDropdownProps> = ({
   // Input styling function matching PatientInformation
   const inputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-4 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm";
+      "field h-12 md:h-14 py-2 px-4 w-full";
 
     return (hasValue: boolean) => {
       if (hasValue) {
-        return `bg-white border-2 border-green-700 ${baseStyle}`;
+        return `field-filled ${baseStyle}`;
       } else {
-        return `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+        return `field-empty ${baseStyle}`;
       }
     };
   }, []);
 
   const ageInputClassName = useMemo(() => {
     const baseStyle =
-      "text-slate-700 font-normal rounded-lg h-12 md:h-14 py-2 px-3 w-full focus:border-blue-900 focus:ring-2 focus:ring-blue-950 outline-none shadow-sm transition-colors duration-200 placeholder:text-slate-400 placeholder:font-light text-xs sm:text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
+      "field h-12 md:h-14 py-2 px-2.5 w-full sm:text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
     return (hasValue: boolean) => {
       if (hasValue) {
-        return `bg-white border-2 border-green-700 pr-8 ${baseStyle}`;
+        return `field-filled pr-7 ${baseStyle}`;
       } else {
-        return `bg-slate-50 border-2 border-slate-300 ${baseStyle}`;
+        return `field-empty ${baseStyle}`;
       }
     };
   }, []);

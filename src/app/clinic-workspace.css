@@ -327,3 +327,68 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
     }
   }
 }
+
+/*
+ * Form boxes. `field` is the shape and focus ring; pair it with one state.
+ * Size and padding stay as utilities on the element.
+ */
+@utility field {
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 0.75rem;
+  color: var(--color-slate-900);
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 150ms, background-color 150ms, box-shadow 150ms;
+
+  @media (width >= 40rem) {
+    font-size: 0.9375rem;
+  }
+
+  &::placeholder {
+    color: var(--color-slate-500);
+    font-weight: 400;
+  }
+
+  &:focus-within:not(.field-error) {
+    border-color: var(--clinic-accent);
+  }
+
+  &:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--clinic-accent) 18%, transparent);
+  }
+
+  &:disabled {
+    border-color: var(--color-slate-200);
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-500);
+    cursor: not-allowed;
+  }
+}
+
+@utility field-empty {
+  border-color: var(--color-slate-300);
+  background-color: var(--color-white);
+
+  &:hover {
+    border-color: var(--color-slate-400);
+  }
+}
+
+@utility field-filled {
+  &:not(.field-error, :disabled) {
+    border-color: var(--clinic-accent);
+    background-color: var(--clinic-soft);
+  }
+}
+
+@utility field-error {
+  border-color: var(--color-red-500);
+  background-color: var(--color-red-50);
+}
+
+@utility field-locked {
+  border-color: var(--color-slate-200);
+  background-color: var(--color-slate-100);
+}

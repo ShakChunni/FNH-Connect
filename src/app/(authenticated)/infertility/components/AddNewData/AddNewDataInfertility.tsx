@@ -38,6 +38,7 @@ import { useInfertilityTestInfo } from "../../stores";
 import { useNotification } from "@/hooks/useNotification";
 
 import { hasRequiredBangladeshDistrict } from "@/lib/bangladeshAddress";
+import { getPaymentIssue } from "@/lib/paymentCollection";
 
 
 interface AddNewDataProps {
@@ -64,7 +65,7 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
   const { resetFormState } = useInfertilityActions();
 
   const testInfo = useInfertilityTestInfo();
-  const { resetForm: resetTestForm } = useInfertilityTestFormStore();
+  const { resetForm: resetTestForm, alreadyPaid, openedGrandTotal } = useInfertilityTestFormStore();
   const checkout = useHsiCheckout(onClose);
   const isSubmitting = checkout.isBusy;
   const subjectCards = useMemo(
@@ -153,6 +154,23 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
       return;
     }
 
+    // Without tests no investigation is saved, so the money would be lost.
+    if (testInfo.selectedTests.length === 0 && testInfo.paidAmount > 0) {
+      showNotification("Select the tests before entering a payment", "error");
+      return;
+    }
+
+    const paymentIssue = getPaymentIssue({
+      grandTotal: testInfo.grandTotal,
+      paidAmount: testInfo.paidAmount,
+      alreadyPaid,
+      unchangedGrandTotal: openedGrandTotal ?? undefined,
+    });
+    if (paymentIssue) {
+      showNotification(paymentIssue, "error");
+      return;
+    }
+
     const { id, ...payloadWithoutId } = transformInfertilityDataForApi(
       hospitalData,
       patientData,
@@ -174,7 +192,10 @@ const AddNewDataInfertility: React.FC<AddNewDataProps> = ({
       const response = await api.post("/infertility-patients/save", { ...payloadWithoutId, requestId, investigation }, { timeout: 25000 });
       return response.data.data;
     }, Boolean(investigation));
-  }, [isFormValid, isSubmitting, hospitalData, patientData, spouseData, medicalInfo, testInfo, subjectCards, checkout, showNotification]);
+  }, [isFormValid, isSubmitting, hospitalData, patientData, spouseData, medicalInfo, testInfo, alreadyPaid, openedGrandTotal, subjectCards, checkout, showNotification]);
+
+  // Leaving the page skips the exit animation, and the store outlives this component.
+  useEffect(() => () => resetTestForm(), [resetTestForm]);
 
   // Body scroll lock + keyboard handling
   useEffect(() => {

@@ -154,9 +154,9 @@ const DepartmentDropdown: React.FC<DepartmentDropdownProps> = ({
         <span
           className={`flex items-center gap-2 ${
             value !== null
-              ? "text-slate-700 font-normal"
-              : "text-slate-500 font-light"
-          } text-xs sm:text-sm`}
+              ? "text-slate-900"
+              : "font-normal text-slate-500"
+          }`}
         >
           {isLoading ? (
             "Loading departments..."
