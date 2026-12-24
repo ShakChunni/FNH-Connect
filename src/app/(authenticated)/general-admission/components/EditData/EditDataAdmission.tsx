@@ -188,15 +188,6 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
       return;
     }
 
-    // Check if room is required
-    if (financialData.seatRent > 0 && !admissionInfo.seatNumber) {
-      showNotification(
-        "Please enter room/seat number when charging seat rent",
-        "error"
-      );
-      return;
-    }
-
     if (canEditDoctorReassignment && !doctorData.id) {
       showNotification("Please select a doctor", "error");
       return;
@@ -214,6 +205,13 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
         scrollToSection("financial");
         return;
       }
+    }
+
+    if (financialData.seatRent > 0 && !admissionInfo.seatNumber) {
+      showNotification(
+        "Room rent has no room number. You can add it later from Edit.",
+        "info"
+      );
     }
 
     startPreview();

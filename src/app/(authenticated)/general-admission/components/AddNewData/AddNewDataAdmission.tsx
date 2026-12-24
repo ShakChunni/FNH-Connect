@@ -143,9 +143,6 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     if (!validationStatus.email) {
       errors.push("Invalid email address");
     }
-    if (financialData.seatRent > 0 && !admissionInfo.seatNumber) {
-      errors.push("Please enter room/seat number when charging seat rent");
-    }
 
     medicineChargeItems.forEach((item, index) => {
       if (item.medicineId === null) {
@@ -182,8 +179,6 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     departmentData.id,
     doctorData.id,
     validationStatus,
-    financialData.seatRent,
-    admissionInfo.seatNumber,
     medicineChargeItems,
     DEFAULT_ADMISSION_MEDICINE_BILLING_ENABLED,
   ]);
@@ -219,6 +214,13 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
         scrollToSection("financial");
         return;
       }
+    }
+
+    if (financialData.seatRent > 0 && !admissionInfo.seatNumber) {
+      showNotification(
+        "Room rent has no room number. You can add it later from Edit.",
+        "info"
+      );
     }
 
     startPreview();

@@ -274,10 +274,3 @@ export function validateAddAdmissionForm(
 export function getStatusColor(status: string): StatusTone {
   return statusTone(status);
 }
-
-/**
- * Check if room number is required
- */
-export function isRoomRequired(seatRent: number): boolean {
-  return seatRent > 0;
-}

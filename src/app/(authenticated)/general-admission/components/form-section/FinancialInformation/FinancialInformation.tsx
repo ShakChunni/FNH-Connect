@@ -188,11 +188,11 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
             {isRoomMissing && (
               <p
                 id={roomNoteId}
-                className="mt-2 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                className="clinic-swap mt-2 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
               >
                 <AlertCircle aria-hidden className="size-4 shrink-0" />
                 <span>
-                  Room number is missing.{" "}
+                  No room number yet. You can still save.{" "}
                   <button
                     type="button"
                     onClick={() =>
@@ -200,7 +200,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
                     }
                     className="min-h-6 font-semibold underline underline-offset-2"
                   >
-                    Enter room number
+                    Add room number
                   </button>
                 </span>
               </p>
