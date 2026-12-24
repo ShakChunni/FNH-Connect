@@ -10,6 +10,7 @@ import React, { useId } from "react";
 import { AlertCircle, Lock, Wallet } from "lucide-react";
 import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
 import NumberInput from "@/components/form-sections/Fields/NumberInput";
+import { DISCOUNT_TYPE_OPTIONS, SlidingSwitch } from "@/components/form-sections/Fields/SlidingSwitch";
 import { PaymentCollection } from "@/components/form-sections/PaymentCollection";
 import { formatTaka } from "@/lib/paymentCollection";
 import {
@@ -23,8 +24,8 @@ import type { FinancialData } from "../../../types";
 import { SEAT_NUMBER_INPUT_ID } from "../AdmissionStatus/AdmissionStatusSection";
 
 const tileClassName =
-  "block min-w-0 rounded-xl border-2 px-3 pb-2 pt-2.5 transition-colors";
-const tileLabelClassName = "block truncate text-xs font-semibold sm:text-[13px]";
+  "field block min-w-0 px-3 pb-2 pt-2.5";
+const tileLabelClassName = "block truncate text-xs font-semibold transition-colors sm:text-[13px]";
 const tileInputClassName =
   "h-9 w-full min-w-0 bg-transparent text-lg font-bold tabular-nums text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400 disabled:cursor-not-allowed disabled:text-slate-500";
 const groupTitleClassName = "mb-2 text-sm font-semibold text-slate-900";
@@ -33,12 +34,8 @@ const gridClassName = "grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3";
 /** A box with an amount stands out, so staff can see at a glance what is charged. */
 const tileTone = (isFilled: boolean, isLocked: boolean) =>
   isLocked
-    ? "border-slate-200 bg-slate-100"
-    : `cursor-text focus-within:border-clinic focus-within:ring-2 focus-within:ring-clinic/20 ${
-        isFilled
-          ? "border-clinic bg-clinic-soft"
-          : "border-slate-300 bg-white hover:border-slate-400"
-      }`;
+    ? "field-locked"
+    : `cursor-text ${isFilled ? "field-filled" : "field-empty"}`;
 
 interface ChargeTileProps {
   label: string;
@@ -117,11 +114,6 @@ const OPERATION_CHARGES: ReadonlyArray<{ key: ChargeKey; label: string }> = [
   { key: "assistantDoctorFee", label: "Assistant doctor" },
 ];
 
-const DISCOUNT_TYPES = [
-  { type: "percentage", symbol: "%", name: "Discount in percent" },
-  { type: "value", symbol: "৳", name: "Discount in taka" },
-] as const;
-
 interface FinancialInformationProps {
   medicineBillingEnabled: boolean;
 }
@@ -182,7 +174,7 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
           <fieldset className="min-w-0">
             <legend className={groupTitleClassName}>Hospital charges</legend>
             <div className={gridClassName}>
-              <div className={`${tileClassName} border-clinic-line bg-slate-100`}>
+              <div className={`${tileClassName} field-locked`}>
                 <span className={`${tileLabelClassName} text-slate-600`}>
                   Admission fee
                 </span>
@@ -274,34 +266,15 @@ const FinancialInformation: React.FC<FinancialInformationProps> = ({
                     disabled={isCanceled}
                   />
                 </label>
-                <div
-                  role="group"
-                  aria-label="Discount type"
-                  className="flex shrink-0 gap-1 rounded-lg bg-slate-200/70 p-1"
-                >
-                  {DISCOUNT_TYPES.map(({ type, symbol, name }) => {
-                    const isSelected = discountType === type;
-                    return (
-                      <button
-                        key={type}
-                        type="button"
-                        aria-label={name}
-                        aria-pressed={isSelected}
-                        disabled={isCanceled}
-                        onClick={() =>
-                          setDiscount(type, financialData.discountValue)
-                        }
-                        className={`size-10 rounded-md text-base transition-colors focus-visible:outline-2 focus-visible:outline-clinic disabled:cursor-not-allowed disabled:opacity-60 ${
-                          isSelected
-                            ? "bg-white font-bold text-clinic-ink shadow-sm"
-                            : "font-medium text-slate-600 hover:text-slate-900"
-                        }`}
-                      >
-                        {symbol}
-                      </button>
-                    );
-                  })}
-                </div>
+                <SlidingSwitch
+                  label="Discount type"
+                  options={DISCOUNT_TYPE_OPTIONS}
+                  value={discountType}
+                  onChange={(type) => setDiscount(type, financialData.discountValue)}
+                  disabled={isCanceled}
+                  className="shrink-0"
+                  buttonClassName="size-10 text-base"
+                />
               </div>
             </div>
           </fieldset>

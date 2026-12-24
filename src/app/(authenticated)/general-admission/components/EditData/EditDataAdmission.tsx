@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useMemo, useRef, useEffect } from "react";
-import { Save, User, Activity, Wallet, Pill } from "lucide-react";
+import { Save, User, Activity, Stethoscope, Wallet, Pill } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/app/AuthContext";
 import {
@@ -43,7 +43,7 @@ interface EditDataProps {
   patientData: AdmissionPatientData;
 }
 
-const SECTION_IDS = ["financial", "status", "medicines", "patient"];
+const SECTION_IDS = ["patient", "department", "status", "medicines", "financial"];
 
 
 const EditDataAdmission: React.FC<EditDataProps> = ({
@@ -304,30 +304,11 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
   }, [isOpen, handleClose]);
 
   const sections = [
-    {
-      id: "financial",
-      label: "Bill & payment",
-      icon: Wallet,
-      color: "green",
-    },
-    {
-      id: "status",
-      label: "Status & room",
-      icon: Activity,
-      color: "amber",
-    },
-    {
-      id: "medicines",
-      label: "Medicines",
-      icon: Pill,
-      color: "emerald",
-    },
-    {
-      id: "patient",
-      label: "Patient details",
-      icon: User,
-      color: "indigo",
-    },
+    { id: "patient", label: "Patient Information", icon: User },
+    { id: "department", label: "Department & Doctor", icon: Stethoscope },
+    { id: "status", label: "Status", icon: Activity },
+    { id: "medicines", label: "Medicines", icon: Pill },
+    { id: "financial", label: "Bill & payment", icon: Wallet },
   ];
 
   return (
@@ -367,11 +348,14 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
               className="clinic-dialog-body flex-1 overflow-y-auto p-3 sm:p-5 md:p-6"
             >
               <div className="space-y-3 sm:space-y-5">
-                <div id="financial" className="clinic-form-group">
-                  <FinancialInformation
-                    medicineBillingEnabled={
-                      initialPatientData.medicineBillingEnabled
-                    }
+                <div id="patient" className="clinic-form-group">
+                  <AdmissionPatientInformation />
+                </div>
+                <div id="department" className="clinic-form-group">
+                  <DepartmentSelection
+                    readonly
+                    allowEditComplaint
+                    allowDoctorEdit={canEditDoctorReassignment}
                   />
                 </div>
                 <div id="status" className="clinic-form-group">
@@ -384,17 +368,12 @@ const EditDataAdmission: React.FC<EditDataProps> = ({
                     }
                   />
                 </div>
-                <div id="patient" className="space-y-3 sm:space-y-5">
-                  <div className="clinic-form-group">
-                    <AdmissionPatientInformation />
-                  </div>
-                  <div className="clinic-form-group">
-                    <DepartmentSelection
-                      readonly
-                      allowEditComplaint
-                      allowDoctorEdit={canEditDoctorReassignment}
-                    />
-                  </div>
+                <div id="financial" className="clinic-form-group">
+                  <FinancialInformation
+                    medicineBillingEnabled={
+                      initialPatientData.medicineBillingEnabled
+                    }
+                  />
                 </div>
               </div>
             </div>

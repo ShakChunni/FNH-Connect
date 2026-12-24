@@ -26,6 +26,7 @@ import ContactPhoneInput from "@/components/form-sections/Fields/ContactPhoneInp
 import DobDropdown from "@/components/form-sections/Fields/DobDropdown";
 import GenderDropdown from "@/components/form-sections/Fields/GenderDropdown";
 import NumberInput from "@/components/form-sections/Fields/NumberInput";
+import { DISCOUNT_TYPE_OPTIONS, SlidingSwitch } from "@/components/form-sections/Fields/SlidingSwitch";
 import PatientAddressFields from "@/components/form-sections/Fields/PatientAddressFields";
 import {
   backdropVariants,
@@ -695,10 +696,15 @@ export default function DoctorChamberForm({
                           disabled={isBusy}
                           aria-label="Discount value"
                         />
-                        <div className="field field-empty flex h-12 overflow-hidden md:h-14">
-                          <button type="button" onClick={() => setDiscountType("percentage")} disabled={isBusy} className={`min-w-16 cursor-pointer px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "percentage" ? "bg-clinic text-white" : "text-slate-600 hover:bg-slate-100"}`}>%</button>
-                          <button type="button" onClick={() => setDiscountType("value")} disabled={isBusy} className={`min-w-16 cursor-pointer border-l border-slate-200 px-3 text-xs font-bold transition-colors sm:text-sm ${discountType === "value" ? "bg-clinic text-white" : "text-slate-600 hover:bg-slate-100"}`}>৳</button>
-                        </div>
+                        <SlidingSwitch
+                          label="Discount type"
+                          options={DISCOUNT_TYPE_OPTIONS}
+                          value={discountType}
+                          onChange={setDiscountType}
+                          disabled={isBusy}
+                          className="h-12 sm:w-32 sm:shrink-0 md:h-14"
+                          buttonClassName="text-base"
+                        />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="text-slate-600">Patient saves: <strong className="tabular-nums text-green-700">৳ {calculatedDiscountAmount.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>

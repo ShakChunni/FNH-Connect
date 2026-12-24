@@ -14,6 +14,7 @@ import InvestigationSubjectSelector from "./InvestigationSubjectSelector";
 import type { InvestigationSubjectCardData } from "../../../utils/investigationSubjects";
 
 import NumberInput from "@/components/form-sections/Fields/NumberInput";
+import { DISCOUNT_TYPE_OPTIONS, SlidingSwitch } from "@/components/form-sections/Fields/SlidingSwitch";
 import { PaymentCollection } from "@/components/form-sections/PaymentCollection";
 
 interface InvestigationInformationProps {
@@ -308,30 +309,14 @@ const InvestigationInformation: React.FC<InvestigationInformationProps> = ({
               />
 
               {/* Integrated Type Switcher */}
-              <div className="flex items-center border-l border-slate-200 bg-slate-50">
-                <button
-                  type="button"
-                  onClick={() => handleDiscountTypeChange("percentage")}
-                  className={`px-3 sm:px-4 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                    testInfo.discountType === "percentage"
-                      ? "bg-clinic text-white"
-                      : "text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  %
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDiscountTypeChange("value")}
-                  className={`px-3 sm:px-4 h-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                    testInfo.discountType === "value"
-                      ? "bg-clinic text-white"
-                      : "text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  ৳
-                </button>
-              </div>
+              <SlidingSwitch
+                label="Discount type"
+                options={DISCOUNT_TYPE_OPTIONS}
+                value={testInfo.discountType as "percentage" | "value" | null}
+                onChange={handleDiscountTypeChange}
+                className="m-1 w-24 shrink-0"
+                buttonClassName="text-base"
+              />
             </div>
 
             {/* Discount Summary - Always visible when there's a test charge */}

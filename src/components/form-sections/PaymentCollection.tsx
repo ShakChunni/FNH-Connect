@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import NumberInput from "./Fields/NumberInput";
+import { SlidingSwitch } from "./Fields/SlidingSwitch";
 import {
   formatTaka,
   getPaymentIssue,
@@ -21,13 +23,53 @@ interface PaymentCollectionProps extends PaymentInput {
 
 type Mode = "collect" | "correct";
 
-const MODES: ReadonlyArray<{ value: Mode; name: string }> = [
-  { value: "collect", name: "Collect money" },
-  { value: "correct", name: "Edit total paid" },
-];
+const MODES = [
+  { value: "collect", text: "Collect money" },
+  { value: "correct", text: "Edit total paid" },
+] as const;
 
 const linkClassName =
   "min-h-9 rounded-md text-xs font-semibold text-clinic-ink underline underline-offset-2 hover:text-clinic sm:text-sm";
+
+/** Panel colour by how much of the bill is covered, including the amount being typed. */
+const TONES = {
+  none: "border-clinic-ink bg-clinic-ink",
+  unpaid: "border-red-800 bg-red-800",
+  partial: "border-amber-800 bg-amber-800",
+  paid: "border-emerald-800 bg-emerald-800",
+} as const;
+
+/** Counts to the new amount; screen readers get the final value only. */
+function AnimatedTaka({ value }: { value: number }) {
+  const reduceMotion = useReducedMotion();
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
+
+  useEffect(() => {
+    if (current.current === value) return;
+    const controls = animate(current.current, value, {
+      duration: reduceMotion ? 0 : 0.35,
+      ease: "easeOut",
+      onUpdate: (next) => {
+        current.current = next;
+        // Whole taka while moving, the exact amount at the end.
+        setShown(next === value ? value : Math.round(next));
+      },
+      onComplete: () => {
+        current.current = value;
+        setShown(value);
+      },
+    });
+    return () => controls.stop();
+  }, [value, reduceMotion]);
+
+  return (
+    <>
+      <span aria-hidden>{formatTaka(shown)}</span>
+      <span className="sr-only">{formatTaka(value)}</span>
+    </>
+  );
+}
 
 /**
  * Payment entry for a bill: what is already paid stays read-only, and staff type
@@ -41,9 +83,27 @@ export function PaymentCollection({
   ...payment
 }: PaymentCollectionProps) {
   const { grandTotal, paidAmount, alreadyPaid, minimumPaid = 0 } = payment;
-  const { base, openingDue, collecting, refund, due } = summarizePayment(payment);
+  const { base, openingDue, collecting, refund, due, excess } = summarizePayment(payment);
   const isSavedBill = alreadyPaid !== null;
   const isSettled = isSavedBill && openingDue === 0;
+  const tone: keyof typeof TONES =
+    disabled || (grandTotal === 0 && paidAmount === 0)
+      ? "none"
+      : excess > 0 || paidAmount === 0
+        ? "unpaid"
+        : due > 0
+          ? "partial"
+          : "paid";
+  const dueLabel =
+    excess > 0 && !disabled
+      ? "More than the bill by"
+      : tone === "paid"
+        ? "Fully paid"
+        : collecting > 0
+          ? "Still due"
+          : refund > 0 && !disabled
+            ? "Due after this change"
+            : "Due now";
   const percentOfBill = (amount: number) =>
     grandTotal > 0 ? Math.min(100, (amount / grandTotal) * 100) : 0;
   const issue = disabled ? null : getPaymentIssue(payment);
@@ -105,31 +165,36 @@ export function PaymentCollection({
   const showIssue = issue !== null && !billBelowPaid;
 
   return (
-    <section aria-label="Payment" className="@container overflow-hidden rounded-2xl border-2 border-clinic-ink bg-white">
+    <section aria-label="Payment" className={`@container overflow-hidden rounded-2xl border-2 transition-colors duration-300 ${TONES[tone]}`}>
       <div className="@xl:grid @xl:grid-cols-2">
-        <div className="bg-clinic-ink p-4 text-white sm:p-5">
-          <p className="text-sm font-medium text-white/85">{isSavedBill ? "Due now" : "To pay"}</p>
-          <p className="mt-0.5 flex items-center gap-2 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
-            {formatTaka(openingDue)}
-            {isSettled && !disabled && <CheckCircle2 aria-hidden className="size-7 text-emerald-300" />}
+        <div className="p-4 text-white sm:p-5">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-white/90">
+            {tone === "paid" && <CheckCircle2 aria-hidden className="size-4" />}
+            <span key={dueLabel} className="clinic-swap">{dueLabel}</span>
           </p>
-          <div aria-hidden className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/20">
-            <div className="bg-emerald-300 transition-[width] duration-200" style={{ width: `${percentOfBill(Math.min(base, paidAmount))}%` }} />
-            <div className="bg-emerald-300/60 transition-[width] duration-200" style={{ width: `${percentOfBill(collecting)}%` }} />
+          <p className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
+            <AnimatedTaka value={excess > 0 && !disabled ? excess : due} />
+          </p>
+          <div aria-hidden className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-white/25">
+            <div className="bg-white transition-[width] duration-300 ease-out" style={{ width: `${percentOfBill(Math.min(base, paidAmount))}%` }} />
+            <div className="bg-white/65 transition-[width] duration-300 ease-out" style={{ width: `${percentOfBill(collecting)}%` }} />
           </div>
           <dl className="mt-3 flex justify-between gap-4 text-sm">
             <div>
-              <dt className="text-white/85">Already paid</dt>
-              <dd className="font-semibold tabular-nums">{formatTaka(base)}</dd>
+              <dt className="text-white/90">{isSavedBill ? "Already paid" : "Paying now"}</dt>
+              <dd className="font-semibold tabular-nums">
+                {formatTaka(isSavedBill ? base : collecting)}
+                {isSavedBill && collecting > 0 && <span> + {formatTaka(collecting)} now</span>}
+              </dd>
             </div>
             <div className="text-right">
-              <dt className="text-white/85">Total bill</dt>
+              <dt className="text-white/90">Total bill</dt>
               <dd className="font-semibold tabular-nums">{formatTaka(grandTotal)}</dd>
             </div>
           </dl>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="bg-white p-4 sm:p-5">
           {billBelowPaid && (
             <div role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="flex items-start gap-2">
@@ -143,35 +208,27 @@ export function PaymentCollection({
           )}
 
           {isSavedBill && !disabled && base > 0 && (
-            <div role="group" aria-label="Payment action" className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
-              {MODES.map(({ value, name }) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={mode === value}
-                  onClick={() => mode !== value && switchMode(value)}
-                  className={`min-h-11 rounded-lg px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-clinic ${
-                    mode === value
-                      ? "bg-white font-bold text-clinic-ink shadow-sm"
-                      : "font-medium text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
+            <SlidingSwitch
+              label="Payment action"
+              options={MODES}
+              value={mode}
+              onChange={switchMode}
+              className="mb-4"
+            />
           )}
 
           <label htmlFor={inputId} className="mb-2 block text-base font-semibold text-slate-900">
-            {label}
+            <span key={label} className="clinic-swap block">{label}</span>
           </label>
           <div
-            className={`flex h-16 items-center gap-2 rounded-xl border-2 pl-4 pr-2 transition-colors focus-within:ring-2 ${
+            className={`field flex h-16 items-center gap-2 pl-4 pr-2 ${
               disabled
-                ? "border-slate-200 bg-slate-100"
+                ? "field-locked"
                 : showIssue
-                  ? "border-red-500 bg-white focus-within:border-red-600 focus-within:ring-red-100"
-                  : "border-slate-300 bg-white focus-within:border-clinic focus-within:ring-clinic/20"
+                  ? "field-error"
+                  : collecting > 0 || mode === "correct"
+                    ? "field-filled"
+                    : "field-empty"
             }`}
           >
             <span aria-hidden className="text-2xl font-medium text-slate-500">৳</span>
@@ -188,31 +245,36 @@ export function PaymentCollection({
               aria-invalid={showIssue || undefined}
               className="h-full w-full min-w-0 flex-1 bg-transparent text-2xl font-bold tabular-nums text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400 disabled:cursor-not-allowed"
             />
-            {mode === "collect" && !disabled && openingDue > 0 && collecting !== openingDue && (
-              <button
-                type="button"
-                onClick={collectFull}
-                className="h-11 shrink-0 rounded-lg bg-clinic-soft px-3 text-sm font-semibold text-clinic-ink transition-colors hover:bg-clinic-tint focus-visible:outline-2 focus-visible:outline-clinic"
-              >
-                Full due
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {mode === "collect" && !disabled && openingDue > 0 && collecting !== openingDue && (
+                <motion.button
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  type="button"
+                  onClick={collectFull}
+                  className="h-11 shrink-0 rounded-lg bg-clinic-tint px-3 text-sm font-semibold text-clinic-ink transition-colors hover:bg-clinic-line focus-visible:outline-2 focus-visible:outline-clinic"
+                >
+                  Full due
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
 
           <div id={helpId} aria-live="polite" className="mt-3 text-sm">
             {showIssue ? (
-              <p className="font-medium text-red-700">{issue}.</p>
+              <p key="issue" className="clinic-swap font-medium text-red-700">{issue}.</p>
             ) : refund > 0 ? (
-              <p className="font-medium text-amber-800">
+              <p key="refund" className="clinic-swap font-medium text-amber-800">
                 Total paid goes down by {formatTaka(refund)}. Saving takes this off your shift cash as a refund.
               </p>
             ) : collecting > 0 ? (
-              <p className="flex items-baseline justify-between gap-3 font-medium text-slate-700">
-                Still due after this
-                <span className={`text-lg font-bold tabular-nums ${due > 0 ? "text-red-700" : "text-emerald-700"}`}>{formatTaka(due)}</span>
+              <p key="collecting" className="clinic-swap font-medium text-slate-700">
+                Saving records {formatTaka(collecting)} received.
               </p>
             ) : (
-              <p className="text-slate-600">
+              <p key={`hint-${mode}`} className="clinic-swap text-slate-600">
                 {disabled
                   ? "No payment can be taken."
                   : mode === "correct"

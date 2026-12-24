@@ -340,7 +340,12 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
   font-size: 1rem;
   font-weight: 500;
   outline: none;
-  transition: border-color 150ms, background-color 150ms, box-shadow 150ms;
+  /* The filled colour wipes in from the left; its width is the only thing that changes. */
+  background-image: linear-gradient(var(--clinic-soft), var(--clinic-soft));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out,
+    background-size 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease-out;
 
   @media (width >= 40rem) {
     font-size: 0.9375rem;
@@ -379,7 +384,8 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
 @utility field-filled {
   &:not(.field-error, :disabled) {
     border-color: var(--clinic-accent);
-    background-color: var(--clinic-soft);
+    background-color: var(--color-white);
+    background-size: 100% 100%;
   }
 }
 
@@ -391,4 +397,16 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
 @utility field-locked {
   border-color: var(--color-slate-200);
   background-color: var(--color-slate-100);
+}
+
+/* Text that replaces other text in place. */
+@utility clinic-swap {
+  animation: clinic-swap 220ms ease-out;
+}
+
+@keyframes clinic-swap {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
 }
