@@ -19,6 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Package, Pill } from "lucide-react";
 import { ClinicalSectionHeading } from "@/components/ui/ClinicalFormPieces";
+import { isAxiosError } from "axios";
 import { api } from "@/lib/axios";
 import {
   useAdmissionDepartmentData,
@@ -127,6 +128,7 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
     null,
   );
   const [packagesLoaded, setPackagesLoaded] = useState(false);
+  const [canUsePackages, setCanUsePackages] = useState(true);
   const [loadingPackageCode, setLoadingPackageCode] = useState<string | null>(
     null,
   );
@@ -147,6 +149,11 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
         );
       }
     } catch (error) {
+      // Some roles, such as receptionists, are not meant to use packages.
+      if (isAxiosError(error) && error.response?.status === 403) {
+        setCanUsePackages(false);
+        return;
+      }
       console.error("Failed to load medicine package:", error);
       setPackageLoadError(
         error instanceof Error
@@ -373,68 +380,70 @@ const MedicineInformation: React.FC<MedicineInformationProps> = ({
         </div>
       )}
 
-      <div className="mb-4 sm:mb-5">
+      {canUsePackages && (
         <div className="mb-4 sm:mb-5">
-          <div className="flex items-center gap-2 mb-2.5">
-            <Package className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span className="text-slate-700 text-xs sm:text-sm font-semibold">
-              Department Medicine Packages
-            </span>
-          </div>
+          <div className="mb-4 sm:mb-5">
+            <div className="flex items-center gap-2 mb-2.5">
+              <Package className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="text-slate-700 text-xs sm:text-sm font-semibold">
+                Department Medicine Packages
+              </span>
+            </div>
 
-          {packageLoadError && (
-            <p className="text-xs text-amber-700 mb-2">{packageLoadError}</p>
-          )}
+            {packageLoadError && (
+              <p className="text-xs text-amber-700 mb-2">{packageLoadError}</p>
+            )}
 
-          {packagesLoaded && departmentPackages.length === 0 && !packageLoadError && (
-            <p className="text-xs text-slate-500 mb-2">
-              No medicine package is configured for {departmentData.name || "this department"}.
-            </p>
-          )}
+            {packagesLoaded && departmentPackages.length === 0 && !packageLoadError && (
+              <p className="text-xs text-slate-500 mb-2">
+                No medicine package is configured for {departmentData.name || "this department"}.
+              </p>
+            )}
 
-          <div className="grid gap-2 sm:grid-cols-2">
-            {departmentPackages.map((summary) => {
-              const data = packageDataByCode[summary.code];
-              const isLoading = loadingPackageCode === summary.code;
-              const matchedCount = data?.items.filter((item) => item.matched).length;
-              return (
-                <button
-                  key={summary.code}
-                  type="button"
-                  onClick={() => void handlePackageSelect(summary)}
-                  disabled={isCanceled || Boolean(loadingPackageCode)}
-                  className={`w-full rounded-xl border-2 px-4 py-3 text-left transition-colors ${
-                    isCanceled
-                      ? "border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed"
-                      : "border-emerald-300 bg-emerald-50 hover:border-emerald-500 hover:bg-emerald-100 cursor-pointer"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <Pill className="h-5 w-5" />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {departmentPackages.map((summary) => {
+                const data = packageDataByCode[summary.code];
+                const isLoading = loadingPackageCode === summary.code;
+                const matchedCount = data?.items.filter((item) => item.matched).length;
+                return (
+                  <button
+                    key={summary.code}
+                    type="button"
+                    onClick={() => void handlePackageSelect(summary)}
+                    disabled={isCanceled || Boolean(loadingPackageCode)}
+                    className={`w-full rounded-xl border-2 px-4 py-3 text-left transition-colors ${
+                      isCanceled
+                        ? "border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed"
+                        : "border-emerald-300 bg-emerald-50 hover:border-emerald-500 hover:bg-emerald-100 cursor-pointer"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+                          <Pill className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-slate-800">
+                            Add {summary.operationName} package
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {data
+                              ? `${data.items.length} medicine${data.items.length !== 1 ? "s" : ""} · ${matchedCount} matched`
+                              : `${summary.departmentName} preset`}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-800">
-                          Add {summary.operationName} package
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          {data
-                            ? `${data.items.length} medicine${data.items.length !== 1 ? "s" : ""} · ${matchedCount} matched`
-                            : `${summary.departmentName} preset`}
-                        </p>
-                      </div>
+                      <span className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">
+                        {isLoading ? "Loading…" : "Apply"}
+                      </span>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">
-                      {isLoading ? "Loading…" : "Apply"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {hasItemizedMedicines && (
         <AdmissionMedicineItemsTable

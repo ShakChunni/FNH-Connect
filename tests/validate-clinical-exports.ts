@@ -123,8 +123,8 @@ async function main() {
 
     const prevCount = downloads.length;
     exportAdmissionsToExcel([
-      { id: 2, admissionNumber: "ADM-NEW", dateAdmitted: "2026-11-30T08:00:00.000Z", patientFullName: "Newer", patientAge: 30, patientPhone: "", otType: null, ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
-      { id: 1, admissionNumber: "ADM-OLD", dateAdmitted: "2026-11-20T08:00:00.000Z", patientFullName: "Older", patientAge: 28, patientPhone: "", otType: null, ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
+      { id: 2, admissionNumber: "ADM-NEW", dateAdmitted: "2026-11-30T08:00:00.000Z", patientFullName: "Newer", patientAge: 30, patientPhone: "", chiefComplaint: null, otType: null, ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
+      { id: 1, admissionNumber: "ADM-OLD", dateAdmitted: "2026-11-20T08:00:00.000Z", patientFullName: "Older", patientAge: 28, patientPhone: "", chiefComplaint: "Lower abdominal pain\n=for 3 days", otType: "LUCS", ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
     ]);
     for (let i = 0; i < 40 && downloads.length === prevCount; i++) {
       await new Promise((r) => setTimeout(r, 25));
@@ -137,6 +137,13 @@ async function main() {
     assert.equal(admSheet.getCell("B2").value, "ADM-OLD", "Admissions Excel puts oldest date at SL 1");
     assert.equal(admSheet.getCell("A3").value, 2);
     assert.equal(admSheet.getCell("B3").value, "ADM-NEW", "Admissions Excel puts newest date last");
+    assert.deepEqual(
+      ["G1", "H1", "G2", "H2"].map((cell) => admSheet.getCell(cell).value),
+      ["Chief Complaint", "Name of Operation", "Lower abdominal pain\n=for 3 days", "LUCS"],
+      "Admissions Excel includes the chief complaint and the operation",
+    );
+    assert.ok(!admSheet.getCell("G3").value, "A missing complaint stays blank");
+    assert.equal(admSheet.getCell("L2").value, 1000, "Total stays under Taka");
 
     await exportDoctorChamberToExcel(
       [

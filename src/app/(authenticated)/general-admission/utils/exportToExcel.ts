@@ -103,6 +103,7 @@ export const exportAdmissionsToExcel = (
     "Patient Name": item.patientFullName || "",
     Age: item.patientAge ?? "",
     Mobile: item.patientPhone || "",
+    "Chief Complaint": item.chiefComplaint?.trim() || "",
     "Name of Operation": item.otType || "",
     "Ward/Cabin": item.ward || "",
     "Release Date": formatToBangladeshDate(item.dateDischarged),
@@ -120,6 +121,7 @@ export const exportAdmissionsToExcel = (
     "Patient Name",
     "Age",
     "Mobile",
+    "Chief Complaint",
     "Name of Operation",
     "Ward/Cabin",
     "Release Date",
@@ -139,12 +141,20 @@ export const exportAdmissionsToExcel = (
     { width: 25 },
     { width: 6 },
     { width: 15 },
+    { width: 40 },
     { width: 20 },
     { width: 12 },
     { width: 12 },
     { width: 12 },
     { width: 12 },
   ];
+
+  // Complaints can run to several lines; keep the whole text readable.
+  const complaintColumn = headers.indexOf("Chief Complaint") + 1;
+  worksheet.eachRow((row) => {
+    row.alignment = { vertical: "top" };
+    row.getCell(complaintColumn).alignment = { vertical: "top", wrapText: true };
+  });
 
   const headerRow = worksheet.getRow(1);
   headerRow.font = { bold: true };
