@@ -1,5 +1,6 @@
 import React from "react";
-import { ArrowUpRight, Edit2, Printer, CheckCircle, XCircle } from "lucide-react";
+import { PatientNameButton } from "@/components/ui/TableParts";
+import { Edit2, Printer, CheckCircle, XCircle } from "lucide-react";
 import { PathologyPatientData } from "../../../types";
 import {
   TableHeader,
@@ -37,21 +38,21 @@ const TableRow: React.FC<TableRowProps> = ({
   } = usePatientRowActions(row);
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[264px] min-w-[264px]";
+  const SECOND_COL_WIDTH = "w-[160px] min-w-[160px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses =
-      "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4 text-xs text-slate-900 whitespace-nowrap transition-colors";
+      "px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4 text-[13px] text-slate-900 whitespace-nowrap transition-colors";
 
     if (headerIndex === 0) {
-      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-white group-hover:lg:bg-slate-50`;
+      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-white`;
     }
     if (headerIndex === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-white group-hover:lg:bg-slate-50`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-white`;
     }
     if (headerIndex === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[324px] lg:bg-white group-hover:lg:bg-slate-50`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[220px] lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
     }
     return baseClasses;
   };
@@ -70,9 +71,7 @@ const TableRow: React.FC<TableRowProps> = ({
           <div
             className="font-medium"
           >
-            <button type="button" onClick={() => onPatientClick?.(row)} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-left font-semibold text-slate-900 hover:text-clinic-ink hover:underline">
-              {row.patientFullName} <ArrowUpRight aria-hidden size={13} className="shrink-0 text-clinic-ink" />
-            </button>
+            <PatientNameButton name={row.patientFullName} onClick={() => onPatientClick?.(row)} />
             {row.guardianName && (
               <div className="text-xs text-slate-500 leading-none mt-0.5">
                 Guardian: {row.guardianName}
@@ -176,7 +175,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
   return (
     <>
-      <tr className="group hover:bg-slate-50 transition-colors">
+      <tr className="group">
         {headers.map((header, headerIndex) => (
           <td key={header.key} className={getCellClasses(headerIndex)}>
             {renderCellContent(header)}

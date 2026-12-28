@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { PatientNameButton, TableTitle } from "@/components/ui/TableParts";
 import { Phone, MapPin, Calendar, Edit3, Users, Search } from "lucide-react";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import type { PatientData } from "../types";
@@ -31,7 +32,7 @@ const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
 const THIRD_COL_WIDTH = "w-[250px] min-w-[250px]";
 
 const EDIT_BUTTON_CLASS =
-  "inline-flex h-9 items-center gap-1.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors text-xs font-semibold cursor-pointer";
+  "inline-flex h-9 items-center gap-1.5 px-3 rounded-lg bg-fnh-navy text-white shadow-sm hover:bg-fnh-navy-dark transition-colors text-xs font-semibold cursor-pointer";
 
 const TableSkeleton: React.FC = () => (
   <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -206,13 +207,13 @@ export const PatientTable: React.FC<PatientTableProps> = ({
 
   const getCellClasses = (index: number) => {
     const baseClasses =
-      "px-2 py-3 sm:px-4 sm:py-4 transition-colors group-hover:bg-slate-50 text-xs";
+      "px-2 py-3 sm:px-4 sm:py-4 text-[13px]";
     if (index === 0)
-      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:left-0 lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-semibold text-slate-500 text-center`;
+      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:left-0 lg:z-10 lg:bg-white font-mono font-semibold text-slate-500 text-center`;
     if (index === 1)
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:left-[60px] lg:z-10 lg:bg-white group-hover:lg:bg-slate-50 font-mono font-semibold tabular-nums text-fnh-blue`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:left-[60px] lg:z-10 lg:bg-white font-mono font-semibold tabular-nums text-fnh-blue`;
     if (index === 2)
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:left-[160px] lg:z-10 lg:bg-white group-hover:lg:bg-slate-50`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:left-[160px] lg:z-10 lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
     return baseClasses;
   };
 
@@ -234,7 +235,8 @@ export const PatientTable: React.FC<PatientTableProps> = ({
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="clinic-panel overflow-hidden">
+        <TableTitle title="Patient records" hint="Select a patient’s name to open their overview." />
         {/* Phone: card list with every field. The table below is md and up. */}
         <div className="md:hidden divide-y divide-slate-100">
           {paginatedData.map((patient) => (
@@ -331,7 +333,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
           onMouseMove={dragScroll.onMouseMove}
           onMouseLeave={dragScroll.onMouseLeave}
         >
-          <table className="min-w-full divide-y divide-slate-200 border-separate border-spacing-0">
+          <table className="clinic-table min-w-full divide-y divide-slate-200 border-separate border-spacing-0">
             <thead className="bg-fnh-navy sticky top-0 z-20">
               <tr>
                 <th className={getHeaderClasses(0)}>#</th>
@@ -396,7 +398,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                 <th
                   className={`${getHeaderClasses(
                     5,
-                  )} hidden lg:table-cell min-w-[200px]`}
+                  )} hidden lg:table-cell min-w-[180px]`}
                 >
                   Address
                 </th>
@@ -416,7 +418,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
               {paginatedData.map((patient, index) => (
                 <tr
                   key={patient.id}
-                  className="group hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="group cursor-pointer"
                   onClick={() => handlePatientClick(patient)}
                 >
                   <td className={getCellClasses(0)}>
@@ -439,9 +441,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-800 truncate group-hover:text-fnh-blue transition-colors">
-                          {patient.fullName}
-                        </p>
+                        <PatientNameButton name={patient.fullName} onClick={() => handlePatientClick(patient)} />
                         {patient.guardianName && (
                           <p className="text-xs text-slate-500 font-medium truncate">
                             G: {patient.guardianName}
@@ -451,8 +451,8 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                     </div>
                   </td>
                   <td className={`${getCellClasses(3)} hidden sm:table-cell`}>
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                      <Phone className="w-3.5 h-3.5 text-slate-300" />
+                    <div className="flex items-center gap-2 font-medium text-slate-700">
+                      <Phone className="w-3.5 h-3.5 text-slate-400" />
                       {patient.phoneNumber || "—"}
                     </div>
                   </td>
@@ -468,14 +468,14 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                     </span>
                   </td>
                   <td className={`${getCellClasses(5)} hidden lg:table-cell`}>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 max-w-[200px]">
-                      <MapPin className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                    <div className="flex items-center gap-2 text-slate-600 max-w-[200px]">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span className="truncate">{patient.address || "—"}</span>
                     </div>
                   </td>
                   <td className={`${getCellClasses(6)} hidden lg:table-cell`}>
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <Calendar className="w-3.5 h-3.5 text-slate-300" />
+                    <div className="flex items-center gap-2 text-slate-600">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
                       {formatDate(patient.dateOfBirth)}
                     </div>
                   </td>

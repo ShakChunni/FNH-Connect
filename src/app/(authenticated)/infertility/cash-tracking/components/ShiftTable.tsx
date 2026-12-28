@@ -51,7 +51,7 @@ export const ShiftTable: React.FC<ShiftTableProps> = ({
       )}
 
       <div className="overflow-x-auto w-full scrollbar-thin scrollbar-thumb-slate-200">
-        <table className="w-full text-left border-collapse min-w-[800px] lg:min-w-full">
+        <table className="clinic-table w-full text-left border-collapse min-w-[800px] lg:min-w-full">
           <thead>
             <tr className="bg-fnh-navy text-white">
               <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide sm:sticky sm:left-0 sm:z-20 bg-fnh-navy w-[200px] min-w-[200px]">

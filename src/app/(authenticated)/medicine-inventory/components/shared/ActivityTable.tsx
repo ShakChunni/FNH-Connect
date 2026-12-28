@@ -172,28 +172,28 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
 
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full">
+          <table className="clinic-table w-full">
             <thead>
               <tr className="bg-fnh-navy text-white">
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Date & Time (BDT)
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Type
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Medicine
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Details
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Qty
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Price
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Total
                 </th>
               </tr>
@@ -204,7 +204,7 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
                   key={record.id}
                   className="hover:bg-slate-50 transition-colors"
                 >
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     <div className="flex flex-col">
                       <span className="text-sm text-slate-700">
                         {formatDatePart(record.date)}
@@ -214,7 +214,7 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     {record.type === "purchase" ? (
                       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${TONE_BADGE.success}`}>
                         <TrendingUp className="w-3 h-3" />
@@ -227,7 +227,7 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
                       </span>
                     )}
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     <p className="text-sm font-bold text-slate-900">
                       {record.medicineName}
                     </p>
@@ -244,7 +244,7 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
                       </p>
                     )}
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     {record.type === "purchase" ? (
                       <div>
                         <p className="text-sm font-medium text-slate-700">
@@ -274,13 +274,13 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm font-bold text-slate-900">
+                  <td className="px-4 py-3.5 text-right text-sm font-bold text-slate-900">
                     {formatNumber(record.quantity)}
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm text-slate-700">
+                  <td className="px-4 py-3.5 text-right text-sm text-slate-700">
                     {formatCurrency(record.unitPrice)}
                   </td>
-                  <td className="px-6 py-3.5 text-right">
+                  <td className="px-4 py-3.5 text-right">
                     <span
                       className={`text-sm font-bold tabular-nums ${
                         record.type === "purchase"

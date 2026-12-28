@@ -198,12 +198,12 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
   };
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
+  const SECOND_COL_WIDTH = "w-[196px] min-w-[196px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getHeaderClasses = (header: TableHeader, index: number) => {
     const baseClasses = `
-      px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4
+      px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4
       text-left text-xs
       font-semibold text-white uppercase tracking-wide
       bg-fnh-navy
@@ -222,7 +222,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
       return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[60px] lg:bg-fnh-navy`;
     }
     if (index === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[160px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[256px] lg:bg-fnh-navy`;
     }
     return baseClasses;
   };
@@ -291,23 +291,24 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
                   )}
                 </dd>
               </div>
+            </dl>
+
+            <dl className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
               <div className="min-w-0">
-                <dt className="text-xs font-medium text-slate-500">
-                  Total (BDT)
-                </dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-emerald-700">
+                <dt className="font-medium text-slate-500">Total (BDT)</dt>
+                <dd className="mt-0.5 truncate font-semibold tabular-nums text-emerald-700">
                   {formatCurrency(row.grandTotal)}
                 </dd>
               </div>
               <div className="min-w-0">
-                <dt className="text-xs font-medium text-slate-500">
-                  Due (BDT)
-                </dt>
-                <dd
-                  className={`mt-0.5 font-semibold tabular-nums ${
-                    row.dueAmount > 0 ? "text-red-600" : "text-slate-500"
-                  }`}
-                >
+                <dt className="font-medium text-slate-500">Paid (BDT)</dt>
+                <dd className="mt-0.5 truncate font-semibold tabular-nums text-blue-600">
+                  {formatCurrency(row.paidAmount)}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="font-medium text-slate-500">Due (BDT)</dt>
+                <dd className={`mt-0.5 truncate font-semibold tabular-nums ${row.dueAmount > 0 ? "text-red-600" : "text-slate-500"}`}>
                   {formatCurrency(row.dueAmount)}
                 </dd>
               </div>
@@ -329,7 +330,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
 
   return (
     <>
-      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white">
         {isLoading ? (
           <>
           <div className="md:hidden divide-y divide-slate-100">
@@ -350,7 +351,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
             onMouseMove={dragScroll.onMouseMove}
             onMouseLeave={dragScroll.onMouseLeave}
           >
-            <table className="min-w-full divide-y divide-slate-200">
+            <table className="clinic-table min-w-full divide-y divide-slate-200">
               <thead className="bg-fnh-navy sticky top-0 z-20">
                 <tr>
                   {headers.map((header, index) => (
@@ -411,7 +412,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
             onMouseMove={dragScroll.onMouseMove}
             onMouseLeave={dragScroll.onMouseLeave}
           >
-            <table className="min-w-full divide-y divide-slate-200">
+            <table className="clinic-table min-w-full divide-y divide-slate-200">
               <thead className="bg-fnh-navy sticky top-0 z-20">
                 <tr>
                   {headers.map((header, index) => (

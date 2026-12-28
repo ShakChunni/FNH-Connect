@@ -138,37 +138,37 @@ const PurchaseTable: React.FC = () => {
 
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full">
+          <table className="clinic-table w-full">
             <thead>
               <tr className="bg-fnh-navy text-white">
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Invoice #
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Company
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Medicine
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Group
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Qty
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Price
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   VAT + Tax
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Discount
                 </th>
-                <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Total
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+                <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                   Date
                 </th>
               </tr>
@@ -179,17 +179,17 @@ const PurchaseTable: React.FC = () => {
                   key={purchase.id}
                   className="hover:bg-slate-50 transition-colors"
                 >
-                  <td className="px-6 py-3.5">
-                    <span className="text-sm font-bold text-slate-900">
+                  <td className="px-4 py-3.5">
+                    <span className="whitespace-nowrap text-sm font-bold text-slate-900">
                       {purchase.invoiceNumber}
                     </span>
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     <span className="text-sm text-slate-700 font-medium">
                       {purchase.company?.name || "Unknown Company"}
                     </span>
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     <p className="text-sm font-medium text-slate-900">
                       {getMedicineDisplayName(purchase.medicine)}
                     </p>
@@ -199,29 +199,29 @@ const PurchaseTable: React.FC = () => {
                       </p>
                     )}
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="px-4 py-3.5">
                     <span className="inline-flex px-2 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-lg">
                       {purchase.medicine.group?.name || "Unknown Group"}
                     </span>
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm font-bold tabular-nums text-slate-900">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right text-sm font-bold tabular-nums text-slate-900">
                     {formatNumber(purchase.quantity)}
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-700">
                     {formatCurrency(purchase.unitPrice)}
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-700">
                     {formatCurrency(purchase.vatTax)}
                   </td>
-                  <td className="px-6 py-3.5 text-right text-sm tabular-nums text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-700">
                     {formatCurrency(purchase.discountAmount)}
                   </td>
-                  <td className="px-6 py-3.5 text-right">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right">
                     <span className="text-sm font-bold tabular-nums text-emerald-700">
                       {formatCurrency(purchase.totalAmount)}
                     </span>
                   </td>
-                  <td className="px-6 py-3.5 text-sm text-slate-600">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-sm text-slate-600">
                     {formatDate(purchase.purchaseDate)}
                   </td>
                 </tr>

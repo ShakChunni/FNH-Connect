@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TableTitle } from "@/components/ui/TableParts";
 import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
@@ -169,14 +170,17 @@ const GeneralAdmissionPage = React.memo(() => {
                   </button>
                 </div>
               ) : (
-                <AdmissionTable
-                  tableData={admissions}
-                  isLoading={isInitialLoading}
-                  onEdit={handleEdit}
-                  onStatusChange={handleStatusChange}
-                  isStatusUpdating={isStatusUpdating}
-                  startIndex={(filterValues.page - 1) * filterValues.limit}
-                />
+                <>
+                  <TableTitle title="Admission records" hint="Select a patient’s name to open their overview." />
+                  <AdmissionTable
+                    tableData={admissions}
+                    isLoading={isInitialLoading}
+                    onEdit={handleEdit}
+                    onStatusChange={handleStatusChange}
+                    isStatusUpdating={isStatusUpdating}
+                    startIndex={(filterValues.page - 1) * filterValues.limit}
+                  />
+                </>
               )}
             </div>
 

@@ -48,7 +48,7 @@ const ActionMenu: React.FC<{ user: UserWithStaff }> = ({ user }) => {
   const { openModal } = useUIStore();
 
   return (
-    <div className="relative">
+    <div className="relative flex shrink-0 justify-end">
       <button
         ref={btnRef}
         type="button"
@@ -172,7 +172,7 @@ export const UserTable: React.FC = () => {
     >
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full">
+        <table className="clinic-table w-full">
           <thead>
             <tr className="bg-fnh-navy text-white">
               <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">
@@ -201,7 +201,7 @@ export const UserTable: React.FC = () => {
               return (
                 <tr
                   key={u.id}
-                  className="border-b border-slate-50 hover:bg-slate-50 transition-colors"
+                  className="group"
                 >
                   <td className="px-4 py-3">
                     <p className="text-sm font-bold text-slate-900">

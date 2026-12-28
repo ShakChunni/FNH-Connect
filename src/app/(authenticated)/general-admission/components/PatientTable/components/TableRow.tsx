@@ -1,4 +1,5 @@
 import React from "react";
+import { PatientNameButton, tableAction } from "@/components/ui/TableParts";
 import { Edit2, Printer, FileText } from "lucide-react";
 import {
   AdmissionPatientData,
@@ -58,7 +59,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => onEdit?.(row)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg bg-fnh-navy text-white transition-colors hover:bg-fnh-navy-dark cursor-pointer"
+        className={tableAction.primary}
         title="Edit admission"
         aria-label="Edit admission"
       >
@@ -72,7 +73,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
             showNotification(printErrorMessage(error), "error");
           });
         }}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+        className={tableAction.soft}
         title="Print Admission Receipt"
         aria-label="Print admission receipt"
       >
@@ -86,7 +87,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
             showNotification(printErrorMessage(error), "error");
           });
         }}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+        className={tableAction.soft}
         title="Print Full Invoice"
         aria-label="Print full invoice"
       >
@@ -116,21 +117,21 @@ const TableRow: React.FC<TableRowProps> = ({
   isStatusUpdating = false,
 }) => {
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
+  const SECOND_COL_WIDTH = "w-[196px] min-w-[196px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses =
-      "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4 text-xs text-slate-900 whitespace-nowrap transition-colors";
+      "px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4 text-[13px] text-slate-900 whitespace-nowrap transition-colors";
 
     if (headerIndex === 0) {
-      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-white`;
     }
     if (headerIndex === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-white`;
     }
     if (headerIndex === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[160px] lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[256px] lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
     }
     return baseClasses;
   };
@@ -147,9 +148,7 @@ const TableRow: React.FC<TableRowProps> = ({
       case "patientFullName":
         return (
           <div className="font-medium">
-            <button type="button" onClick={() => onPatientClick?.(row)} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-left font-semibold text-slate-900 hover:text-clinic-ink hover:underline">
-              {row.patientFullName}
-            </button>
+            <PatientNameButton name={row.patientFullName} onClick={() => onPatientClick?.(row)} />
             <div className="text-xs text-slate-500 leading-none mt-0.5">
               {row.patientGender}
               {row.patientAge ? `, ${row.patientAge}y` : ""}
@@ -186,6 +185,13 @@ const TableRow: React.FC<TableRowProps> = ({
         return (
           <span className="font-semibold tabular-nums text-emerald-700">
             {formatCurrency(row.grandTotal)}
+          </span>
+        );
+
+      case "paidAmount":
+        return (
+          <span className="font-semibold tabular-nums text-blue-600">
+            {formatCurrency(row.paidAmount)}
           </span>
         );
 
@@ -235,7 +241,7 @@ const TableRow: React.FC<TableRowProps> = ({
   };
 
   return (
-    <tr className="hover:bg-slate-50 transition-colors group">
+    <tr className="group">
       {headers.map((header, headerIndex) => (
         <td key={header.key} className={getCellClasses(headerIndex)}>
           {renderCellContent(header)}

@@ -48,16 +48,16 @@ const StatusDropdown: React.FC<StatusDropdownProps> = ({
           }
         }}
         disabled={isUpdating}
-        className={`flex h-9 w-9 items-center justify-center gap-0.5 rounded-md ring-1 ring-inset transition-colors hover:opacity-80 cursor-pointer ${
+        className={`flex h-9 w-9 items-center justify-center gap-0.5 rounded-lg shadow-sm ring-1 ring-inset transition-colors hover:opacity-80 cursor-pointer ${
           TONE_BADGE[currentTone]
         } ${isUpdating ? "opacity-50 cursor-not-allowed" : ""}`}
         aria-label="Change status"
         title="Change status"
       >
         {isUpdating ? (
-          <Loader2 size={12} className="animate-spin" />
+          <Loader2 size={16} className="animate-spin" />
         ) : (
-          <Activity size={12} />
+          <Activity size={16} />
         )}
         <ChevronDown
           size={8}

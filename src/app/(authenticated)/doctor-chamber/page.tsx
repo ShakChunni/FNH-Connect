@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
+import { TableTitle } from "@/components/ui/TableParts";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/pagination/Pagination";
@@ -51,7 +52,7 @@ const NewPatientButton: React.FC<{
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
+    className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-clinic px-4 font-semibold text-white transition-colors hover:bg-clinic-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6"
   >
     <Plus className="h-5 w-5" />
     <span>New Patient</span>
@@ -255,14 +256,17 @@ export default function DoctorChamberPage() {
                   </button>
                 </div>
               ) : (
-                <DoctorChamberTable
-                  visits={visits}
-                  isLoading={isInitialLoading}
-                  startIndex={(page - 1) * 15}
-                  printedBy={user?.fullName || "Staff"}
-                  onEdit={openEditVisit}
-                  onView={setOverviewVisit}
-                />
+                <>
+                  <TableTitle title="Chamber visits" hint="Select a patient’s name to open their visit." />
+                  <DoctorChamberTable
+                    visits={visits}
+                    isLoading={isInitialLoading}
+                    startIndex={(page - 1) * 15}
+                    printedBy={user?.fullName || "Staff"}
+                    onEdit={openEditVisit}
+                    onView={setOverviewVisit}
+                  />
+                </>
               )}
             </div>
 

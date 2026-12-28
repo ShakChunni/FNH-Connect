@@ -103,14 +103,14 @@ const UserManagementPage = () => {
                 <div className="w-full flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center sm:w-auto">
                   <button
                     onClick={() => openModal("addUser")}
-                    className="flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
+                    className="flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-clinic hover:bg-clinic-hover text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>Add User</span>
                   </button>
                   <button
                     onClick={() => openModal("addStaff")}
-                    className="flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
+                    className="flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-clinic hover:bg-clinic-hover text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>Add Staff</span>
@@ -202,7 +202,7 @@ const UserManagementPage = () => {
                 className={cn(
                   "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
                   activeSection === "users"
-                    ? "bg-fnh-navy text-white shadow-sm"
+                    ? "bg-clinic text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-50",
                 )}
               >
@@ -213,7 +213,7 @@ const UserManagementPage = () => {
                 className={cn(
                   "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
                   activeSection === "staff"
-                    ? "bg-fnh-navy text-white shadow-sm"
+                    ? "bg-clinic text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-50",
                 )}
               >

@@ -36,7 +36,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
   onRetry,
   onSelectLog,
 }) => {
-  // Format: "Jan 4, 03:31 PM" - time with date
+  // Format: "Jan 4, 2026, 03:31PM"
   const formatDateTime = (dateStr: string) => {
     const date = new Date(dateStr);
     const day = date.toLocaleString("en-BD", {
@@ -47,6 +47,10 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
       month: "short",
       timeZone: "Asia/Dhaka",
     });
+    const year = date.toLocaleString("en-BD", {
+      year: "numeric",
+      timeZone: "Asia/Dhaka",
+    });
     const time = date.toLocaleString("en-BD", {
       hour: "2-digit",
       minute: "2-digit",
@@ -54,15 +58,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
       timeZone: "Asia/Dhaka",
     });
     // Remove space before AM/PM to prevent wrapping
-    return `${month} ${day}, ${time.replace(" ", "")}`;
-  };
-
-  // Format: "2026" - just year
-  const formatYear = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString("en-BD", {
-      year: "numeric",
-      timeZone: "Asia/Dhaka",
-    });
+    return `${month} ${day}, ${year}, ${time.replace(" ", "")}`;
   };
 
   const getDeviceIcon = (deviceType: string | null) => {
@@ -101,7 +97,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
     );
   }
 
-  const USER_COL_WIDTH = "w-[180px] min-w-[180px]";
+  const USER_COL_WIDTH = "w-[230px] min-w-[230px]";
 
   return (
     <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -113,30 +109,30 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
         onMouseMove={dragScroll.onMouseMove}
         onMouseLeave={dragScroll.onMouseLeave}
       >
-        <table className="w-full text-left border-collapse min-w-[900px] lg:min-w-full">
+        <table className="clinic-table w-full text-left border-collapse min-w-[900px] lg:min-w-full">
           <thead>
             <tr className="bg-fnh-navy text-white">
               <th
                 className={cn(
-                  "px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide sm:sticky sm:left-0 sm:z-20 bg-fnh-navy sm:shadow-[2px_0_5px_rgba(0,0,0,0.1)]",
+                  "px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide sm:sticky sm:left-0 sm:z-20 bg-fnh-navy sm:shadow-[2px_0_5px_rgba(0,0,0,0.1)]",
                   USER_COL_WIDTH
                 )}
               >
                 User
               </th>
-              <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[140px]">
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[140px]">
                 Action
               </th>
-              <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide">
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide">
                 Description
               </th>
-              <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[120px]">
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[120px]">
                 Entity
               </th>
-              <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[160px]">
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[190px]">
                 Timestamp
               </th>
-              <th className="px-4 py-3 sm:px-6 sm:py-4 text-xs font-semibold uppercase tracking-wide w-[50px]" />
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide w-[50px]" />
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -149,7 +145,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 {/* User Column */}
                 <td
                   className={cn(
-                    "px-3 py-2.5 sm:px-4 sm:py-3 sm:sticky sm:left-0 sm:z-10 bg-white group-hover:bg-slate-50 transition-colors sm:shadow-[2px_0_5px_rgba(0,0,0,0.02)]",
+                    "px-3 py-3 sm:px-4 sm:py-3.5 sm:sticky sm:left-0 sm:z-10 bg-white group-hover:bg-slate-50 transition-colors sm:shadow-[2px_0_5px_rgba(0,0,0,0.02)]",
                     USER_COL_WIDTH
                   )}
                 >
@@ -179,7 +175,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 </td>
 
                 {/* Action Column: readable label, raw code kept in title */}
-                <td className="px-3 py-2.5 sm:px-4 sm:py-3">
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
                   <span title={log.action} className="inline-flex">
                     <StatusBadge
                       status={log.action}
@@ -190,7 +186,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 </td>
 
                 {/* Description Column */}
-                <td className="px-3 py-2.5 sm:px-4 sm:py-3">
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
                   <div className="max-w-[320px]">
                     <p className="text-xs text-slate-700 font-medium">
                       {log.description || "No description"}
@@ -208,7 +204,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 </td>
 
                 {/* Entity Column */}
-                <td className="px-3 py-2.5 sm:px-4 sm:py-3">
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
                   {log.entityType ? (
                     <div className="space-y-0.5">
                       <p className="text-xs font-semibold text-slate-700">
@@ -228,20 +224,15 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 </td>
 
                 {/* Timestamp Column */}
-                <td className="px-3 py-2.5 sm:px-4 sm:py-3">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1 text-xs font-semibold text-slate-700 whitespace-nowrap">
-                      <Clock className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400 shrink-0" />
-                      {formatDateTime(log.timestamp)}
-                    </div>
-                    <p className="text-xs text-slate-500 font-medium ml-4 sm:ml-4.5">
-                      {formatYear(log.timestamp)}
-                    </p>
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-700">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    {formatDateTime(log.timestamp)}
                   </div>
                 </td>
 
                 {/* Arrow Column */}
-                <td className="px-4 py-3 sm:px-6 sm:py-4">
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
                   <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 group-hover:text-fnh-navy transition-colors" />
                 </td>
               </tr>

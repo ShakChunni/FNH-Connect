@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TableTitle } from "@/components/ui/TableParts";
 import { ClientPortal } from "@/components/ui/ClientPortal";
 
 // Modular Components
@@ -217,10 +218,7 @@ const PathologyManagement = React.memo(() => {
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-3 py-2.5 sm:px-4">
-                    <h2 className="text-sm font-semibold text-slate-900">Patient records</h2>
-                    <p className="text-xs text-slate-600">Select a patient’s name to open their overview.</p>
-                  </div>
+                  <TableTitle title="Patient records" hint="Select a patient’s name to open their overview." />
                   <PatientTable
                     tableData={tableData}
                     isLoading={isInitialLoading}

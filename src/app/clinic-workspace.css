@@ -410,3 +410,28 @@ html.clinic-ui, html.clinic-ui > body { background: var(--clinic-frame); }
     translate: 0 4px;
   }
 }
+
+/* Data tables: a line between rows and a portal tint on the row being read. */
+@utility clinic-table {
+  & > tbody > tr {
+    border-color: var(--color-slate-200);
+  }
+
+  & > tbody > tr:not(:first-child) > td {
+    border-top: 1px solid var(--color-slate-200);
+  }
+
+  & > tbody > tr > td {
+    transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+
+  @media (hover: hover) {
+    & > tbody > tr:hover > td {
+      background-color: var(--clinic-soft);
+    }
+
+    & > tbody > tr:hover > td:first-child {
+      box-shadow: inset 3px 0 0 var(--clinic-accent);
+    }
+  }
+}

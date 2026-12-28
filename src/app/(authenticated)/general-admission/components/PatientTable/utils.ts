@@ -15,8 +15,9 @@ export function getTableHeaders(): TableHeader[] {
     { key: "departmentName", label: "Department" },
     { key: "doctorName", label: "Doctor" },
     { key: "status", label: "Status" },
-    { key: "grandTotal", label: "Total (BDT)" },
-    { key: "dueAmount", label: "Due (BDT)" },
+    { key: "grandTotal", label: "Total" },
+    { key: "paidAmount", label: "Paid" },
+    { key: "dueAmount", label: "Due" },
     { key: "dateAdmitted", label: "Admitted" },
   ];
 }

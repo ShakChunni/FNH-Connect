@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { PatientNameButton, tableAction } from "@/components/ui/TableParts";
 import { Edit2, FileText, Printer, Beaker, UserCheck, CheckCircle, XCircle } from "lucide-react";
 import { InfertilityPatientData } from "../../../types";
 import { TableHeader, formatDate } from "../utils";
@@ -41,21 +42,21 @@ const TableRow: React.FC<TableRowProps> = ({
   const { showNotification } = useNotification();
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[120px] min-w-[120px]";
+  const SECOND_COL_WIDTH = "w-[290px] min-w-[290px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses =
-      "px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4 text-xs text-slate-900 whitespace-nowrap transition-colors";
+      "px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4 text-[13px] text-slate-900 whitespace-nowrap transition-colors";
 
     if (headerIndex === 0) {
-      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-white`;
     }
     if (headerIndex === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${SECOND_COL_WIDTH}`;
     }
     if (headerIndex === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[180px] lg:bg-slate-50/95 group-hover:lg:bg-slate-100`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[60px] lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
     }
     return baseClasses;
   };
@@ -94,7 +95,7 @@ const TableRow: React.FC<TableRowProps> = ({
         }}
         aria-label="Edit patient"
         title="Edit patient"
-        className="flex h-9 w-9 items-center justify-center rounded-lg bg-fnh-blue text-white hover:bg-fnh-blue-dark transition-colors cursor-pointer"
+        className={tableAction.accent}
       >
         <Edit2 size={16} />
       </button>
@@ -103,7 +104,7 @@ const TableRow: React.FC<TableRowProps> = ({
         onClick={handlePrint}
         aria-label="Print case report"
         title="Print Case Report"
-        className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+        className={tableAction.soft}
       >
         <FileText size={16} />
       </button>
@@ -185,24 +186,21 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "patientFullName":
         return (
-          <div
-            className="font-medium cursor-pointer group/name"
-            onClick={onClick}
-          >
-            <div className="text-slate-900 group-hover/name:text-clinic-ink transition-colors flex items-center gap-2">
-              {row.patientFullName}
+          <div className="font-medium">
+            <PatientNameButton name={row.patientFullName} onClick={onClick} />
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <span>
+                {row.patientGender || "Female"}
+                {row.patientAge ? `, ${row.patientAge}y` : ""}
+                {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
+              </span>
+              {(row.testCount ?? 0) > 0 ? (
+                <div className="inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-xs font-semibold text-clinic-ink">
+                  <Beaker size={10} />
+                  {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
+                </div>
+              ) : null}
             </div>
-            <div className="text-xs text-slate-500 leading-none mt-0.5">
-              {row.patientGender || "Female"}{" "}
-              {row.patientAge ? `, ${row.patientAge}y` : ""}
-              {row.bloodGroup ? ` • ${row.bloodGroup}` : ""}
-            </div>
-            {(row.testCount ?? 0) > 0 ? (
-              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-clinic-soft px-1.5 py-0.5 text-xs font-semibold text-clinic-ink">
-                <Beaker size={10} />
-                {row.testCount} {row.testCount === 1 ? "investigation" : "investigations"}
-              </div>
-            ) : null}
           </div>
         );
 
@@ -386,7 +384,7 @@ const TableRow: React.FC<TableRowProps> = ({
         renderCard()
       ) : (
         <tr
-          className="hover:bg-slate-50 transition-colors cursor-pointer group"
+          className="group cursor-pointer"
           onClick={onClick}
         >
           {headers.map((header, headerIndex) => (

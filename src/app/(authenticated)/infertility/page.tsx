@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TableTitle } from "@/components/ui/TableParts";
 import { motion } from "framer-motion";
 import { ClientPortal } from "@/components/ui/ClientPortal";
 import { SPRING } from "@/lib/motion";
@@ -310,16 +311,19 @@ const InfertilityManagement = React.memo(() => {
                     onRetry={() => void refetchPatients()}
                   />
                 ) : (
-                  <PatientTable
-                    tableData={normalizedPatientData}
-                    isLoading={isPatientsInitialLoading}
-                    onEdit={actions.openEditModal}
-                    onEditInvestigation={handleEditInvestigation}
-                    onOrderInvestigation={handleOrderInvestigation}
-                    onSetAdmitted={handleSetAdmitted}
-                    isStatusUpdating={isUpdatingPatientStatus}
-                    startIndex={startIndex}
-                  />
+                  <>
+                    <TableTitle title="HSI patient records" hint="Select a patient’s name to open their overview." />
+                    <PatientTable
+                      tableData={normalizedPatientData}
+                      isLoading={isPatientsInitialLoading}
+                      onEdit={actions.openEditModal}
+                      onEditInvestigation={handleEditInvestigation}
+                      onOrderInvestigation={handleOrderInvestigation}
+                      onSetAdmitted={handleSetAdmitted}
+                      isStatusUpdating={isUpdatingPatientStatus}
+                      startIndex={startIndex}
+                    />
+                  </>
                 )
               ) : isTestsError && !testsResult ? (
                 <LoadError
@@ -327,12 +331,15 @@ const InfertilityManagement = React.memo(() => {
                   onRetry={() => void refetchTests()}
                 />
               ) : (
-                <InvestigationsTable
-                  tableData={testsResult?.data || []}
-                  isLoading={isTestsInitialLoading}
-                  onEdit={handleEditInvestigation}
-                  startIndex={startIndex}
-                />
+                <>
+                  <TableTitle title="Investigation records" hint="Select a patient’s name to open their overview." />
+                  <InvestigationsTable
+                    tableData={testsResult?.data || []}
+                    isLoading={isTestsInitialLoading}
+                    onEdit={handleEditInvestigation}
+                    startIndex={startIndex}
+                  />
+                </>
               )}
             </div>
 

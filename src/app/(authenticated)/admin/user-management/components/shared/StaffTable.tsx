@@ -32,7 +32,7 @@ const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
   const { openModal } = useUIStore();
 
   return (
-    <div className="relative">
+    <div className="relative flex shrink-0 justify-end">
       <button
         ref={btnRef}
         type="button"
@@ -155,7 +155,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
         </p>
         <button
           onClick={onAddStaff}
-          className="inline-flex items-center gap-2 h-10 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center gap-2 h-10 px-4 bg-clinic hover:bg-clinic-hover text-white rounded-xl transition-colors shadow-sm text-xs font-semibold cursor-pointer"
         >
           <UserPlus className="w-3.5 h-3.5" />
           <span>Add Staff</span>
@@ -179,7 +179,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
         </div>
         <button
           onClick={onAddStaff}
-          className="inline-flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 h-10 px-3 sm:px-4 bg-clinic hover:bg-clinic-hover text-white rounded-xl transition-colors shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
         >
           <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>Add Staff</span>
@@ -189,7 +189,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full">
+          <table className="clinic-table w-full">
             <thead>
               <tr className="bg-fnh-navy text-white">
                 <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide">
@@ -216,7 +216,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
               {staff.map((s) => (
                 <tr
                   key={s.id}
-                  className="border-b border-slate-50 hover:bg-slate-50 transition-colors"
+                  className="group"
                 >
                   <td className="px-4 py-3">
                     <p className="text-sm font-bold text-slate-900">

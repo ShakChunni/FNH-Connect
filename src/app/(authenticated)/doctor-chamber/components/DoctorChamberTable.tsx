@@ -1,6 +1,7 @@
 "use client";
 
 import { Edit2, Eye, FileText, Printer } from "lucide-react";
+import { PatientNameButton, tableAction } from "@/components/ui/TableParts";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import { useNotification } from "@/hooks/useNotification";
 import { printErrorMessage } from "@/lib/printPreview";
@@ -28,9 +29,6 @@ const headings = [
   "Visit Date",
   "Actions",
 ];
-
-const actionButtonClassName =
-  "flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-50";
 
 function formatVisitDate(value: string): string {
   return new Date(value).toLocaleString("en-BD", {
@@ -71,10 +69,10 @@ export default function DoctorChamberTable({
 
   const renderActions = (visit: DoctorChamberVisitRecord) => (
     <div className="flex items-center gap-1.5">
-      <button type="button" onClick={() => onView(visit)} className={actionButtonClassName} title="View chamber patient" aria-label="View chamber patient"><Eye size={16} /></button>
-      <button type="button" onClick={() => onEdit(visit)} className={actionButtonClassName} title="Edit chamber patient" aria-label="Edit chamber patient"><Edit2 size={16} /></button>
-      <button type="button" onClick={() => void print("form", visit)} className={actionButtonClassName} title="Print chamber form" aria-label="Print chamber form"><FileText size={16} /></button>
-      <button type="button" onClick={() => void print("receipt", visit)} className={actionButtonClassName} title="Print receipt" aria-label="Print receipt"><Printer size={16} /></button>
+      <button type="button" onClick={() => onView(visit)} className={tableAction.soft} title="View chamber patient" aria-label="View chamber patient"><Eye size={16} /></button>
+      <button type="button" onClick={() => onEdit(visit)} className={tableAction.primary} title="Edit chamber patient" aria-label="Edit chamber patient"><Edit2 size={16} /></button>
+      <button type="button" onClick={() => void print("form", visit)} className={tableAction.soft} title="Print chamber form" aria-label="Print chamber form"><FileText size={16} /></button>
+      <button type="button" onClick={() => void print("receipt", visit)} className={tableAction.soft} title="Print receipt" aria-label="Print receipt"><Printer size={16} /></button>
     </div>
   );
 
@@ -145,19 +143,19 @@ export default function DoctorChamberTable({
       </div>
 
       <div className="hidden w-full overflow-x-auto overflow-y-auto md:block" style={{ maxHeight: "600px" }} {...tableContainerProps}>
-        <table className="divide-y divide-slate-200 md:min-w-[900px]">
+        <table className="clinic-table w-full min-w-[900px] divide-y divide-slate-200">
           <thead className="sticky top-0 z-20 bg-fnh-navy">
             <tr>{headings.map((heading) => <th key={heading} className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-white sm:px-3 sm:py-3 md:px-4 md:py-4">{heading}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-200 bg-white">
             {visits.map((visit, index) => (
-              <tr key={visit.id} className="group transition-colors hover:bg-slate-50">
-                <td className="whitespace-nowrap px-2 py-2 text-xs font-semibold text-fnh-navy tabular-nums sm:px-3 sm:py-3 md:px-4 md:py-4">{startIndex + index + 1}</td>
-                <td className="whitespace-nowrap px-2 py-2 text-xs sm:px-3 sm:py-3 md:px-4 md:py-4"><button type="button" onClick={() => onView(visit)} className="cursor-pointer font-mono text-fnh-navy tabular-nums hover:text-fnh-blue hover:underline">{visit.visitNumber}</button></td>
-                <td className="px-2 py-2 text-xs sm:px-3 sm:py-3 md:px-4 md:py-4"><button type="button" onClick={() => onView(visit)} className="cursor-pointer text-left"><span className="block font-medium text-slate-900 transition-colors hover:text-fnh-blue">{visit.patientFullName}</span><span className="mt-0.5 block text-xs leading-none text-slate-500">{visit.patientGender || "Gender not recorded"}</span></button></td>
-                <td className="whitespace-nowrap px-2 py-2 text-xs text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{visit.patientPhoneNumber || "N/A"}</td>
-                <td className="whitespace-nowrap px-2 py-2 text-xs text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{visit.doctorName}</td>
-                <td className="whitespace-nowrap px-2 py-2 text-xs text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{formatVisitDate(visit.visitDate)}</td>
+              <tr key={visit.id} className="group">
+                <td className="whitespace-nowrap px-2 py-2 text-[13px] font-semibold text-fnh-navy tabular-nums sm:px-3 sm:py-3 md:px-4 md:py-4">{startIndex + index + 1}</td>
+                <td className="whitespace-nowrap px-2 py-2 text-[13px] sm:px-3 sm:py-3 md:px-4 md:py-4"><button type="button" onClick={() => onView(visit)} className="cursor-pointer font-mono text-fnh-navy tabular-nums hover:text-fnh-blue hover:underline">{visit.visitNumber}</button></td>
+                <td className="px-2 py-2 text-[13px] sm:px-3 sm:py-3 md:px-4 md:py-4"><PatientNameButton name={visit.patientFullName} onClick={() => onView(visit)} /><span className="block text-xs leading-none text-slate-500">{visit.patientGender || "Gender not recorded"}</span></td>
+                <td className="whitespace-nowrap px-2 py-2 text-[13px] text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{visit.patientPhoneNumber || "N/A"}</td>
+                <td className="whitespace-nowrap px-2 py-2 text-[13px] text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{visit.doctorName}</td>
+                <td className="whitespace-nowrap px-2 py-2 text-[13px] text-slate-700 sm:px-3 sm:py-3 md:px-4 md:py-4">{formatVisitDate(visit.visitDate)}</td>
                 <td className="whitespace-nowrap px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4">{renderActions(visit)}</td>
               </tr>
             ))}

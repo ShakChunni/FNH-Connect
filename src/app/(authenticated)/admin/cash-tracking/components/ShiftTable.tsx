@@ -80,7 +80,7 @@ const ShiftTable: React.FC<ShiftTableProps> = ({
         ))}
       </ul>}
       {shifts.length > 0 && <div className="hidden w-full overflow-x-auto @[52rem]:block">
-        <table className="w-full border-collapse text-left">
+        <table className="clinic-table w-full border-collapse text-left">
           <thead>
             <tr className="bg-fnh-navy text-white">
               <th

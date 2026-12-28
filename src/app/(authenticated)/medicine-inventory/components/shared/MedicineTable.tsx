@@ -140,25 +140,25 @@ const MedicineTable: React.FC = () => {
 
   const renderDesktopTable = (rows: Medicine[]) => (
     <div className="hidden md:block overflow-x-auto">
-      <table className="w-full">
+      <table className="clinic-table w-full">
         <thead>
           <tr className="bg-fnh-navy text-white">
-            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Medicine Name
             </th>
-            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Group
             </th>
-            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Strength
             </th>
-            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-left whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Form
             </th>
-            <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-right whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Stock
             </th>
-            <th className="text-center px-6 py-3 text-xs font-semibold uppercase tracking-wide">
+            <th className="text-center whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
               Status
             </th>
           </tr>
@@ -175,7 +175,7 @@ const MedicineTable: React.FC = () => {
                 className="hover:bg-slate-50 transition-colors cursor-pointer"
                 onClick={() => openModal("editMedicine", { medicine })}
               >
-                <td className="px-6 py-3.5">
+                <td className="px-4 py-3.5">
                   <div>
                     <p className="text-sm font-bold text-slate-900">
                       {getMedicineDisplayName(medicine)}
@@ -187,7 +187,7 @@ const MedicineTable: React.FC = () => {
                     )}
                   </div>
                 </td>
-                <td className="px-6 py-3.5">
+                <td className="px-4 py-3.5">
                   <button
                     type="button"
                     onClick={(event) => {
@@ -202,13 +202,13 @@ const MedicineTable: React.FC = () => {
                     {groupName}
                   </button>
                 </td>
-                <td className="px-6 py-3.5 text-sm text-slate-600">
+                <td className="px-4 py-3.5 text-sm text-slate-600">
                   {medicine.strength || "—"}
                 </td>
-                <td className="px-6 py-3.5 text-sm text-slate-600">
+                <td className="px-4 py-3.5 text-sm text-slate-600">
                   {medicine.dosageForm || "—"}
                 </td>
-                <td className="px-6 py-3.5 text-right">
+                <td className="px-4 py-3.5 text-right">
                   <span
                     className={`text-sm font-bold tabular-nums ${
                       isLowStock ? "text-red-700" : "text-slate-900"
@@ -217,7 +217,7 @@ const MedicineTable: React.FC = () => {
                     {formatNumber(medicine.currentStock)}
                   </span>
                 </td>
-                <td className="px-6 py-3.5 text-center">
+                <td className="px-4 py-3.5 text-center">
                   {isLowStock ? (
                     <StatusBadge
                       status="Low Stock"

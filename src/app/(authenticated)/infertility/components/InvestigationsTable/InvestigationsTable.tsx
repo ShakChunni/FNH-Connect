@@ -106,13 +106,13 @@ const InvestigationsTable: React.FC<InvestigationsTableProps> = ({
   };
 
   const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[100px] min-w-[100px]";
+  const SECOND_COL_WIDTH = "w-[160px] min-w-[160px]";
   const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
 
   // Header cells: FNH navy (themed per portal), white text
   const getHeaderClasses = (header: TableHeader, index: number) => {
     const baseClasses = `
-      px-2 py-2 sm:px-3 sm:py-3 md:px-4 md:py-4
+      px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4
       text-left text-xs font-semibold uppercase tracking-wide text-white
       bg-fnh-navy
       transition-colors
@@ -130,14 +130,14 @@ const InvestigationsTable: React.FC<InvestigationsTableProps> = ({
       return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[60px] lg:bg-fnh-navy`;
     }
     if (index === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[160px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[220px] lg:bg-fnh-navy`;
     }
     return baseClasses;
   };
 
   return (
     <>
-      <div className="bg-white rounded-xl sm:rounded-2xl overflow-hidden">
+      <div className="bg-white">
         {/* Table: desktop only, phone cards below md */}
         {isLoading ? (
           <>
@@ -150,7 +150,7 @@ const InvestigationsTable: React.FC<InvestigationsTableProps> = ({
               onMouseMove={dragScroll.onMouseMove}
               onMouseLeave={dragScroll.onMouseLeave}
             >
-              <table className="min-w-full divide-y divide-slate-200">
+              <table className="clinic-table min-w-full divide-y divide-slate-200">
                 <thead className="bg-fnh-navy sticky top-0 z-20">
                   <tr>
                     {headers.map((header, index) => (
@@ -224,7 +224,7 @@ const InvestigationsTable: React.FC<InvestigationsTableProps> = ({
               onMouseMove={dragScroll.onMouseMove}
               onMouseLeave={dragScroll.onMouseLeave}
             >
-              <table className="min-w-full divide-y divide-slate-200">
+              <table className="clinic-table min-w-full divide-y divide-slate-200">
                 <thead className="bg-fnh-navy sticky top-0 z-20">
                   <tr>
                     {headers.map((header, index) => (
