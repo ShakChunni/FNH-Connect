@@ -54,7 +54,7 @@ export const CashTrackerHeader: React.FC<CashTrackerHeaderProps> = ({
     <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
       <div>
         <h2 className="text-base font-semibold tracking-tight text-fnh-navy-dark sm:text-lg">
-          {adminOverview ? "Reception Cash Tracker" : "Cash Tracker"}
+          {adminOverview ? "Staff Cash Tracker" : "Cash Tracker"}
         </h2>
         <p className="flex flex-wrap items-center gap-1 text-xs text-slate-600">
           {ledgerLabel && <span className="font-medium">{ledgerLabel} ·</span>}

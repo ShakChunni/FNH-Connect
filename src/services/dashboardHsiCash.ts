@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatBDT } from "@/lib/timezone";
 import { GENERAL_TO_INFERTILITY_TRANSFER_MARKER } from "@/lib/infertilityTransfer";
-import { summarizeReceptionistCash, type SessionCashStaffContext } from "@/services/sessionCashAccessService";
+import { summarizeStaffCash, type SessionCashStaffContext } from "@/services/sessionCashAccessService";
 import type { PaymentDetail, RefundDetail, ShiftDetailedSummary } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/types";
 
 const label = "HSI Center";
@@ -122,7 +122,7 @@ export async function getDashboardHsiCash(
     shifts: detailed ? reportLines : reportLines.map(({ payments: _payments, refunds: _refunds, ...line }) => line),
     shiftsCount: reportLines.length, staffName: staff.selectedStaffName, selectedStaffId: staff.selectedStaffId,
     canSelectStaff: staff.canSelectStaff, staffOptions: staff.staffOptions, departments: [],
-    receptionistBreakdown: summarizeReceptionistCash(
+    receptionistBreakdown: summarizeStaffCash(
       staff,
       activityLines,
       new Set(shifts.filter(shift => shift.isActive).map(shift => shift.staffId)),

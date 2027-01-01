@@ -28,7 +28,7 @@ import {
 import {
   parseSessionCashStaffId,
   resolveSessionCashStaffContext,
-  summarizeReceptionistCash,
+  summarizeStaffCash,
 } from "@/services/sessionCashAccessService";
 
 interface DepartmentBreakdown {
@@ -511,7 +511,7 @@ export async function GET(request: NextRequest) {
         shiftsCount: shiftSummaries.length,
         departments,
         staffOptions: staffContext.staffOptions,
-        receptionistBreakdown: summarizeReceptionistCash(
+        receptionistBreakdown: summarizeStaffCash(
           staffContext,
           shiftSummaries,
           new Set(shifts.filter(shift => shift.isActive).map(shift => shift.staffId)),

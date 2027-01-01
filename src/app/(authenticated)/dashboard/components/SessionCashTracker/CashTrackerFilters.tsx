@@ -190,7 +190,7 @@ export const CashTrackerFilters: React.FC<CashTrackerFiltersProps> = ({
             currentStaffId={staffId}
             onStaffChange={onStaffSelect}
             disabled={isFetching}
-            placeholder="All receptionists"
+            placeholder="All staff"
             className="w-full"
             dropdownClassName="w-full"
           />

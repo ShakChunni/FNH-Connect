@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import {
   isAdminRole,
+  isReceptionistRole,
   isSystemAdminRole,
   normalizeRole,
-  SystemRole,
 } from "@/lib/roles";
 import type { AuthenticatedUser } from "@/types/auth";
 
@@ -13,7 +13,7 @@ export interface SessionCashStaffOption {
   role: string;
 }
 
-type Receptionist = SessionCashStaffOption & { isActive: boolean };
+type CashStaff = SessionCashStaffOption & { isActive: boolean; isReceptionist: boolean };
 
 export interface SessionCashStaffContext {
   canSelectStaff: boolean;
@@ -21,22 +21,14 @@ export interface SessionCashStaffContext {
   staffIds: number[];
   selectedStaffName: string;
   staffOptions: SessionCashStaffOption[];
-  receptionists: Receptionist[];
+  /** Everyone counted together when no one is selected. */
+  cashStaff: CashStaff[];
 }
 
 export function parseSessionCashStaffId(value: string | null): number | null | undefined {
   if (value === null || value === "all") return null;
   const staffId = Number(value);
   return /^\d+$/.test(value) && staffId > 0 && staffId <= 2_147_483_647 ? staffId : undefined;
-}
-
-function isReceptionistSystemRole(role: string): boolean {
-  const normalizedRole = normalizeRole(role);
-
-  return (
-    normalizedRole === SystemRole.RECEPTIONIST ||
-    normalizedRole === SystemRole.RECEPTIONIST_INFERTILITY
-  );
 }
 
 export async function resolveSessionCashStaffContext(
@@ -54,7 +46,7 @@ export async function resolveSessionCashStaffContext(
       selectedStaffName: staff.fullName,
       staffIds: [staff.id],
       staffOptions: [],
-      receptionists: [],
+      cashStaff: [],
     } : null;
   }
 
@@ -71,16 +63,18 @@ export async function resolveSessionCashStaffContext(
   });
   const systemAdmin = isSystemAdminRole(user.role);
   const staffOptions: SessionCashStaffOption[] = [];
-  const receptionists: Receptionist[] = [];
+  const cashStaff: CashStaff[] = [];
   for (const member of staff) {
     if (!member.user) continue;
     const { id, fullName } = member;
     const role = normalizeRole(member.user.role);
     const isActive = member.isActive && member.user.isActive;
-    if (isReceptionistSystemRole(role)) {
-      // Deactivating a receptionist must not remove their cash from reports.
-      receptionists.push({ id, fullName, role, isActive });
-    } else if (!(isActive && (id === user.staffId || (systemAdmin && isAdminRole(role))))) {
+    if (!isSystemAdminRole(role)) {
+      // Anyone can take cash, so every account counts. Deactivating one must not
+      // remove its cash from reports.
+      cashStaff.push({ id, fullName, role, isActive, isReceptionist: isReceptionistRole(role) });
+    } else if (!(isActive && systemAdmin)) {
+      // System admins are left out of the totals. They can only open their own kind.
       continue;
     }
     staffOptions.push({ id, fullName, role: isActive ? member.role : `${member.role} (inactive)` });
@@ -92,14 +86,18 @@ export async function resolveSessionCashStaffContext(
   return {
     canSelectStaff: true,
     selectedStaffId: selectedStaff?.id ?? null,
-    selectedStaffName: selectedStaff?.fullName ?? "All receptionists",
-    staffIds: selectedStaff ? [selectedStaff.id] : receptionists.map(member => member.id),
+    selectedStaffName: selectedStaff?.fullName ?? "All staff",
+    staffIds: selectedStaff ? [selectedStaff.id] : cashStaff.map(member => member.id),
     staffOptions,
-    receptionists: selectedStaff ? [] : receptionists,
+    cashStaff: selectedStaff ? [] : cashStaff,
   };
 }
 
-export function summarizeReceptionistCash(
+/**
+ * One row for each person. Receptionists are always listed; everyone else appears
+ * once they take or refund money, or admit a patient, in the period.
+ */
+export function summarizeStaffCash(
   staff: SessionCashStaffContext,
   shifts: { staffId: number; totalCollected: number; totalRefunded: number; transactionCount: number }[],
   openStaffIds: Set<number>,
@@ -113,9 +111,9 @@ export function summarizeReceptionistCash(
     row.transactionCount += shift.transactionCount;
     totals.set(shift.staffId, row);
   }
-  return staff.receptionists
-    .filter(member => member.isActive || totals.has(member.id) || openStaffIds.has(member.id) ||
-      admittingStaffIds.has(member.id))
+  return staff.cashStaff
+    .filter(member => totals.has(member.id) || admittingStaffIds.has(member.id) ||
+      (member.isReceptionist && (member.isActive || openStaffIds.has(member.id))))
     .map(({ id, fullName, isActive }) => {
       const total = totals.get(id) ?? { totalCollected: 0, totalRefunded: 0, transactionCount: 0 };
       return {

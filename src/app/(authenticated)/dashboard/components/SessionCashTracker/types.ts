@@ -82,7 +82,7 @@ export interface SessionCashData {
   canSelectStaff?: boolean;
 }
 
-export interface ReceptionistCashRow {
+export interface StaffCashRow {
   id: number;
   fullName: string;
   isActive: boolean;

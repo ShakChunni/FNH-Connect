@@ -20,7 +20,7 @@ import { CashTrackerFilters } from "./CashTrackerFilters";
 import { CashTrackerSummary } from "./CashTrackerSummary";
 import { CashTrackerBreakdown } from "./CashTrackerBreakdown";
 import { CashTrackerShifts } from "./CashTrackerShifts";
-import { AdminCashTotals, ReceptionistCashBreakdown } from "./AdminCashOverview";
+import { AdminCashTotals, StaffCashBreakdown } from "./AdminCashOverview";
 import { generateSessionCashReport } from "./generateCashReport";
 import { generateDetailedCashReport } from "./generateDetailedCashReport";
 import type { CashLedger, DetailedCashReportData, SessionCashReportData } from "./types";
@@ -47,7 +47,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
   };
   const { data, isFetching, isPlaceholderData, isError, error, refetch } = useSessionCashData(options, user);
   const showSkeleton = dashboardLoading || (isFetching && !data);
-  const isReceptionOverview = canSelectStaff && data?.canSelectStaff && data.selectedStaffId === null;
+  const isStaffOverview = canSelectStaff && data?.canSelectStaff && data.selectedStaffId === null;
   const errorMessage = isAxiosError(error) && typeof error.response?.data?.error === "string"
     ? error.response.data.error : "Could not load this ledger. Try again.";
 
@@ -154,7 +154,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
 
       {canSelectStaff && options.staffId !== null && (
         <button type="button" onClick={() => filters.setStaffId(null)} className="mb-3 inline-flex min-h-8 items-center gap-1.5 self-start rounded-lg px-1 text-xs font-semibold text-teal-800 hover:underline">
-          <ArrowLeft aria-hidden size={14} /> Back to all receptionists
+          <ArrowLeft aria-hidden size={14} /> Back to all staff
         </button>
       )}
 
@@ -191,11 +191,11 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
               <p><strong>৳{data.transferNet.toLocaleString("en-BD", { maximumFractionDigits: 2 })} net moved from General.</strong> Already reflected above.</p>
             </div>
           )}
-          {!isReceptionOverview && data.transactionCount === 0 && data.totalRefunded === 0 && (
+          {!isStaffOverview && data.transactionCount === 0 && data.totalRefunded === 0 && (
             <p className="mb-3 text-xs text-slate-600">No {ledgerLabel} collections or refunds for this staff member and period.</p>
           )}
-          {isReceptionOverview ? (
-            <ReceptionistCashBreakdown rows={data.receptionistBreakdown} showAdmitted={!isHsi} onSelect={filters.setStaffId} />
+          {isStaffOverview ? (
+            <StaffCashBreakdown rows={data.receptionistBreakdown} showAdmitted={!isHsi} onSelect={filters.setStaffId} />
           ) : (
             <CashTrackerShifts key={`${ledger}-${data.selectedStaffId}`} shifts={data.shifts} />
           )}

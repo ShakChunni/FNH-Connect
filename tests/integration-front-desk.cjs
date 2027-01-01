@@ -73,9 +73,9 @@ async function main() {
   assert.equal(ordered.data.infertilityTest.id, retried.data.infertilityTest.id);
   assert.equal(await db.infertilityTest.count({ where: { infertilityPatientId: caseId } }), 2);
   assert.equal(await db.infertilityPayment.count({ where: { collectedById: actor.staffId } }), 2);
-  const emptyScope = (await expect(await g("/api/dashboard/session-cash?ledger=hsi"), 200)).data;
-  assert.equal(emptyScope.netCash, 0, "an empty receptionist roster must not fall back to admin cash");
-  assert.deepEqual(emptyScope.receptionistBreakdown, []);
+  const adminOnly = (await expect(await g("/api/dashboard/session-cash?ledger=hsi"), 200)).data;
+  assert.equal(adminOnly.netCash, 120, "money taken by an admin is counted");
+  assert.deepEqual(adminOnly.receptionistBreakdown.map(row => [row.id, row.netCash]), [[actor.staffId, 120]]);
   const refused = await expect(await g(savePath, "POST", input), 403);
   assert.equal(refused.reason, "portal_required");
   assert.match(refused.error, /Open the matching portal/);
@@ -166,6 +166,8 @@ async function main() {
   const secondClerk = await session("receptionist", "general", "Synthetic Former Reception");
   const systemAdmin = await session("system-admin", "general");
   await createPath(150, generalClerk, clerk.actor.staffId);
+  await createPath(70, (...args) => systemAdmin.request("general", ...args), systemAdmin.actor.staffId);
+  const idleAdmin = await session("admin", "general", "Synthetic Idle Admin");
   await createPath(210, (...args) => secondClerk.request("general", ...args), secondClerk.actor.staffId);
   await db.user.update({ where: { id: secondClerk.actor.id }, data: { isActive: false } });
   const clerkShift = await db.shift.findFirstOrThrow({ where: { staffId: clerk.actor.staffId, isActive: true } });
@@ -185,14 +187,16 @@ async function main() {
   for (const send of [g, (...args) => systemAdmin.request("general", ...args)]) {
     const all = (await expect(await send(dashboardPath), 200)).data;
     assert.equal(all.selectedStaffId, null);
-    assert.equal(all.staffName, "All receptionists");
+    assert.equal(all.staffName, "All staff");
     assert.equal(all.periodLabel, "Today");
-    assert.equal(all.totalCollected, 360, "aggregate must exclude admin's own takings");
+    assert.equal(all.totalCollected, 440, "admin takings count; system admin takings do not");
     assert.equal(all.totalRefunded, 15, "midnight is inclusive; previous day is not");
-    assert.equal(all.netCash, 345);
-    assert.equal(all.transactionCount, 2);
+    assert.equal(all.netCash, 425);
+    assert.equal(all.transactionCount, 3);
     const rows = new Map(all.receptionistBreakdown.map(row => [row.id, row]));
-    assert.deepEqual([...rows.keys()].sort(), [clerk.actor.staffId, specialist.actor.staffId, secondClerk.actor.staffId].sort());
+    assert.deepEqual([...rows.keys()].sort(), [actor.staffId, clerk.actor.staffId, specialist.actor.staffId, secondClerk.actor.staffId].sort());
+    assert.equal(rows.get(actor.staffId).netCash, 80);
+    assert.equal(rows.has(idleAdmin.actor.staffId), false, "an admin who took no cash is not listed");
     assert.equal(rows.get(clerk.actor.staffId).netCash, 135);
     assert.equal(rows.get(clerk.actor.staffId).hasOpenShift, true);
     assert.equal(rows.get(secondClerk.actor.staffId).isActive, false);
@@ -200,15 +204,15 @@ async function main() {
     assert.equal(rows.get(specialist.actor.staffId).netCash, 0);
     const generalDetail = (await expect(await send(dashboardPath + "/detailed?staffId=all"), 200)).data;
     assert.equal(generalDetail.netCash, all.netCash);
-    assert.deepEqual(generalDetail.shifts.map(shift => shift.staffName).sort(), ["Synthetic Former Reception", "Synthetic General Reception"]);
+    assert.deepEqual(generalDetail.shifts.map(shift => shift.staffName).sort(), ["Synthetic Former Reception", "Synthetic General Reception", "Synthetic Operator"]);
     const hsiAll = (await expect(await send(dashboardPath + "?ledger=hsi"), 200)).data;
-    assert.equal(hsiAll.netCash, 200);
-    assert.equal(hsiAll.transferNet, 0, "a transferred admin receipt remains in their individual report");
+    assert.equal(hsiAll.netCash, 595);
+    assert.equal(hsiAll.transferNet, 275, "money moved to HSI is counted under the person who collected it");
     assert.equal(hsiAll.receptionistBreakdown.find(row => row.id === specialist.actor.staffId).netCash, 200);
     assert.equal(hsiAll.receptionistBreakdown.find(row => row.id === specialist.actor.staffId).hasOpenShift, true);
     const hsiDetail = (await expect(await send(dashboardPath + "/detailed?ledger=hsi"), 200)).data;
     assert.equal(hsiDetail.netCash, hsiAll.netCash);
-    assert.equal(hsiDetail.shifts[0].staffName, "Synthetic HSI Reception");
+    assert.ok(hsiDetail.shifts.some(shift => shift.staffName === "Synthetic HSI Reception"));
   }
 
   const individual = (await expect(await g(dashboardPath + "?staffId=" + secondClerk.actor.staffId), 200)).data;
@@ -249,7 +253,7 @@ async function main() {
   const board = (await expect(await g("/api/dashboard"), 200)).data;
   const groups = new Map(board.workload.map(item => [item.source, item]));
   assert.deepEqual(Array.from(groups, ([source, value]) => [source, value.today]), [
-    ["admissions", 1], ["pathology", 3], ["chamber", 1], ["hsi", 4],
+    ["admissions", 1], ["pathology", 4], ["chamber", 1], ["hsi", 4],
   ]);
   assert.equal(groups.get("admissions").recent[0].status, "discharge-logged");
   assert.equal(groups.get("admissions").recent[1].status, "recorded", "an older open admission is just a logged admission");
@@ -442,7 +446,7 @@ async function main() {
   });
 
   console.log("Validated transaction rollback, concurrent and later replays, receipt lookup, stale transfer protection, archive retention, separate ledgers, and denied-request guidance.");
-  console.log("Validated admin-only receptionist totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
+  console.log("Validated admin-only staff totals and reports, staff drill-down, inactive accounts, Bangladesh day boundaries, and non-admin isolation.");
   console.log("Validated the dashboard workload, activity categories, migrated receipt handling, day boundaries, and role-scoped registration counts.");
   console.log("Validated server-side cash pagination, stable order, full filtered totals, decimal variance, transfer exclusion, and role restrictions.");
   console.log("Validated admission, pathology and HSI bill edits: collection, stale and concurrent saves, overpayment, refund, cancel, and cent rounding.");

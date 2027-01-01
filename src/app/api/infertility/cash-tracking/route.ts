@@ -84,6 +84,8 @@ export async function GET(request: NextRequest) {
     const filters = {
       ...validation.data,
       staffId: canSelectStaff ? validation.data.staffId : user.staffId,
+      // Same rule as the other cash pages: all staff except system admins.
+      excludeSystemAdmin: canSelectStaff && !validation.data.staffId,
     };
 
     const [shifts, summary, staff] = await Promise.all([

@@ -11,7 +11,7 @@ import type {
   CustomDateRange,
   CashTrackerStaffOption,
   CashLedger,
-  ReceptionistCashRow,
+  StaffCashRow,
 } from "../components/SessionCashTracker/types";
 import { formatCalendarDateISO } from "@/lib/timezone";
 
@@ -36,7 +36,7 @@ export interface SessionCashDataResult extends SessionCashData {
   shifts: ShiftSummary[];
   selectedStaffId: number | null;
   canSelectStaff: boolean;
-  receptionistBreakdown: ReceptionistCashRow[];
+  receptionistBreakdown: StaffCashRow[];
 }
 
 export function sessionCashParams({
