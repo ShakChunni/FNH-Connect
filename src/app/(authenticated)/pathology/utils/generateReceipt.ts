@@ -28,7 +28,7 @@ async function buildPathologyReceipt(data: PathologyPatientData, printedBy: stri
     number: `#${data.testNumber}`,
     date: formatBDT(data.testDate, "d MMM yyyy, hh:mm a"),
     fields: [
-      { label: "Patient", value: data.patientFullName },
+      { label: "Patient", value: data.patientFullName, prominent: true },
       { label: "Mobile", value: data.mobileNumber },
       { label: "Age / Gender", value: `${patientAge(data)} / ${data.patientGender || "N/A"}` },
       { label: "Consultant", value: !consultant || consultant.toLowerCase() === "self" ? "Self" : consultant },

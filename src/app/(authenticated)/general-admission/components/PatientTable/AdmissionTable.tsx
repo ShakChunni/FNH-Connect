@@ -202,13 +202,13 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
     setSortConfig({ key, direction });
   };
 
-  const FIRST_COL_WIDTH = "w-[48px] min-w-[48px]";
-  const SECOND_COL_WIDTH = "w-[186px] min-w-[186px]";
-  const THIRD_COL_WIDTH = "w-[184px] min-w-[184px]";
+  const FIRST_COL_WIDTH = "w-[44px] min-w-[44px]";
+  const SECOND_COL_WIDTH = "w-[160px] min-w-[160px]";
+  const THIRD_COL_WIDTH = "w-[172px] min-w-[172px]";
 
   const getHeaderClasses = (header: TableHeader, index: number) => {
     const baseClasses = `
-      px-2 py-2 sm:px-3 sm:py-3 md:px-2.5 md:py-4
+      px-2 py-2 sm:px-3 sm:py-3 md:px-2 md:py-4
       text-left text-xs
       font-semibold text-white uppercase tracking-wide
       bg-fnh-navy
@@ -224,10 +224,10 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
       return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-30 lg:left-0 lg:bg-fnh-navy`;
     }
     if (index === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[48px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[44px] lg:bg-fnh-navy`;
     }
     if (index === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[234px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[204px] lg:bg-fnh-navy`;
     }
     return baseClasses;
   };

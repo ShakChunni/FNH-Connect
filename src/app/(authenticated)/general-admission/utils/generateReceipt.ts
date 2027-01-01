@@ -23,7 +23,7 @@ function patientFields(data: AdmissionPatientData): PdfField[] {
   const age = data.patientAge ? `${data.patientAge} Y` : "N/A";
   const ward = data.ward || "N/A";
   return [
-    { label: "Patient", value: data.patientFullName },
+    { label: "Patient", value: data.patientFullName, prominent: true },
     { label: "Mobile", value: data.patientPhone },
     { label: "Age / Gender", value: `${age} / ${data.patientGender}` },
     { label: "Guardian", value: data.guardianName },

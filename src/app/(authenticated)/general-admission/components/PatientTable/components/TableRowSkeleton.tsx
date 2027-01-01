@@ -15,7 +15,7 @@ const TableRowSkeleton: React.FC<TableRowSkeletonProps> = ({
       {headers.map((header, index) => (
         <td
           key={header.key}
-          className="px-2 py-2 sm:px-3 sm:py-3 md:px-2.5 md:py-4"
+          className="px-2 py-2 sm:px-3 sm:py-3 md:px-2 md:py-4"
         >
           <div
             className={`h-4 bg-slate-200 rounded animate-pulse ${

@@ -32,6 +32,7 @@ async function buildInfertilityTestReceipt(
     fields: [
       {
         label: "Subject",
+        prominent: true,
         value: data.subjectName ? `${data.subjectName} (${data.subjectLabel})` : data.subjectLabel,
       },
       {
@@ -41,7 +42,7 @@ async function buildInfertilityTestReceipt(
           : ageAndGender(data.guardianAge, data.guardianGender),
       },
       { label: "Case #", value: data.caseNumber },
-      { label: "Patient", value: data.patientFullName },
+      { label: "Patient", value: data.patientFullName, prominent: true },
       { label: "Patient Age", value: ageAndGender(data.patientAge, data.patientGender) },
       { label: "Mobile", value: data.mobileNumber },
       { label: "Ordered By", value: data.orderedBy || "Self", span: 3 },

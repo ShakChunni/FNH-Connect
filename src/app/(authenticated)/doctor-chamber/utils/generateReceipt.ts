@@ -18,7 +18,7 @@ const discountLabel = (data: DoctorChamberVisitRecord) =>
 
 function patientFields(data: DoctorChamberVisitRecord): PdfField[] {
   return [
-    { label: "Patient", value: data.patientFullName },
+    { label: "Patient", value: data.patientFullName, prominent: true },
     { label: "Mobile", value: data.patientPhoneNumber },
     { label: "Gender", value: data.patientGender },
     { label: "Doctor", value: data.doctorName },

@@ -32,6 +32,9 @@ export const AdmissionStatusBadge: React.FC<{ status: string }> = ({
   );
 };
 
+/** Slimmer in the table so the money columns fit. Cards on phones keep the full size. */
+const COMPACT = "md:size-8";
+
 interface AdmissionRowActionsProps {
   row: AdmissionPatientData;
   onEdit?: (patient: AdmissionPatientData) => void;
@@ -50,7 +53,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
   const { showNotification } = useNotification();
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 md:gap-1">
       <StatusDropdown
         currentStatus={row.status}
         onStatusChange={(newStatus) => onStatusChange?.(row.id, newStatus)}
@@ -60,7 +63,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => onEdit?.(row)}
-        className={tableAction.primary}
+        className={`${tableAction.primary} ${COMPACT}`}
         title="Edit admission"
         aria-label="Edit admission"
       >
@@ -74,7 +77,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
             showNotification(printErrorMessage(error), "error");
           });
         }}
-        className={tableAction.soft}
+        className={`${tableAction.soft} ${COMPACT}`}
         title="Print Admission Receipt"
         aria-label="Print admission receipt"
       >
@@ -88,7 +91,7 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
             showNotification(printErrorMessage(error), "error");
           });
         }}
-        className={tableAction.soft}
+        className={`${tableAction.soft} ${COMPACT}`}
         title="Print Full Invoice"
         aria-label="Print full invoice"
       >
@@ -117,22 +120,22 @@ const TableRow: React.FC<TableRowProps> = ({
   onStatusChange,
   isStatusUpdating = false,
 }) => {
-  const FIRST_COL_WIDTH = "w-[48px] min-w-[48px]";
-  const SECOND_COL_WIDTH = "w-[186px] min-w-[186px]";
-  const THIRD_COL_WIDTH = "w-[184px] min-w-[184px]";
+  const FIRST_COL_WIDTH = "w-[44px] min-w-[44px]";
+  const SECOND_COL_WIDTH = "w-[160px] min-w-[160px]";
+  const THIRD_COL_WIDTH = "w-[172px] min-w-[172px]";
 
   const getCellClasses = (headerIndex: number) => {
     const baseClasses =
-      "px-2 py-2 sm:px-3 sm:py-3 md:px-2.5 md:py-4 text-[13px] text-slate-900 whitespace-nowrap transition-colors";
+      "px-2 py-2 sm:px-3 sm:py-3 md:px-2 md:py-4 text-[13px] text-slate-900 whitespace-nowrap transition-colors";
 
     if (headerIndex === 0) {
       return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-10 lg:left-0 lg:bg-white`;
     }
     if (headerIndex === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[48px] lg:bg-white`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-10 lg:left-[44px] lg:bg-white`;
     }
     if (headerIndex === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[234px] lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-10 lg:left-[204px] lg:shadow-[1px_0_0_#e2e8f0] lg:bg-white`;
     }
     return baseClasses;
   };
@@ -148,7 +151,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "patientFullName":
         return (
-          <div className="font-medium">
+          <div className="whitespace-normal font-medium">
             <PatientNameButton name={row.patientFullName} onClick={() => onPatientClick?.(row)} />
             <div className="text-xs text-slate-500 leading-none mt-0.5">
               {row.patientGender}
@@ -171,7 +174,7 @@ const TableRow: React.FC<TableRowProps> = ({
 
       case "doctorName":
         return (
-          <div>
+          <div className="min-w-24 max-w-44 whitespace-normal">
             <span className="text-slate-700">{row.doctorName}</span>
             {row.doctorSpecialization && (
               <div className="text-xs text-slate-500">

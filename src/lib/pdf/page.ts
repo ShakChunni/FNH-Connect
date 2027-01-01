@@ -94,12 +94,18 @@ export interface PdfField {
   value: string | number | null | undefined;
   /** Columns to fill, out of three. */
   span?: 1 | 2 | 3;
+  /** Print larger, as large as fits on one line. For the patient's name. */
+  prominent?: boolean;
 }
+
+const VALUE_FONT = 8.5;
+const PROMINENT_FONT = 11;
 
 interface PlacedField {
   x: number;
   valueX: number;
   label: string;
+  fontSize: number;
   lines: string[];
 }
 
@@ -109,7 +115,7 @@ function placeFields(doc: jsPDF, fields: PdfField[], margin: number) {
   const rows: PlacedField[][] = [];
   let column = 3;
 
-  for (const { label, value, span = 1 } of fields) {
+  for (const { label, value, span = 1, prominent } of fields) {
     if (column + span > 3) {
       rows.push([]);
       column = 0;
@@ -119,13 +125,20 @@ function placeFields(doc: jsPDF, fields: PdfField[], margin: number) {
     const x = margin + column * columnWidth;
     const valueX = x + doc.getTextWidth(`${label}: `) + 0.6;
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
     const room = x + columnWidth * span - valueX - 2;
+    const text = String(value ?? "").trim() || "N/A";
+    let fontSize = prominent ? PROMINENT_FONT : VALUE_FONT;
+    doc.setFontSize(fontSize);
+    while (fontSize > VALUE_FONT && doc.getTextWidth(text) > room) {
+      fontSize -= 0.25;
+      doc.setFontSize(fontSize);
+    }
     rows[rows.length - 1].push({
       x,
       valueX,
       label: `${label}:`,
-      lines: doc.splitTextToSize(String(value ?? "").trim() || "N/A", room),
+      fontSize,
+      lines: doc.splitTextToSize(text, room),
     });
     column += span;
   }
@@ -160,7 +173,7 @@ export function drawFields(doc: jsPDF, fields: PdfField[], y: number, margin = 1
         }
         if (field.lines[index] === undefined) continue;
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
+        doc.setFontSize(field.fontSize);
         doc.setTextColor(INK);
         doc.text(field.lines[index], field.valueX, y);
       }
