@@ -126,7 +126,6 @@ async function buildInfertilitySummaryReport(
         "",
       ],
     ],
-    bold: [2],
   });
 
   if (detailed) {
@@ -147,7 +146,6 @@ async function buildInfertilitySummaryReport(
         patient.mobileNumber || "N/A",
         patient.createdAt ? formatBDT(patient.createdAt, "dd/MM/yy") : "N/A",
       ]),
-      bold: [2],
     });
   }
 

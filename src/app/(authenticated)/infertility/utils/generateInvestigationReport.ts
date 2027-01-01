@@ -101,7 +101,6 @@ async function buildInfertilityInvestigationReport(
       ]),
       foot: [[{ content: "TOTAL", colSpan: 7 }, money(revenue), money(collected), money(due)]],
       wrap: [5],
-      bold: [4],
     });
   }
 

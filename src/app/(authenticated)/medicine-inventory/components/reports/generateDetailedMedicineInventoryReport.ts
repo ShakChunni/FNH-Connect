@@ -52,7 +52,6 @@ function purchaseSection(report: PdfReport, input: MedicineReportInput) {
       formatTaka(purchase.totalAmount),
       formatDate(purchase.purchaseDate),
     ]),
-    bold: [2],
   });
 }
 

@@ -70,7 +70,6 @@ async function buildDetailedCashReport(data: DetailedCashReportData) {
         safeText(row.departmentName),
         row.shown,
       ]),
-      bold: [2, 5],
       strongRows: transactions.flatMap((row, rowIndex) => (row.refunded ? [rowIndex] : [])),
     });
   });

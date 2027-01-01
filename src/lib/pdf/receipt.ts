@@ -8,18 +8,9 @@ import {
   measureFields,
   RULE,
   SHADE,
-  SOFT_INK,
   type PdfBrand,
   type PdfField,
 } from "./page";
-
-/**
- * The paper in the printer. A receipt is printed once and fills half an A4 sheet:
- * the top half of an "a4" page, or a whole "a5" page. Bills that are too long for
- * half a sheet use a full A4 page either way.
- */
-export type ReceiptPaper = "a4" | "a5";
-export const RECEIPT_PAPER: ReceiptPaper = "a4";
 
 export interface ReceiptItem {
   name: string;
@@ -55,32 +46,41 @@ export interface ReceiptContent {
   staff: string;
 }
 
-const A4_WIDTH = 210;
+// A receipt is a sideways A5 page, which is half an A4 sheet.
+const PAGE_WIDTH = 210;
+const A5_HEIGHT = 148;
 const A4_HEIGHT = 297;
-const HALF_HEIGHT = A4_HEIGHT / 2;
+/** With less room than this for the items, the details only fit on A4. */
+const LEAST_ROOM = 25;
 const MARGIN = 10;
-const WIDTH = A4_WIDTH - MARGIN * 2;
+const WIDTH = PAGE_WIDTH - MARGIN * 2;
 const GUTTER = 6;
-const HEAD_ROW = 5.4;
-const ITEM_ROW = 4.7;
-const ITEM_LINE = 3.3;
-const TOTAL_ROW = 4.6;
-const TOTALS_WIDTH = 74;
-const FOOTER = 7;
+const HEAD_ROW = 5.8;
+const ITEM_ROW = 5.1;
+const ITEM_LINE = 3.8;
+const TOTAL_ROW = 5;
+const TOTALS_WIDTH = 78;
+const FOOTER = 8;
+const FOOTER_LINE = 3;
+/** Height kept for the tilted DUE stamp. */
+const DUE_STAMP_SPACE = 17;
+const DUE_STAMP_TILT = (4 * Math.PI) / 180;
+/** Two columns are narrower, so their text is a little smaller. */
+const itemFont = (columns: number) => (columns > 1 ? 9 : 9.5);
 
 export const money = (value: number | null | undefined): string =>
   Number(value ?? 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 type Line =
-  | { kind: "head"; section: ReceiptSection; height: number }
+  | { kind: "head"; section: ReceiptSection; height: number; repeated?: boolean }
   | { kind: "item"; section: ReceiptSection; number: number; text: string[]; value: string; height: number };
 
 const columnWidth = (columns: number) => (WIDTH - GUTTER * (columns - 1)) / columns;
 
 function buildLines(doc: jsPDF, sections: ReceiptSection[], columns: number): Line[] {
-  const room = columnWidth(columns) - 8 - 20;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
+  const room = columnWidth(columns) - 8.5 - 17;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(itemFont(columns));
   return sections
     .filter((section) => section.items.length > 0)
     .flatMap((section) => [
@@ -110,7 +110,12 @@ function flow(lines: Line[], height: number): Line[][] {
       columns.push([]);
       used = 0;
       if (line.kind === "item") {
-        columns[columns.length - 1].push({ kind: "head", section: line.section, height: HEAD_ROW });
+        columns[columns.length - 1].push({
+          kind: "head",
+          section: line.section,
+          height: HEAD_ROW,
+          repeated: true,
+        });
         used = HEAD_ROW;
       }
     }
@@ -122,9 +127,56 @@ function flow(lines: Line[], height: number): Line[][] {
 
 const sumHeight = (lines: Line[]) => lines.reduce((total, line) => total + line.height, 0);
 
-function drawColumn(doc: jsPDF, lines: Line[], x: number, top: number, width: number) {
+/** Share the lines over the columns evenly. Null when they do not fit. */
+function fitLines(lines: Line[], height: number, columns: number): Line[][] | null {
+  for (let limit = Math.min(height, sumHeight(lines) / columns); limit < height; limit += 1) {
+    const filled = flow(lines, limit);
+    if (filled.length <= columns) return filled;
+  }
+  const filled = flow(lines, height);
+  return filled.length <= columns ? filled : null;
+}
+
+/** Spread a long bill over pages of two columns. The totals go on the last page. */
+function paginate(lines: Line[], pageRoom: number, lastPageRoom: number): Line[][][] {
+  const pages: Line[][][] = [];
+  let rest = lines;
+  for (;;) {
+    const last = fitLines(rest, lastPageRoom, 2);
+    if (last || rest.length === 0) return [...pages, last ?? [[]]];
+    let filled = flow(rest, pageRoom);
+    if (filled.length <= 2) {
+      // Only the totals do not fit, so take the last few items along with them.
+      let keep = Math.max(1, rest.length - 4);
+      if (keep > 1 && rest[keep - 1].kind === "head") keep -= 1;
+      filled = [...flow(rest.slice(0, keep), pageRoom).slice(0, 2), rest.slice(keep)];
+    }
+    pages.push(filled.slice(0, 2));
+    rest = filled
+      .slice(2)
+      .flat()
+      .filter((line) => line.kind === "item" || !line.repeated);
+    if (rest[0]?.kind === "item") {
+      rest = [
+        { kind: "head", section: rest[0].section, height: HEAD_ROW, repeated: true },
+        ...rest,
+      ];
+    }
+  }
+}
+
+function drawColumn(
+  doc: jsPDF,
+  lines: Line[],
+  x: number,
+  top: number,
+  width: number,
+  fontSize: number,
+) {
   let y = top;
   const right = x + width;
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(INK);
   for (const line of lines) {
     if (line.kind === "head") {
       doc.setFillColor(...SHADE);
@@ -133,20 +185,15 @@ function drawColumn(doc: jsPDF, lines: Line[], x: number, top: number, width: nu
       doc.setLineWidth(0.3);
       doc.line(x, y, right, y);
       doc.line(x, y + HEAD_ROW, right, y + HEAD_ROW);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(INK);
-      doc.text("SN", x + 1.5, y + 3.8);
-      doc.text(line.section.heading, x + 8, y + 3.8);
-      doc.text(line.section.valueHeading, right - 1.5, y + 3.8, { align: "right" });
+      doc.setFontSize(9);
+      doc.text("SN", x + 1.5, y + 4.1);
+      doc.text(line.section.heading, x + 8.5, y + 4.1);
+      doc.text(line.section.valueHeading, right - 1.5, y + 4.1, { align: "right" });
     } else {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.setTextColor(INK);
-      doc.text(String(line.number), x + 1.5, y + 3.3);
-      line.text.forEach((text, index) => doc.text(text, x + 8, y + 3.3 + index * ITEM_LINE));
-      doc.setFont("helvetica", "bold");
-      doc.text(line.value, right - 1.5, y + 3.3, { align: "right" });
+      doc.setFontSize(fontSize);
+      doc.text(String(line.number), x + 1.5, y + 3.7);
+      line.text.forEach((text, index) => doc.text(text, x + 8.5, y + 3.7 + index * ITEM_LINE));
+      doc.text(line.value, right - 1.5, y + 3.7, { align: "right" });
       doc.setDrawColor(RULE);
       doc.setLineWidth(0.1);
       doc.line(x, y + line.height, right, y + line.height);
@@ -157,103 +204,134 @@ function drawColumn(doc: jsPDF, lines: Line[], x: number, top: number, width: nu
 
 function remarkLines(doc: jsPDF, remarks: string | null | undefined): string[] {
   if (!remarks?.trim()) return [];
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
   return doc.splitTextToSize(`Remarks: ${remarks.trim()}`, WIDTH - TOTALS_WIDTH - 8);
 }
 
+const isDue = (content: ReceiptContent) => !content.stamp && (content.due ?? 0) > 0;
+
+/** Money still owed is tilted with a double border, like a rubber stamp. */
+function drawDueStamp(doc: jsPDF, due: number, top: number) {
+  const amount = `BDT ${money(due)}`;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  const wordWidth = doc.getTextWidth("DUE");
+  doc.setFontSize(14);
+  const width = wordWidth + doc.getTextWidth(amount) + 15;
+  const height = 12;
+  const x = MARGIN + 1;
+  const y = top + (DUE_STAMP_SPACE - height) / 2;
+
+  // The turn is made around the middle of the stamp, in points from the bottom left.
+  const points = doc.internal.scaleFactor;
+  const middleX = (x + width / 2) * points;
+  const middleY = (doc.internal.pageSize.getHeight() - y - height / 2) * points;
+  const cos = Math.cos(DUE_STAMP_TILT);
+  const sin = Math.sin(DUE_STAMP_TILT);
+  doc.saveGraphicsState();
+  doc.setCurrentTransformationMatrix(
+    doc.Matrix(
+      cos,
+      sin,
+      -sin,
+      cos,
+      middleX - middleX * cos + middleY * sin,
+      middleY - middleX * sin - middleY * cos,
+    ),
+  );
+  doc.setDrawColor(INK);
+  doc.setTextColor(INK);
+  doc.setLineWidth(1);
+  doc.roundedRect(x, y, width, height, 1.8, 1.8, "S");
+  doc.setLineWidth(0.3);
+  doc.roundedRect(x + 1.3, y + 1.3, width - 2.6, height - 2.6, 1, 1, "S");
+  doc.line(x + wordWidth + 7, y + 1.3, x + wordWidth + 7, y + height - 1.3);
+  doc.setFontSize(20);
+  doc.text("DUE", x + 4, y + 8.5);
+  doc.setFontSize(14);
+  doc.text(amount, x + wordWidth + 10.5, y + 7.8);
+  doc.restoreGraphicsState();
+}
+
 function drawClosing(doc: jsPDF, content: ReceiptContent, top: number) {
-  const right = A4_WIDTH - MARGIN;
+  const right = PAGE_WIDTH - MARGIN;
   const left = right - TOTALS_WIDTH;
-  let y = top + 3.6;
+  let y = top + 3.9;
   for (const total of content.totals) {
     if (total.strong) {
       doc.setDrawColor(INK);
       doc.setLineWidth(0.3);
-      doc.line(left, y - 3.5, right, y - 3.5);
+      doc.line(left, y - 3.8, right, y - 3.8);
     }
     doc.setTextColor(INK);
-    doc.setFont("helvetica", total.strong ? "bold" : "normal");
-    doc.setFontSize(total.strong ? 9.5 : 8.5);
-    doc.text(total.label, left + 1.5, y);
     doc.setFont("helvetica", "bold");
+    doc.setFontSize(total.strong ? 10.5 : 9.5);
+    doc.text(total.label, left + 1.5, y);
     doc.text(total.value, right - 1.5, y, { align: "right" });
     y += TOTAL_ROW;
   }
 
-  let remarksY = top + 3.6;
-  if (content.due !== undefined) {
-    const label = content.stamp ?? (content.due > 0 ? `DUE  BDT ${money(content.due)}` : "PAID");
+  let remarksY = top + 3.9;
+  if (isDue(content)) {
+    drawDueStamp(doc, content.due ?? 0, top);
+    remarksY = top + DUE_STAMP_SPACE + 3;
+  } else if (content.due !== undefined) {
+    const label = content.stamp ?? "PAID";
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
-    const width = doc.getTextWidth(label) + 8;
     doc.setDrawColor(INK);
-    doc.setLineWidth(content.due > 0 ? 0.9 : 0.4);
-    doc.roundedRect(MARGIN + 0.5, top + 1, width, 8.5, 1.2, 1.2, "S");
+    doc.setLineWidth(0.4);
+    doc.roundedRect(MARGIN + 0.5, top + 1, doc.getTextWidth(label) + 8, 8.5, 1.2, 1.2, "S");
     doc.text(label, MARGIN + 4.5, top + 6.9);
-    remarksY = top + 13.5;
+    remarksY = top + 14;
   }
   const remarks = remarkLines(doc, content.remarks);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
   doc.setTextColor(INK);
-  remarks.forEach((line, index) => doc.text(line, MARGIN, remarksY + index * 3.2));
+  remarks.forEach((line, index) => doc.text(line, MARGIN, remarksY + index * 3.6));
 }
 
 function closingHeight(doc: jsPDF, content: ReceiptContent): number {
   const left =
-    (content.due === undefined ? 3 : 11) + remarkLines(doc, content.remarks).length * 3.2;
+    (isDue(content) ? DUE_STAMP_SPACE : content.due === undefined ? 3 : 11.5) +
+    remarkLines(doc, content.remarks).length * 3.6;
   return 2 + Math.max(content.totals.length * TOTAL_ROW + 1, left);
 }
 
-/** Build a compact receipt, using half an A4 page whenever the bill fits on it. */
-export async function buildReceipt(
-  content: ReceiptContent,
-  paper: ReceiptPaper = RECEIPT_PAPER,
-): Promise<jsPDF> {
+/** Long staff names take a second line instead of running into the page note. */
+function staffLines(doc: jsPDF, staff: string, printedAt: string): string[] {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  const note = doc.getTextWidth("Page 99 of 99  |  Computer generated");
+  return doc.splitTextToSize(`${staff}  |  Printed ${printedAt}`, WIDTH - note - 6);
+}
+
+/** Build a receipt on A5 paper. A long bill continues on the next page. */
+export async function buildReceipt(content: ReceiptContent): Promise<jsPDF> {
   const logo = await loadLogo(content.brand);
   const ruler = new jsPDF();
-  const headHeight = 7 + 15.5 + 5 + measureFields(ruler, content.fields, MARGIN);
+  const headHeight = 7 + 15.5 + 5.5 + measureFields(ruler, content.fields, MARGIN);
   const closing = closingHeight(ruler, content);
-  const roomOn = (height: number) => height - headHeight - closing - FOOTER;
-
-  const fitOn = (height: number, columns: number) => {
-    const lines = buildLines(ruler, content.sections, columns);
-    // Two even columns look better than one full and one short.
-    const room = roomOn(height);
-    for (let limit = Math.min(room, sumHeight(lines) / columns); limit <= room; limit += 1) {
-      const filled = flow(lines, limit);
-      if (filled.length <= columns) return filled;
-    }
-    const filled = flow(lines, room);
-    return filled.length <= columns ? filled : null;
-  };
-
-  let half = true;
-  let columns = 1;
-  let filled = fitOn(HALF_HEIGHT, 1);
-  if (!filled) {
-    columns = 2;
-    filled = fitOn(HALF_HEIGHT, 2);
-  }
-  if (!filled) {
-    half = false;
-    columns = 1;
-    filled = fitOn(A4_HEIGHT, 1);
-  }
-  if (!filled) {
-    columns = 2;
-    filled = flow(buildLines(ruler, content.sections, 2), roomOn(A4_HEIGHT));
-  }
-
-  const onA5 = half && paper === "a5";
-  const pageFormat: [number, number] = [A4_WIDTH, onA5 ? HALF_HEIGHT : A4_HEIGHT];
-  const doc = new jsPDF({ format: pageFormat, orientation: onA5 ? "landscape" : "portrait" });
-  const pages: Line[][][] = [];
-  for (let start = 0; start < filled.length; start += columns) {
-    pages.push(filled.slice(start, start + columns));
-  }
   const printedAt = formatBDT(new Date(), "d MMM yyyy, h:mm a");
+  const staff = staffLines(ruler, content.staff, printedAt);
+  const footer = FOOTER + (staff.length - 1) * FOOTER_LINE;
+  const roomOn = (height: number) => height - headHeight - footer;
+  const pageHeight = roomOn(A5_HEIGHT) - closing >= LEAST_ROOM ? A5_HEIGHT : A4_HEIGHT;
+  const room = roomOn(pageHeight);
+
+  let columns = 1;
+  const single = fitLines(buildLines(ruler, content.sections, 1), room - closing, 1);
+  let pages = single && [single];
+  if (!pages) {
+    columns = 2;
+    pages = paginate(buildLines(ruler, content.sections, 2), room, room - closing);
+  }
+
+  const pageFormat: [number, number] = [PAGE_WIDTH, pageHeight];
+  const orientation = pageHeight < PAGE_WIDTH ? "landscape" : "portrait";
+  const doc = new jsPDF({ format: pageFormat, orientation });
 
   const draw = (page: number) => {
     let y = drawLetterhead(doc, {
@@ -267,34 +345,29 @@ export async function buildReceipt(
     const width = columnWidth(columns);
     const pageColumns = pages[page] ?? [];
     pageColumns.forEach((lines, index) =>
-      drawColumn(doc, lines, MARGIN + index * (width + GUTTER), y, width),
+      drawColumn(doc, lines, MARGIN + index * (width + GUTTER), y, width, itemFont(columns)),
     );
     if (page === pages.length - 1) {
       drawClosing(doc, content, y + Math.max(0, ...pageColumns.map(sumHeight)) + 2);
     }
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(SOFT_INK);
-    const foot = (half ? HALF_HEIGHT : A4_HEIGHT) - 5;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(INK);
+    const foot = pageHeight - 5;
     const pageNote = [
       pages.length > 1 ? `Page ${page + 1} of ${pages.length}` : "",
       "Computer generated",
     ]
       .filter(Boolean)
       .join("  |  ");
-    doc.text(pageNote, A4_WIDTH - MARGIN, foot, { align: "right" });
-    // Long staff names take a second line instead of running into the note.
-    const staffLines: string[] = doc.splitTextToSize(
-      `${content.staff}  |  Printed ${printedAt}`,
-      WIDTH - doc.getTextWidth(pageNote) - 6,
-    );
-    staffLines.forEach((line, index) =>
-      doc.text(line, MARGIN, foot - (staffLines.length - 1 - index) * 2.8),
+    doc.text(pageNote, PAGE_WIDTH - MARGIN, foot, { align: "right" });
+    staff.forEach((line, index) =>
+      doc.text(line, MARGIN, foot - (staff.length - 1 - index) * FOOTER_LINE),
     );
   };
 
   pages.forEach((_, page) => {
-    if (page > 0) doc.addPage(pageFormat, "portrait");
+    if (page > 0) doc.addPage(pageFormat, orientation);
     draw(page);
   });
 

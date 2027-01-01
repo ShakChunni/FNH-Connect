@@ -44,7 +44,6 @@ async function buildSessionCashReport(data: SessionCashReportData) {
         money(shift.totalCollected),
         money(shift.totalCollected - shift.totalRefunded),
       ]),
-      bold: [withStaff ? 1 : 0],
     });
   }
 

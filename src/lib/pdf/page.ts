@@ -2,10 +2,9 @@ import type jsPDF from "jspdf";
 
 /**
  * Shared look for every printed document. Staff mostly print in black and
- * white, so nothing relies on colour: black text, thin rules and light grey.
+ * white, so nothing relies on colour: bold black text, thin rules and light grey.
  */
 export const INK = "#000000";
-export const SOFT_INK = "#333333";
 export const RULE = "#9a9a9a";
 export const SHADE: [number, number, number] = [235, 235, 235];
 
@@ -71,35 +70,37 @@ export function drawLetterhead(
   doc.setFontSize(12);
   doc.text(title, right, top + 4.8, { align: "right" });
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text(address, left, top + 9.2);
-  doc.text(contact, left, top + 12.6);
+  doc.setFontSize(7.5);
+  doc.text(address, left, top + 9.3);
+  doc.text(contact, left, top + 12.9);
 
   details.forEach((line, index) => {
-    doc.setFont("helvetica", index === 0 ? "bold" : "normal");
-    doc.setFontSize(index === 0 ? 9 : 8);
-    doc.text(line, right, top + 9.2 + index * 3.8, { align: "right" });
+    doc.setFontSize(index === 0 ? 10 : 8.5);
+    doc.text(line, right, top + 9.4 + index * 3.9, { align: "right" });
   });
 
   const bottom = top + Math.max(15.5, 11 + details.length * 3.6);
   doc.setDrawColor(INK);
   doc.setLineWidth(0.4);
   doc.line(margin, bottom, right, bottom);
-  return bottom + 5;
+  return bottom + 5.5;
 }
 
 export interface PdfField {
   label: string;
   value: string | number | null | undefined;
-  /** Columns to fill, out of three. */
+  /** Columns to fill, out of three. The first is the widest, for names. */
   span?: 1 | 2 | 3;
-  /** Print larger, as large as fits on one line. For the patient's name. */
+  /** Print larger. For the patient's name. */
   prominent?: boolean;
 }
 
-const VALUE_FONT = 8.5;
-const PROMINENT_FONT = 11;
+const COLUMN_EDGES = [0, 0.39, 0.7, 1];
+const LABEL_FONT = 8.5;
+const VALUE_FONT = 9.5;
+const PROMINENT_FONT = 12;
+/** Values shrink to this before they take a second line. */
+const SMALLEST_VALUE_FONT = 8.5;
 
 interface PlacedField {
   x: number;
@@ -111,7 +112,6 @@ interface PlacedField {
 
 function placeFields(doc: jsPDF, fields: PdfField[], margin: number) {
   const width = doc.internal.pageSize.width - margin * 2;
-  const columnWidth = width / 3;
   const rows: PlacedField[][] = [];
   let column = 3;
 
@@ -121,15 +121,15 @@ function placeFields(doc: jsPDF, fields: PdfField[], margin: number) {
       column = 0;
     }
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    const x = margin + column * columnWidth;
+    doc.setFontSize(LABEL_FONT);
+    const x = margin + width * COLUMN_EDGES[column];
     const valueX = x + doc.getTextWidth(`${label}: `) + 0.6;
     doc.setFont("helvetica", "bold");
-    const room = x + columnWidth * span - valueX - 2;
+    const room = margin + width * COLUMN_EDGES[column + span] - valueX - 2;
     const text = String(value ?? "").trim() || "N/A";
     let fontSize = prominent ? PROMINENT_FONT : VALUE_FONT;
     doc.setFontSize(fontSize);
-    while (fontSize > VALUE_FONT && doc.getTextWidth(text) > room) {
+    while (fontSize > SMALLEST_VALUE_FONT && doc.getTextWidth(text) > room) {
       fontSize -= 0.25;
       doc.setFontSize(fontSize);
     }
@@ -145,8 +145,8 @@ function placeFields(doc: jsPDF, fields: PdfField[], margin: number) {
   return rows;
 }
 
-const FIELD_ROW = 4.6;
-const FIELD_LINE = 3.5;
+const FIELD_ROW = 5.1;
+const FIELD_LINE = 3.8;
 const rowHeight = (row: PlacedField[]) =>
   FIELD_ROW + (Math.max(...row.map((field) => field.lines.length)) - 1) * FIELD_LINE;
 
@@ -167,8 +167,8 @@ export function drawFields(doc: jsPDF, fields: PdfField[], y: number, margin = 1
       for (const field of row) {
         if (index === 0) {
           doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.5);
-          doc.setTextColor(SOFT_INK);
+          doc.setFontSize(LABEL_FONT);
+          doc.setTextColor(INK);
           doc.text(field.label, field.x, y);
         }
         if (field.lines[index] === undefined) continue;
@@ -192,7 +192,7 @@ export interface PdfStat {
 export function drawStats(doc: jsPDF, stats: PdfStat[], y: number, margin = 10): number {
   const width = doc.internal.pageSize.width - margin * 2;
   const perRow = 4;
-  const height = 11;
+  const height = 12;
   doc.setLineWidth(0.2);
   doc.setDrawColor(RULE);
   for (let start = 0; start < stats.length; start += perRow) {
@@ -201,14 +201,13 @@ export function drawStats(doc: jsPDF, stats: PdfStat[], y: number, margin = 10):
     row.forEach((stat, index) => {
       const x = margin + index * cell;
       doc.rect(x, y, cell, height, "S");
-      doc.setTextColor(SOFT_INK);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.text(stat.label, x + 2.5, y + 4);
       doc.setTextColor(INK);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text(stat.label, x + 2.5, y + 4.4);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.text(String(stat.value), x + 2.5, y + 8.8);
+      doc.setFontSize(12);
+      doc.text(String(stat.value), x + 2.5, y + 9.8);
     });
     y += height;
   }
@@ -222,7 +221,7 @@ export function drawHeading(doc: jsPDF, text: string, y: number, margin = 10): n
     y = 14;
   }
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
+  doc.setFontSize(11);
   doc.setTextColor(INK);
   doc.text(text, margin, y);
   return y + 2;
@@ -234,9 +233,9 @@ export function drawPageFooters(doc: jsPDF, note: string, margin = 10) {
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page);
     const { width, height } = doc.internal.pageSize;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(SOFT_INK);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(INK);
     doc.text(note, margin, height - 6);
     doc.text(`Page ${page} of ${pages}`, width - margin, height - 6, { align: "right" });
   }

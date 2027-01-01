@@ -126,7 +126,6 @@ async function buildPathologyReport(
       ]),
       foot: [[{ content: "TOTAL", colSpan: 8 }, money(revenue), money(collected), money(due)]],
       wrap: [5],
-      bold: [4],
     });
   }
 

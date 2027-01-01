@@ -69,7 +69,6 @@ async function buildDoctorChamberReport(
         money(visit.totalAmount),
       ]),
       foot: [[{ content: "TOTAL", colSpan: 5 }, subtotal, discount, total]],
-      bold: [3],
     });
   } else {
     report.table("Visits (BDT)", {
@@ -107,7 +106,6 @@ async function buildDoctorChamberReport(
       ]),
       foot: [[{ content: "TOTAL", colSpan: 6 }, tests, visiting, extra, subtotal, discount, total]],
       wrap: [5],
-      bold: [3],
     });
   }
 

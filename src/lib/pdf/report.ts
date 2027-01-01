@@ -37,10 +37,21 @@ export class PdfReport {
     title: string;
     details: string[];
     orientation?: "portrait" | "landscape";
+    paper?: "a4" | "a5";
   }) {
-    const doc = new jsPDF({ orientation: options.orientation });
+    const doc = new jsPDF({ orientation: options.orientation, format: options.paper });
     const logo = await loadLogo(options.brand);
     return new PdfReport(doc, drawLetterhead(doc, { ...options, logo }));
+  }
+
+  /** A5 has little height, so everything sits closer together. */
+  private get small() {
+    const { width, height } = this.doc.internal.pageSize;
+    return width * height < 210 * 200;
+  }
+
+  private get gap() {
+    return this.small ? 5.5 : GAP;
   }
 
   private newPage(orientation: "portrait" | "landscape" = "portrait") {
@@ -50,7 +61,7 @@ export class PdfReport {
 
   fields(fields: PdfField[], heading?: string) {
     if (heading) this.y = drawHeading(this.doc, heading, this.y) + 3.5;
-    this.y = drawFields(this.doc, fields, this.y) + 3;
+    this.y = drawFields(this.doc, fields, this.y) + (this.small ? 0 : 3);
   }
 
   stats(stats: PdfStat[]) {
@@ -58,11 +69,11 @@ export class PdfReport {
   }
 
   note(text: string) {
-    this.doc.setFont("helvetica", "normal");
-    this.doc.setFontSize(8.5);
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(9.5);
     this.doc.setTextColor(INK);
     this.doc.text(text, 10, this.y);
-    this.y += GAP;
+    this.y += this.gap;
   }
 
   table(heading: string, { wide, empty = "Nothing to show.", ...table }: ReportTable) {
@@ -74,7 +85,8 @@ export class PdfReport {
     const { width, height } = this.doc.internal.pageSize;
     if (wide && width < height && needsLandscape(this.doc, table)) this.newPage("landscape");
     this.y = drawHeading(this.doc, heading, this.y);
-    this.y = drawTable(this.doc, { ...table, startY: this.y }) + GAP;
+    this.y =
+      drawTable(this.doc, { dense: this.small, ...table, startY: this.y }) + this.gap;
   }
 
   /** `openDialog` opens the print window by itself; otherwise the report is only shown. */

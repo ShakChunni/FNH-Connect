@@ -7,10 +7,11 @@ import autoTable, {
 } from "jspdf-autotable";
 import { INK, RULE, SHADE } from "./page";
 
-const LARGEST_FONT = 8.5;
+const LARGEST_FONT = 9.5;
 const SMALLEST_FONT = 7;
 const PADDING_X = 1.5;
-const PADDING_Y = 0.95;
+const PADDING_Y = 1;
+const DENSE_PADDING_Y = 0.65;
 /** Extra room where a column of amounts is followed by a column of text. */
 const AMOUNT_GAP = 2.5;
 /** Least share of the page for a column that is allowed to wrap. */
@@ -24,9 +25,10 @@ export interface PdfTableOptions {
   /** Columns with long lists, such as test names. Only these may take more than one line. */
   wrap?: number[];
   align?: Record<number, Alignment>;
-  bold?: number[];
-  /** Rows to shade and print bold, such as a total. */
+  /** Rows to shade, such as a total. */
   strongRows?: number[];
+  /** Lower rows, for small paper. */
+  dense?: boolean;
   margin?: number;
   tableWidth?: number;
   didDrawPage?: UserOptions["didDrawPage"];
@@ -168,7 +170,8 @@ export function needsLandscape(
 
 /** Draw a table that prints clearly in black and white. Returns the y just below it. */
 export function drawTable(doc: jsPDF, options: PdfTableOptions): number {
-  const { startY, head, body, foot, wrap, bold = [], strongRows = [], margin = 10 } = options;
+  const { startY, head, body, foot, wrap, strongRows = [], margin = 10 } = options;
+  const paddingY = options.dense ? DENSE_PADDING_Y : PADDING_Y;
   const printed = rowsOf(body);
   const tableWidth = options.tableWidth ?? doc.internal.pageSize.width - margin * 2;
   const alignment = alignColumns(head, printed, options.align);
@@ -193,29 +196,28 @@ export function drawTable(doc: jsPDF, options: PdfTableOptions): number {
     showFoot: "lastPage",
     styles: {
       font: "helvetica",
+      fontStyle: "bold",
       fontSize,
       textColor: INK,
-      cellPadding: { vertical: PADDING_Y, horizontal: PADDING_X },
+      cellPadding: { vertical: paddingY, horizontal: PADDING_X },
       valign: "middle",
       overflow: "linebreak",
       lineColor: RULE,
       lineWidth: { top: 0, right: 0, bottom: 0.1, left: 0 },
     },
     headStyles: {
-      fontStyle: "bold",
       fillColor: SHADE,
       lineColor: INK,
       lineWidth: { top: 0.3, right: 0, bottom: 0.3, left: 0 },
     },
     footStyles: {
-      fontStyle: "bold",
       lineColor: INK,
       lineWidth: { top: 0.3, right: 0, bottom: 0.3, left: 0 },
     },
     columnStyles: Object.fromEntries(
       widths.map((cellWidth, column) => [
         column,
-        { cellWidth, fontStyle: bold.includes(column) ? ("bold" as const) : ("normal" as const) },
+        { cellWidth },
       ]),
     ),
     didParseCell: (cell) => {
@@ -225,13 +227,12 @@ export function drawTable(doc: jsPDF, options: PdfTableOptions): number {
           : (alignment[cell.column.index] ?? "left");
       if (gaps[cell.column.index] && cell.cell.colSpan === 1) {
         cell.cell.styles.cellPadding = {
-          vertical: PADDING_Y,
+          vertical: paddingY,
           right: PADDING_X,
           left: PADDING_X + gaps[cell.column.index],
         };
       }
       if (cell.section === "body" && strongRows.includes(cell.row.index)) {
-        cell.cell.styles.fontStyle = "bold";
         cell.cell.styles.fillColor = SHADE;
       }
       options.didParseCell?.(cell);

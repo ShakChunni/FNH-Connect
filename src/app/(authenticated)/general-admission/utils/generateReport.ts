@@ -151,7 +151,6 @@ async function buildAdmissionsReport(
           money(totals.due),
         ],
       ],
-      bold: [3],
     });
   }
 

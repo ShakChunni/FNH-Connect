@@ -128,7 +128,7 @@ function chargeItems(data: AdmissionPatientData, inventoryOnly: boolean): Receip
         requested && requested.toLowerCase() !== item.medicineName.trim().toLowerCase();
       charges.push({
         name:
-          `Medicine - ${item.medicineName} (${item.operationName}, Qty ${item.quantity} x ${money(item.unitPrice)})` +
+          `${item.medicineName}, ${item.quantity} x ${money(item.unitPrice)} (${item.operationName})` +
           (wasSwapped ? `\nRequested: ${requested}` : ""),
         amount: item.totalAmount,
       });

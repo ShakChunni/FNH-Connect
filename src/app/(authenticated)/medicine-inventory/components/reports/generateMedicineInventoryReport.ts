@@ -41,7 +41,6 @@ function purchaseSection(report: PdfReport, input: MedicineReportInput) {
         formatTaka(stats.totalPurchasesAmount),
       ],
     ],
-    bold: [1],
   });
 }
 
@@ -68,7 +67,6 @@ function salesSection(report: PdfReport, input: MedicineReportInput) {
         formatTaka(stats.totalSalesAmount),
       ],
     ],
-    bold: [1],
   });
 }
 

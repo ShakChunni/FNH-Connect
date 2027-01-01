@@ -10,6 +10,8 @@ export async function startCashReport(data: SessionCashReportData, defaultTitle:
     brand: data.brand ?? "fnh",
     title: data.reportTitle || defaultTitle,
     details: [range, `Generated ${data.generatedAt}`],
+    paper: "a5",
+    orientation: "landscape",
   });
   report.fields([
     { label: "Staff", value: data.staffName },
@@ -58,7 +60,6 @@ export function departmentSection(report: PdfReport, data: SessionCashReportData
         money(row.totalCollected),
       ]),
       foot: [["", "TOTAL", data.transactionCount, money(data.totalCollected)]],
-      bold: [1],
     });
     return;
   }
@@ -87,7 +88,6 @@ export function departmentSection(report: PdfReport, data: SessionCashReportData
         money(data.totalCollected),
       ],
     ],
-    bold: [1],
   });
 }
 
