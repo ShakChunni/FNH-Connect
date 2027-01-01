@@ -8,6 +8,9 @@ import {
   measureFields,
   RULE,
   SHADE,
+  shortenFields,
+  shortenLines,
+  type LongText,
   type PdfBrand,
   type PdfField,
 } from "./page";
@@ -46,12 +49,9 @@ export interface ReceiptContent {
   staff: string;
 }
 
-// A receipt is a sideways A5 page, which is half an A4 sheet.
+// A receipt is always on sideways A5 pages, which are half an A4 sheet.
 const PAGE_WIDTH = 210;
-const A5_HEIGHT = 148;
-const A4_HEIGHT = 297;
-/** With less room than this for the items, the details only fit on A4. */
-const LEAST_ROOM = 25;
+const PAGE_HEIGHT = 148;
 const MARGIN = 10;
 const WIDTH = PAGE_WIDTH - MARGIN * 2;
 const GUTTER = 6;
@@ -62,6 +62,12 @@ const TOTAL_ROW = 5;
 const TOTALS_WIDTH = 78;
 const FOOTER = 8;
 const FOOTER_LINE = 3;
+/** Longer details and remarks are continued at the end of the receipt. */
+const MOST_FIELD_LINES = 4;
+const MOST_REMARK_LINES = 10;
+const TEXT_LINE = 3.6;
+/** Later pages only repeat the first row of details. */
+const REPEATED_FIELDS = 3;
 /** Height kept for the tilted DUE stamp. */
 const DUE_STAMP_SPACE = 17;
 const DUE_STAMP_TILT = (4 * Math.PI) / 180;
@@ -138,24 +144,33 @@ function fitLines(lines: Line[], height: number, columns: number): Line[][] | nu
 }
 
 /** Spread a long bill over pages of two columns. The totals go on the last page. */
-function paginate(lines: Line[], pageRoom: number, lastPageRoom: number): Line[][][] {
+function paginate(
+  lines: Line[],
+  firstRoom: number,
+  laterRoom: number,
+  closing: number,
+): Line[][][] {
   const pages: Line[][][] = [];
   let rest = lines;
   for (;;) {
-    const last = fitLines(rest, lastPageRoom, 2);
+    const room = pages.length === 0 ? firstRoom : laterRoom;
+    const last = fitLines(rest, room - closing, 2);
     if (last || rest.length === 0) return [...pages, last ?? [[]]];
-    let filled = flow(rest, pageRoom);
-    if (filled.length <= 2) {
+
+    const filled = flow(rest, room);
+    if (filled.length > 2) {
+      pages.push(filled.slice(0, 2));
+      rest = filled
+        .slice(2)
+        .flat()
+        .filter((line) => line.kind === "item" || !line.repeated);
+    } else {
       // Only the totals do not fit, so take the last few items along with them.
-      let keep = Math.max(1, rest.length - 4);
-      if (keep > 1 && rest[keep - 1].kind === "head") keep -= 1;
-      filled = [...flow(rest.slice(0, keep), pageRoom).slice(0, 2), rest.slice(keep)];
+      let keep = rest.length > 6 ? rest.length - 4 : rest.length;
+      if (rest[keep - 1].kind === "head") keep -= 1;
+      pages.push(fitLines(rest.slice(0, keep), room, 2) ?? filled);
+      rest = rest.slice(keep);
     }
-    pages.push(filled.slice(0, 2));
-    rest = filled
-      .slice(2)
-      .flat()
-      .filter((line) => line.kind === "item" || !line.repeated);
     if (rest[0]?.kind === "item") {
       rest = [
         { kind: "head", section: rest[0].section, height: HEAD_ROW, repeated: true },
@@ -209,6 +224,15 @@ function remarkLines(doc: jsPDF, remarks: string | null | undefined): string[] {
   return doc.splitTextToSize(`Remarks: ${remarks.trim()}`, WIDTH - TOTALS_WIDTH - 8);
 }
 
+/** Text that was too long for its place, over the full width. */
+function continuedLines(doc: jsPDF, texts: LongText[]): string[] {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  return texts.flatMap(
+    ({ label, text }) => doc.splitTextToSize(`${label} (continued): ${text}`, WIDTH) as string[],
+  );
+}
+
 const isDue = (content: ReceiptContent) => !content.stamp && (content.due ?? 0) > 0;
 
 /** Money still owed is tilted with a double border, like a rubber stamp. */
@@ -254,7 +278,7 @@ function drawDueStamp(doc: jsPDF, due: number, top: number) {
   doc.restoreGraphicsState();
 }
 
-function drawClosing(doc: jsPDF, content: ReceiptContent, top: number) {
+function drawClosing(doc: jsPDF, content: ReceiptContent, remarks: string[], top: number) {
   const right = PAGE_WIDTH - MARGIN;
   const left = right - TOTALS_WIDTH;
   let y = top + 3.9;
@@ -286,17 +310,16 @@ function drawClosing(doc: jsPDF, content: ReceiptContent, top: number) {
     doc.text(label, MARGIN + 4.5, top + 6.9);
     remarksY = top + 14;
   }
-  const remarks = remarkLines(doc, content.remarks);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(INK);
-  remarks.forEach((line, index) => doc.text(line, MARGIN, remarksY + index * 3.6));
+  remarks.forEach((line, index) => doc.text(line, MARGIN, remarksY + index * TEXT_LINE));
 }
 
-function closingHeight(doc: jsPDF, content: ReceiptContent): number {
+function closingHeight(content: ReceiptContent, remarks: string[]): number {
   const left =
     (isDue(content) ? DUE_STAMP_SPACE : content.due === undefined ? 3 : 11.5) +
-    remarkLines(doc, content.remarks).length * 3.6;
+    remarks.length * TEXT_LINE;
   return 2 + Math.max(content.totals.length * TOTAL_ROW + 1, left);
 }
 
@@ -308,68 +331,83 @@ function staffLines(doc: jsPDF, staff: string, printedAt: string): string[] {
   return doc.splitTextToSize(`${staff}  |  Printed ${printedAt}`, WIDTH - note - 6);
 }
 
-/** Build a receipt on A5 paper. A long bill continues on the next page. */
+/** Build a receipt on A5 paper. A long one continues on the next page. */
 export async function buildReceipt(content: ReceiptContent): Promise<jsPDF> {
   const logo = await loadLogo(content.brand);
-  const ruler = new jsPDF();
-  const headHeight = 7 + 15.5 + 5.5 + measureFields(ruler, content.fields, MARGIN);
-  const closing = closingHeight(ruler, content);
+  const format: [number, number] = [PAGE_WIDTH, PAGE_HEIGHT];
+  const doc = new jsPDF({ format, orientation: "landscape" });
+
+  const details = shortenFields(doc, content.fields, MOST_FIELD_LINES, MARGIN);
+  const fieldsOn = (page: number) =>
+    page === 0 ? details.fields : details.fields.slice(0, REPEATED_FIELDS);
+  const remarks = shortenLines(remarkLines(doc, content.remarks), MOST_REMARK_LINES);
+  const continued = continuedLines(doc, [
+    ...details.rest,
+    ...(remarks.rest ? [{ label: "Remarks", text: remarks.rest }] : []),
+  ]);
+
   const printedAt = formatBDT(new Date(), "d MMM yyyy, h:mm a");
-  const staff = staffLines(ruler, content.staff, printedAt);
+  const staff = staffLines(doc, content.staff, printedAt);
   const footer = FOOTER + (staff.length - 1) * FOOTER_LINE;
-  const roomOn = (height: number) => height - headHeight - footer;
-  const pageHeight = roomOn(A5_HEIGHT) - closing >= LEAST_ROOM ? A5_HEIGHT : A4_HEIGHT;
-  const room = roomOn(pageHeight);
+  const roomOn = (page: number) =>
+    PAGE_HEIGHT - (7 + 15.5 + 5.5 + measureFields(doc, fieldsOn(page), MARGIN)) - footer;
+  const closing = closingHeight(content, remarks.kept);
 
   let columns = 1;
-  const single = fitLines(buildLines(ruler, content.sections, 1), room - closing, 1);
+  const single = fitLines(buildLines(doc, content.sections, 1), roomOn(0) - closing, 1);
   let pages = single && [single];
   if (!pages) {
     columns = 2;
-    pages = paginate(buildLines(ruler, content.sections, 2), room, room - closing);
+    pages = paginate(buildLines(doc, content.sections, 2), roomOn(0), roomOn(1), closing);
   }
 
-  const pageFormat: [number, number] = [PAGE_WIDTH, pageHeight];
-  const orientation = pageHeight < PAGE_WIDTH ? "landscape" : "portrait";
-  const doc = new jsPDF({ format: pageFormat, orientation });
-
-  const draw = (page: number) => {
-    let y = drawLetterhead(doc, {
+  /** Letterhead and details. Returns where the items start. */
+  const startPage = (page: number) => {
+    if (page > 0) doc.addPage(format, "landscape");
+    const y = drawLetterhead(doc, {
       brand: content.brand,
       logo,
       title: content.title,
       details: [content.number, content.date],
       margin: MARGIN,
     });
-    y = drawFields(doc, content.fields, y, MARGIN) - 2;
-    const width = columnWidth(columns);
-    const pageColumns = pages[page] ?? [];
+    return drawFields(doc, fieldsOn(page), y, MARGIN) - 2;
+  };
+
+  const width = columnWidth(columns);
+  let y = 0;
+  pages.forEach((pageColumns, page) => {
+    y = startPage(page);
     pageColumns.forEach((lines, index) =>
       drawColumn(doc, lines, MARGIN + index * (width + GUTTER), y, width, itemFont(columns)),
     );
-    if (page === pages.length - 1) {
-      drawClosing(doc, content, y + Math.max(0, ...pageColumns.map(sumHeight)) + 2);
-    }
+    y += Math.max(0, ...pageColumns.map(sumHeight)) + 2;
+  });
+  drawClosing(doc, content, remarks.kept, y);
+
+  y += closing + 3;
+  for (const line of continued) {
+    if (y > PAGE_HEIGHT - footer - 2) y = startPage(doc.getNumberOfPages()) + 3;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(INK);
+    doc.text(line, MARGIN, y);
+    y += TEXT_LINE;
+  }
+
+  const pageCount = doc.getNumberOfPages();
+  const foot = PAGE_HEIGHT - 5;
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(INK);
-    const foot = pageHeight - 5;
-    const pageNote = [
-      pages.length > 1 ? `Page ${page + 1} of ${pages.length}` : "",
-      "Computer generated",
-    ]
-      .filter(Boolean)
-      .join("  |  ");
-    doc.text(pageNote, PAGE_WIDTH - MARGIN, foot, { align: "right" });
+    const note = pageCount > 1 ? `Page ${page} of ${pageCount}  |  ` : "";
+    doc.text(`${note}Computer generated`, PAGE_WIDTH - MARGIN, foot, { align: "right" });
     staff.forEach((line, index) =>
       doc.text(line, MARGIN, foot - (staff.length - 1 - index) * FOOTER_LINE),
     );
-  };
-
-  pages.forEach((_, page) => {
-    if (page > 0) doc.addPage(pageFormat, orientation);
-    draw(page);
-  });
+  }
 
   return doc;
 }

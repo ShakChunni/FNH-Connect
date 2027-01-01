@@ -154,6 +154,35 @@ export function measureFields(doc: jsPDF, fields: PdfField[], margin = 10): numb
   return placeFields(doc, fields, margin).reduce((sum, row) => sum + rowHeight(row), 0);
 }
 
+export interface LongText {
+  label: string;
+  text: string;
+}
+
+/** Take the first lines for the space at hand. The remaining text is given back. */
+export function shortenLines(lines: string[], most: number): { kept: string[]; rest: string } {
+  if (lines.length <= most) return { kept: lines, rest: "" };
+  const kept = lines.slice(0, most);
+  const words = kept[most - 1].trimEnd().split(" ");
+  // The last word makes room for the dots.
+  const moved = words.length > 1 ? [words.pop() as string] : [];
+  kept[most - 1] = `${words.join(" ")} ...`;
+  return { kept, rest: [...moved, ...lines.slice(most)].join(" ") };
+}
+
+/** Keep every value within a number of lines. The remaining text is given back. */
+export function shortenFields(doc: jsPDF, fields: PdfField[], most: number, margin = 10) {
+  const placed = placeFields(doc, fields, margin).flat();
+  const rest: LongText[] = [];
+  const short = fields.map((field, index) => {
+    const result = shortenLines(placed[index].lines, most);
+    if (!result.rest) return field;
+    rest.push({ label: field.label, text: result.rest });
+    return { ...field, value: result.kept.join(" ") };
+  });
+  return { fields: short, rest };
+}
+
 /** Label and value pairs in three columns. Long text runs onto a new page. Returns the next y. */
 export function drawFields(doc: jsPDF, fields: PdfField[], y: number, margin = 10): number {
   const bottom = doc.internal.pageSize.height - 12;
