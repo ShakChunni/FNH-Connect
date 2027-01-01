@@ -9,7 +9,7 @@ import {
 } from "../../../types";
 import { TableHeader, formatCurrency, formatDateWithTime } from "../utils";
 import {
-  generateAdmissionReceipt,
+  generateAdmissionForm,
   generateAdmissionInvoice,
 } from "../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
@@ -73,13 +73,13 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => {
-          void generateAdmissionReceipt(row, user?.fullName || "Staff").catch((error) => {
+          void generateAdmissionInvoice(row, user?.fullName || "Staff").catch((error) => {
             showNotification(printErrorMessage(error), "error");
           });
         }}
         className={`${tableAction.soft} ${COMPACT}`}
-        title="Print Admission Receipt"
-        aria-label="Print admission receipt"
+        title="Print receipt"
+        aria-label="Print receipt"
       >
         <Printer size={16} />
       </button>
@@ -87,13 +87,13 @@ export const AdmissionRowActions: React.FC<AdmissionRowActionsProps> = ({
       <button
         type="button"
         onClick={() => {
-          void generateAdmissionInvoice(row, user?.fullName || "Staff").catch((error) => {
+          void generateAdmissionForm(row, user?.fullName || "Staff").catch((error) => {
             showNotification(printErrorMessage(error), "error");
           });
         }}
         className={`${tableAction.soft} ${COMPACT}`}
-        title="Print Full Invoice"
-        aria-label="Print full invoice"
+        title="Print admission form"
+        aria-label="Print admission form"
       >
         <FileText size={16} />
       </button>

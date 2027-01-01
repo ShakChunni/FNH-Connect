@@ -14,12 +14,12 @@ import {
 } from "./page";
 
 /**
- * "two-copies" puts a patient copy and an office copy on one A4 sheet, to be
- * cut in half. "half-page" makes a single A5 page. Bills that are too long for
- * half a page use a full A4 page either way.
+ * The paper in the printer. A receipt is printed once and fills half an A4 sheet:
+ * the top half of an "a4" page, or a whole "a5" page. Bills that are too long for
+ * half a sheet use a full A4 page either way.
  */
-export type ReceiptPaper = "two-copies" | "half-page";
-export const RECEIPT_PAPER: ReceiptPaper = "two-copies";
+export type ReceiptPaper = "a4" | "a5";
+export const RECEIPT_PAPER: ReceiptPaper = "a4";
 
 export interface ReceiptItem {
   name: string;
@@ -246,22 +246,21 @@ export async function buildReceipt(
     filled = flow(buildLines(ruler, content.sections, 2), roomOn(A4_HEIGHT));
   }
 
-  const singleHalf = half && paper === "half-page";
-  const pageFormat: [number, number] = [A4_WIDTH, singleHalf ? HALF_HEIGHT : A4_HEIGHT];
-  const doc = new jsPDF({ format: pageFormat, orientation: singleHalf ? "landscape" : "portrait" });
+  const onA5 = half && paper === "a5";
+  const pageFormat: [number, number] = [A4_WIDTH, onA5 ? HALF_HEIGHT : A4_HEIGHT];
+  const doc = new jsPDF({ format: pageFormat, orientation: onA5 ? "landscape" : "portrait" });
   const pages: Line[][][] = [];
   for (let start = 0; start < filled.length; start += columns) {
     pages.push(filled.slice(start, start + columns));
   }
   const printedAt = formatBDT(new Date(), "d MMM yyyy, h:mm a");
 
-  const draw = (top: number, height: number, page: number, copy?: string) => {
+  const draw = (page: number) => {
     let y = drawLetterhead(doc, {
       brand: content.brand,
       logo,
       title: content.title,
       details: [content.number, content.date],
-      top: top + 7,
       margin: MARGIN,
     });
     y = drawFields(doc, content.fields, y, MARGIN) - 2;
@@ -276,39 +275,28 @@ export async function buildReceipt(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(SOFT_INK);
-    const foot = top + height - 5;
-    const copyNote = [
-      copy,
+    const foot = (half ? HALF_HEIGHT : A4_HEIGHT) - 5;
+    const pageNote = [
       pages.length > 1 ? `Page ${page + 1} of ${pages.length}` : "",
       "Computer generated",
     ]
       .filter(Boolean)
       .join("  |  ");
-    doc.text(copyNote, A4_WIDTH - MARGIN, foot, { align: "right" });
+    doc.text(pageNote, A4_WIDTH - MARGIN, foot, { align: "right" });
     // Long staff names take a second line instead of running into the note.
     const staffLines: string[] = doc.splitTextToSize(
       `${content.staff}  |  Printed ${printedAt}`,
-      WIDTH - doc.getTextWidth(copyNote) - 6,
+      WIDTH - doc.getTextWidth(pageNote) - 6,
     );
     staffLines.forEach((line, index) =>
       doc.text(line, MARGIN, foot - (staffLines.length - 1 - index) * 2.8),
     );
   };
 
-  if (half && paper === "two-copies") {
-    draw(0, HALF_HEIGHT, 0, "Patient copy");
-    draw(HALF_HEIGHT, HALF_HEIGHT, 0, "Office copy");
-    doc.setDrawColor(SOFT_INK);
-    doc.setLineWidth(0.2);
-    doc.setLineDashPattern([2, 1.5], 0);
-    doc.line(0, HALF_HEIGHT, A4_WIDTH, HALF_HEIGHT);
-    doc.setLineDashPattern([], 0);
-  } else {
-    pages.forEach((_, page) => {
-      if (page > 0) doc.addPage(pageFormat, "portrait");
-      draw(0, singleHalf ? HALF_HEIGHT : A4_HEIGHT, page);
-    });
-  }
+  pages.forEach((_, page) => {
+    if (page > 0) doc.addPage(pageFormat, "portrait");
+    draw(page);
+  });
 
   return doc;
 }

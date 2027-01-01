@@ -13,7 +13,7 @@ import { FinancialOverview } from "./components/FinancialOverview";
 import { AdmissionDetails } from "./components/AdmissionDetails";
 import { Remarks } from "./components/Remarks";
 import {
-  generateAdmissionReceipt,
+  generateAdmissionForm,
   generateAdmissionInvoice,
 } from "../../../../utils/generateReceipt";
 import { useAuth } from "@/app/AuthContext";
@@ -58,8 +58,8 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
     }, 100);
   };
 
-  const handlePrintReceipt = () => {
-    void generateAdmissionReceipt(patient, user?.fullName || "Staff").catch((error) => {
+  const handlePrintForm = () => {
+    void generateAdmissionForm(patient, user?.fullName || "Staff").catch((error) => {
       showNotification(printErrorMessage(error), "error");
     });
   };
@@ -177,7 +177,7 @@ const AdmissionOverview: React.FC<AdmissionOverviewProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={handlePrintReceipt}
+              onClick={handlePrintForm}
               className="inline-flex h-9 items-center justify-center gap-2 p-2 sm:px-3 sm:py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
             >
               <FileText className="w-4 h-4" />

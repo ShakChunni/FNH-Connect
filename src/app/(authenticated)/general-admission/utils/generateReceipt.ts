@@ -36,12 +36,12 @@ function patientFields(data: AdmissionPatientData): PdfField[] {
 }
 
 /** One A4 page with the patient's details on top and the Rx area to write in below. */
-export function generateAdmissionReceipt(
+export function generateAdmissionForm(
   data: AdmissionPatientData,
   printedBy: string = "Staff",
   preview?: PrintPreview,
 ) {
-  return printPdf("Admission receipt", () => buildAdmissionForm(data), preview);
+  return printPdf("Admission form", () => buildAdmissionForm(data), preview);
 }
 
 async function buildAdmissionForm(data: AdmissionPatientData) {

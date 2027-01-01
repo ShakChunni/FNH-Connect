@@ -94,14 +94,14 @@ const AddNewDataAdmission: React.FC<AddNewDataProps> = ({
     };
   }, [isOpen]);
 
-  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Admission receipt");
+  const { startPreview, dismissPreview, printSaved } = useSavePrintPreview("Admission form");
   const { addAdmission, isLoading: isSubmitting } = useAddAdmissionData({
     onError: dismissPreview,
     onSuccess: (data) => {
       const staffName = user?.fullName || "Staff";
       printSaved(async (preview) => {
-        const { generateAdmissionReceipt } = await import("../../utils/generateReceipt");
-        await generateAdmissionReceipt({
+        const { generateAdmissionForm } = await import("../../utils/generateReceipt");
+        await generateAdmissionForm({
           ...data,
           createdByName: data.createdByName || staffName,
         }, staffName, preview);
