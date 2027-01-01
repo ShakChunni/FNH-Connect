@@ -1,40 +1,16 @@
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { money } from "@/lib/pdf/receipt";
+import { PdfReport, sumOf } from "@/lib/pdf/report";
 import { printPdf, type PrintPreview } from "@/lib/printPreview";
+import { formatBDT } from "@/lib/timezone";
 import type { DoctorChamberVisitRecord } from "../types";
 
-const money = (value: number) =>
-  `BDT ${value.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const testTotal = (visit: DoctorChamberVisitRecord) =>
+  visit.ultrasoundCharge + sumOf(visit.tests, (test) => test.amount);
+const extraTotal = (visit: DoctorChamberVisitRecord) => sumOf(visit.fees, (fee) => fee.amount);
 
-const loadImage = (source: string): Promise<HTMLImageElement> =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Unable to load image"));
-    image.src = source;
-  });
-
-async function drawReportHeader(doc: jsPDF, title: string, period: string) {
-  const pageWidth = doc.internal.pageSize.width;
-  try {
-    const logo = await loadImage("/fnh-logo.png");
-    doc.addImage(logo, "PNG", pageWidth / 2 - 10, 8, 20, 20);
-  } catch {
-    // Optional logo.
-  }
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.setTextColor("#020617");
-  doc.text("Feroza Nursing Home", pageWidth / 2, 34, { align: "center" });
-  doc.setFontSize(14);
-  doc.setTextColor("#1d4ed8");
-  doc.text(title, pageWidth / 2, 44, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor("#475569");
-  doc.text(`Dr Sufia Khatun private chamber · Period: ${period}`, pageWidth / 2, 51, { align: "center" });
-  doc.text(`Generated: ${new Date().toLocaleString("en-BD")}`, pageWidth / 2, 57, { align: "center" });
-  return 65;
+function testNames(visit: DoctorChamberVisitRecord): string {
+  if (visit.tests.length > 0) return visit.tests.map((test) => test.name).join("; ");
+  return visit.ultrasoundCharge > 0 ? visit.ultrasoundName : "None";
 }
 
 export function generateDoctorChamberReport(
@@ -51,94 +27,91 @@ async function buildDoctorChamberReport(
   type: "summary" | "detailed",
   period: string,
 ) {
-  const doc = new jsPDF("landscape");
-  let y = await drawReportHeader(
-    doc,
-    type === "summary" ? "CHAMBER SUMMARY REPORT" : "DETAILED CHAMBER REPORT",
-    period,
-  );
-  const totalTestCharges = data.reduce(
-    (sum, visit) =>
-      sum +
-      visit.ultrasoundCharge +
-      visit.tests.reduce((testSum, test) => testSum + test.amount, 0),
-    0,
-  );
-  const totalVisiting = data.reduce((sum, visit) => sum + visit.visitingCharge, 0);
-  const totalAmount = data.reduce((sum, visit) => sum + visit.totalAmount, 0);
-  const totalSubtotal = data.reduce((sum, visit) => sum + visit.subtotal, 0);
-  const totalDiscount = data.reduce((sum, visit) => sum + visit.discountAmount, 0);
-  const totalExtra = data.reduce(
-    (sum, visit) => sum + visit.fees.reduce((feeSum, fee) => feeSum + fee.amount, 0),
-    0,
-  );
-
-  autoTable(doc, {
-    startY: y,
-    body: [
-      ["Visits", String(data.length), "Selected tests", money(totalTestCharges), "Visit charge", money(totalVisiting), "Extra charges", money(totalExtra), "Subtotal", money(totalSubtotal), "Discount", money(totalDiscount), "Total", money(totalAmount)],
-    ],
-    theme: "grid",
-    styles: { font: "helvetica", fontSize: 9, textColor: "#111827", cellPadding: 4 },
-    columnStyles: { 0: { fontStyle: "bold" }, 2: { fontStyle: "bold" }, 4: { fontStyle: "bold" }, 6: { fontStyle: "bold" }, 8: { fontStyle: "bold" }, 10: { fontStyle: "bold" }, 12: { fontStyle: "bold" } },
+  const title = type === "summary" ? "Chamber Summary Report" : "Detailed Chamber Report";
+  const report = await PdfReport.start({
+    brand: "fnh",
+    title,
+    details: [period, "Dr Sufia Khatun private chamber"],
+    orientation: type === "detailed" ? "landscape" : "portrait",
   });
-  y = ((doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 10;
 
-  if (data.length === 0) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-    doc.text("No chamber visits found for the selected filters.", 15, y);
-  } else if (type === "summary") {
-    autoTable(doc, {
-      startY: y,
+  const tests = money(sumOf(data, testTotal));
+  const visiting = money(sumOf(data, (visit) => visit.visitingCharge));
+  const extra = money(sumOf(data, extraTotal));
+  const subtotal = money(sumOf(data, (visit) => visit.subtotal));
+  const discount = money(sumOf(data, (visit) => visit.discountAmount));
+  const total = money(sumOf(data, (visit) => visit.totalAmount));
+
+  report.stats([
+    { label: "Visits", value: data.length },
+    { label: "Selected Tests", value: `BDT ${tests}` },
+    { label: "Visit Charge", value: `BDT ${visiting}` },
+    { label: "Extra Charges", value: `BDT ${extra}` },
+    { label: "Subtotal", value: `BDT ${subtotal}` },
+    { label: "Discount", value: `BDT ${discount}` },
+    { label: "Total", value: `BDT ${total}` },
+  ]);
+
+  const empty = "No chamber visits found for the selected filters.";
+  if (type === "summary") {
+    report.table("Visits (BDT)", {
+      wide: true,
+      empty,
       head: [["No.", "Visit No.", "Date", "Patient", "Doctor", "Subtotal", "Discount", "Total"]],
       body: data.map((visit, index) => [
         index + 1,
         visit.visitNumber,
-        new Date(visit.visitDate).toLocaleDateString("en-BD"),
+        formatBDT(visit.visitDate, "dd/MM/yy"),
         visit.patientFullName,
         visit.doctorName,
         money(visit.subtotal),
         money(visit.discountAmount),
         money(visit.totalAmount),
       ]),
-      theme: "grid",
-      styles: { font: "helvetica", fontSize: 8, textColor: "#111827" },
-      headStyles: { fillColor: "#020617", textColor: "#ffffff" },
-      columnStyles: { 0: { cellWidth: 12 }, 5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" } },
+      foot: [[{ content: "TOTAL", colSpan: 5 }, subtotal, discount, total]],
+      bold: [3],
     });
   } else {
-    autoTable(doc, {
-      startY: y,
-      head: [["No.", "Visit No.", "Date", "Patient", "Phone", "Selected tests", "Test total", "Visit", "Extra", "Subtotal", "Discount", "Total"]],
+    report.table("Visits (BDT)", {
+      wide: true,
+      empty,
+      head: [
+        [
+          "No.",
+          "Visit No.",
+          "Date",
+          "Patient",
+          "Phone",
+          "Selected tests",
+          "Tests",
+          "Visit",
+          "Extra",
+          "Subtotal",
+          "Discount",
+          "Total",
+        ],
+      ],
       body: data.map((visit, index) => [
         index + 1,
         visit.visitNumber,
-        new Date(visit.visitDate).toLocaleString("en-BD"),
+        formatBDT(visit.visitDate, "dd/MM/yy h:mm a"),
         visit.patientFullName,
         visit.patientPhoneNumber || "N/A",
-        visit.tests.length > 0
-          ? visit.tests.map((test) => test.name).join("; ")
-          : visit.ultrasoundCharge > 0
-            ? visit.ultrasoundName
-            : "None",
-        money(
-          visit.ultrasoundCharge +
-            visit.tests.reduce((sum, test) => sum + test.amount, 0),
-        ),
+        testNames(visit),
+        money(testTotal(visit)),
         money(visit.visitingCharge),
-        money(visit.fees.reduce((sum, fee) => sum + fee.amount, 0)),
+        money(extraTotal(visit)),
         money(visit.subtotal),
         money(visit.discountAmount),
         money(visit.totalAmount),
       ]),
-      theme: "grid",
-      styles: { font: "helvetica", fontSize: 7, textColor: "#111827" },
-      headStyles: { fillColor: "#020617", textColor: "#ffffff" },
-      columnStyles: { 0: { cellWidth: 9 }, 6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" }, 9: { halign: "right" }, 10: { halign: "right" }, 11: { halign: "right" } },
+      foot: [[{ content: "TOTAL", colSpan: 6 }, tests, visiting, extra, subtotal, discount, total]],
+      wrap: [5],
+      bold: [3],
     });
   }
 
-  doc.setProperties({ title: `Dr Sufia Khatun — ${type} report` });
+  const doc = report.finish(`Feroza Nursing Home - ${title}`);
+  doc.setProperties({ title: `Dr Sufia Khatun - ${type} report` });
   return doc;
 }

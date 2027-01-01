@@ -123,8 +123,8 @@ async function main() {
 
     const prevCount = downloads.length;
     exportAdmissionsToExcel([
-      { id: 2, admissionNumber: "ADM-NEW", dateAdmitted: "2026-11-30T08:00:00.000Z", patientFullName: "Newer", patientAge: 30, patientPhone: "", chiefComplaint: null, otType: null, ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
-      { id: 1, admissionNumber: "ADM-OLD", dateAdmitted: "2026-11-20T08:00:00.000Z", patientFullName: "Older", patientAge: 28, patientPhone: "", chiefComplaint: "Lower abdominal pain\n=for 3 days", otType: "LUCS", ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000 } as never,
+      { id: 2, admissionNumber: "ADM-NEW", dateAdmitted: "2026-11-30T08:00:00.000Z", patientFullName: "Newer", patientAge: 30, patientPhone: "", chiefComplaint: null, otType: null, ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000, admissionFee: 300, paidAmount: 300 } as never,
+      { id: 1, admissionNumber: "ADM-OLD", dateAdmitted: "2026-11-20T08:00:00.000Z", patientFullName: "Older", patientAge: 28, patientPhone: "", chiefComplaint: "Lower abdominal pain\n=for 3 days", otType: "LUCS", ward: null, dateDischarged: null, anesthesiaFee: 0, grandTotal: 1000, admissionFee: 300, paidAmount: 900 } as never,
     ]);
     for (let i = 0; i < 40 && downloads.length === prevCount; i++) {
       await new Promise((r) => setTimeout(r, 25));
@@ -144,6 +144,12 @@ async function main() {
     );
     assert.ok(!admSheet.getCell("G3").value, "A missing complaint stays blank");
     assert.equal(admSheet.getCell("L2").value, 1000, "Total stays under Taka");
+    assert.deepEqual(
+      ["M1", "N1", "M2", "N2", "M3"].map((cell) => admSheet.getCell(cell).value),
+      ["Admission Fee Paid", "Discharge", 300, 600, 300],
+      "Admissions Excel splits the money collected into admission fee and discharge",
+    );
+    assert.ok(!admSheet.getCell("N3").value, "No discharge money stays blank");
 
     await exportDoctorChamberToExcel(
       [

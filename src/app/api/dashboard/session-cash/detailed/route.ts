@@ -18,6 +18,13 @@ import { isGeneralAdmissionDepartment, isGeneralCashDepartment } from "@/lib/das
 import { getDepartmentCode, getTwoDigitYear } from "@/lib/registrationNumber";
 import { formatBDT, getSessionCashUTCDateRange } from "@/lib/timezone";
 import {
+  addDepartmentMoney,
+  departmentActivity,
+  getAdmissionFeeShares,
+  getAdmittedPatients,
+  type DepartmentMoney,
+} from "@/services/departmentActivityService";
+import {
   parseSessionCashStaffId,
   resolveSessionCashStaffContext,
 } from "@/services/sessionCashAccessService";
@@ -174,24 +181,19 @@ export async function GET(request: NextRequest) {
           ? admissionDepartmentIds.has(departmentId)
           : departmentId === selectedDepartmentId;
 
-    // This counts unique admissions recorded by the selected staff member.
-    // It is intentionally separate from payment interactions: a different
-    // staff member may record the admission and this staff member may later
-    // collect a payment against it.
-    const admissionDepartmentWhere = isAllDepartmentFilter
-      ? {}
-      : isAdmissionDepartmentFilter
-        ? { departmentId: { in: Array.from(admissionDepartmentIds) } }
-        : { departmentId: selectedDepartmentId! };
-    const admittedPatients = await prisma.admission.findMany({
-      where: {
-        createdBy: { in: staffContext.staffIds },
-        dateAdmitted: { gte: startDate, lt: endDate },
-        ...admissionDepartmentWhere,
-      },
-      select: { patientId: true },
-      distinct: ["patientId"],
-    });
+    const range = { startDate, endDate };
+    const [admittedPatients, admissionFeeShares] = await Promise.all([
+      getAdmittedPatients(
+        staffContext.staffIds,
+        range,
+        isAllDepartmentFilter
+          ? undefined
+          : isAdmissionDepartmentFilter
+            ? Array.from(admissionDepartmentIds)
+            : [selectedDepartmentId!],
+      ),
+      getAdmissionFeeShares(staffContext.staffIds, range),
+    ]);
 
     // 4. Get shifts with FULL payment details including patient info
     const shifts = await prisma.shift.findMany({
@@ -391,10 +393,7 @@ export async function GET(request: NextRequest) {
     let overallTotalRefunded = 0;
     let overallTransactionCount = 0;
     const transactedPatientIds = new Set<number>();
-    const overallDepartmentMap = new Map<
-      number,
-      { name: string; collected: number; count: number }
-    >();
+    const overallDepartmentMap = new Map<number, DepartmentMoney>();
 
     for (const shift of shifts) {
       let shiftCollected = 0;
@@ -501,17 +500,12 @@ export async function GET(request: NextRequest) {
             });
           }
 
-          const overallExisting = overallDepartmentMap.get(deptId);
-          if (overallExisting) {
-            overallExisting.collected += allocatedAmount;
-            overallExisting.count += 1;
-          } else {
-            overallDepartmentMap.set(deptId, {
-              name: deptName,
-              collected: allocatedAmount,
-              count: 1,
-            });
-          }
+          addDepartmentMoney(
+            overallDepartmentMap,
+            allocation,
+            allocatedAmount,
+            admissionFeeShares,
+          );
         }
       }
 
@@ -659,16 +653,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Build overall department breakdown
-    const departmentBreakdown: DepartmentBreakdown[] = [];
-    for (const [deptId, data] of overallDepartmentMap) {
-      departmentBreakdown.push({
-        departmentId: deptId,
-        departmentName: data.name,
-        totalCollected: data.collected,
-        transactionCount: data.count,
-      });
-    }
-    departmentBreakdown.sort((a, b) => b.totalCollected - a.totalCollected);
+    const departmentBreakdown = departmentActivity(overallDepartmentMap, admittedPatients);
 
     return NextResponse.json({
       success: true,
@@ -677,7 +662,7 @@ export async function GET(request: NextRequest) {
         totalRefunded: overallTotalRefunded,
         netCash: overallTotalCollected - overallTotalRefunded,
         transactionCount: overallTransactionCount,
-        admittedPatientCount: admittedPatients.length,
+        admittedPatientCount: admittedPatients.total,
         transactedPatientCount: transactedPatientIds.size,
         departmentBreakdown,
         shifts: shiftDetailedSummaries,

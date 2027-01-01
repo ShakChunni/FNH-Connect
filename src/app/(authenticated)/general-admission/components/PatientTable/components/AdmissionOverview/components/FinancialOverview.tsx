@@ -8,8 +8,11 @@ import {
   Wallet,
   TrendingDown,
   Receipt,
+  BedDouble,
+  LogOut,
 } from "lucide-react";
 import { AdmissionPatientData } from "../../../../../types";
+import { splitAdmissionPayment } from "@/lib/admissionCollection";
 import { cn } from "@/lib/utils";
 import { TONE_BADGE } from "@/lib/statusStyles";
 
@@ -52,6 +55,19 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
       border: "border-clinic-line",
       color: "text-clinic",
       valueColor: "text-clinic-ink",
+    },
+  ];
+
+  const collected = splitAdmissionPayment(patient);
+  const payments = [
+    { label: "Admission fee", value: collected.admissionFee, icon: BedDouble, color: "text-slate-800" },
+    { label: "Discharge", value: collected.discharge, icon: LogOut, color: "text-clinic-ink" },
+    { label: "Total paid", value: patient.paidAmount, icon: TrendingDown, color: "text-emerald-700" },
+    {
+      label: "Due",
+      value: patient.dueAmount,
+      icon: AlertCircle,
+      color: patient.dueAmount > 0 ? "text-red-600" : "text-slate-500",
     },
   ];
 
@@ -107,36 +123,20 @@ export const FinancialOverview: React.FC<FinancialOverviewProps> = ({
       {/* Payment Status Card */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-          {/* Paid & Due */}
-          <div className="flex gap-6 sm:gap-8">
-            <div className="space-y-0.5 sm:space-y-1">
-              <div className="flex items-center gap-1 text-slate-500">
-                <TrendingDown size={10} strokeWidth={2.5} />
-                <span className="text-xs font-medium">
-                  Paid
-                </span>
+          {/* How the money collected splits, then what is still owed */}
+          <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+            {payments.map(({ label, value, icon: Icon, color }) => (
+              <div key={label} className="space-y-0.5 sm:space-y-1">
+                <dt className="flex items-center gap-1 text-xs font-medium text-slate-500">
+                  <Icon aria-hidden size={10} strokeWidth={2.5} />
+                  {label}
+                </dt>
+                <dd className={cn("text-sm font-bold tabular-nums sm:text-lg", color)}>
+                  {formatCurrency(value)}
+                </dd>
               </div>
-              <p className="text-sm sm:text-lg font-bold tabular-nums text-emerald-700">
-                {formatCurrency(patient.paidAmount)}
-              </p>
-            </div>
-            <div className="space-y-0.5 sm:space-y-1">
-              <div className="flex items-center gap-1 text-slate-500">
-                <AlertCircle size={10} strokeWidth={2.5} />
-                <span className="text-xs font-medium">
-                  Due
-                </span>
-              </div>
-              <p
-                className={cn(
-                  "text-sm sm:text-lg font-bold tabular-nums",
-                  patient.dueAmount > 0 ? "text-red-600" : "text-slate-500"
-                )}
-              >
-                {formatCurrency(patient.dueAmount)}
-              </p>
-            </div>
-          </div>
+            ))}
+          </dl>
 
           {/* Status Badge */}
           <div

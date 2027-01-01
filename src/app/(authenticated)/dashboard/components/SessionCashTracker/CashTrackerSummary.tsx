@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TrendingUp, TrendingDown } from "lucide-react";
+import { BedDouble, TrendingUp, TrendingDown } from "lucide-react";
 
 interface CashTrackerSummaryProps {
   netCash: number;
@@ -9,6 +9,8 @@ interface CashTrackerSummaryProps {
   totalRefunded: number;
   transactionCount: number;
   ledger?: "general" | "hsi";
+  /** Left out for HSI, which has no admissions. */
+  admittedPatientCount?: number;
 }
 
 const formatCurrency = (amount: number): string => {
@@ -29,6 +31,7 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
   totalRefunded,
   transactionCount,
   ledger = "general",
+  admittedPatientCount,
 }) => {
   const isPositiveNet = netCash >= 0;
 
@@ -62,6 +65,17 @@ export const CashTrackerSummary: React.FC<CashTrackerSummaryProps> = ({
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-2 mb-3 shrink-0">
+        {admittedPatientCount !== undefined && (
+          <div className="col-span-2 flex items-center justify-between gap-3 px-2.5 py-2 sm:px-3 rounded-xl bg-clinic-soft border border-clinic-line">
+            <div className="flex items-center gap-1 text-clinic-ink">
+              <BedDouble aria-hidden className="w-3 h-3" />
+              <p className="text-xs font-medium">Patients admitted</p>
+            </div>
+            <p className="text-sm sm:text-base font-bold text-clinic-ink tabular-nums">
+              {admittedPatientCount.toLocaleString("en-BD")}
+            </p>
+          </div>
+        )}
         <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-100">
           <div className="flex items-center gap-1 mb-0.5">
             <TrendingUp className="w-3 h-3 text-emerald-600" />

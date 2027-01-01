@@ -2,6 +2,8 @@
  * Session Cash Tracker Types
  */
 
+import type { PdfBrand } from "@/lib/pdf/page";
+
 export type DatePreset =
   | "today"
   | "yesterday"
@@ -37,6 +39,13 @@ export interface DepartmentCashBreakdown {
   transactionCount: number;
 }
 
+/** Department totals for the chosen period. HSI has no admissions of its own. */
+export interface DepartmentActivity extends DepartmentCashBreakdown {
+  admittedPatientCount?: number;
+  admissionFees?: number;
+  discharge?: number;
+}
+
 export interface ShiftSummary {
   shiftId: number;
   staffName?: string;
@@ -63,7 +72,7 @@ export interface SessionCashData {
   admittedPatientCount: number;
   transactedPatientCount: number;
   transferNet?: number;
-  departmentBreakdown: DepartmentCashBreakdown[];
+  departmentBreakdown: DepartmentActivity[];
   shifts?: ShiftSummary[];
   staffName: string;
   periodLabel: string;
@@ -82,21 +91,12 @@ export interface ReceptionistCashRow {
   totalRefunded: number;
   netCash: number;
   transactionCount: number;
-}
-
-export interface CashReportBranding {
-  name: string;
-  address: string;
-  phone: string;
-  email?: string;
-  department?: string;
-  logoPath: string;
-  thankYouText: string;
+  admittedPatientCount?: number;
 }
 
 export interface SessionCashReportData {
   reportTitle?: string;
-  branding?: CashReportBranding;
+  brand?: PdfBrand;
   staffName: string;
   generatedAt: string;
   periodLabel: string;
@@ -109,7 +109,7 @@ export interface SessionCashReportData {
   transactionCount: number;
   admittedPatientCount?: number;
   transactedPatientCount?: number;
-  departmentBreakdown: DepartmentCashBreakdown[];
+  departmentBreakdown: DepartmentActivity[];
   shifts?: ShiftSummary[];
 }
 

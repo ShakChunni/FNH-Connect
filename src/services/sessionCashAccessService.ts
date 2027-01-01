@@ -103,6 +103,7 @@ export function summarizeReceptionistCash(
   staff: SessionCashStaffContext,
   shifts: { staffId: number; totalCollected: number; totalRefunded: number; transactionCount: number }[],
   openStaffIds: Set<number>,
+  admittingStaffIds: Set<number> = new Set(),
 ) {
   const totals = new Map<number, { totalCollected: number; totalRefunded: number; transactionCount: number }>();
   for (const shift of shifts) {
@@ -113,7 +114,8 @@ export function summarizeReceptionistCash(
     totals.set(shift.staffId, row);
   }
   return staff.receptionists
-    .filter(member => member.isActive || totals.has(member.id) || openStaffIds.has(member.id))
+    .filter(member => member.isActive || totals.has(member.id) || openStaffIds.has(member.id) ||
+      admittingStaffIds.has(member.id))
     .map(({ id, fullName, isActive }) => {
       const total = totals.get(id) ?? { totalCollected: 0, totalRefunded: 0, transactionCount: 0 };
       return {

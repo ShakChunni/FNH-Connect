@@ -15,7 +15,6 @@ import { CashTrackerShifts } from "@/app/(authenticated)/dashboard/components/Se
 import { generateSessionCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateCashReport";
 import { generateDetailedCashReport } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/generateDetailedCashReport";
 import { openPrintPreview, PRINT_POPUP_BLOCKED } from "@/lib/printPreview";
-import { HSI_CASH_REPORT_BRANDING } from "@/app/(authenticated)/dashboard/components/SessionCashTracker/branding";
 import type {
   CustomDateRange,
   DatePreset,
@@ -277,7 +276,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
     try {
       await generateSessionCashReport({
         reportTitle: "HSI CENTER CASH COLLECTION REPORT",
-        branding: HSI_CASH_REPORT_BRANDING,
+        brand: "hsi",
         staffName: staffNameForReport,
         generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
         periodLabel: selectedRange.label,
@@ -424,7 +423,7 @@ export const InfertilityCashTrackerWidget: React.FC = () => {
 
       await generateDetailedCashReport({
         reportTitle: "DETAILED HSI CENTER CASH COLLECTION REPORT",
-        branding: HSI_CASH_REPORT_BRANDING,
+        brand: "hsi",
         staffName: staffNameForReport,
         generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
         periodLabel: selectedRange.label,

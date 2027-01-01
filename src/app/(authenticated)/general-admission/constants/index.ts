@@ -3,7 +3,7 @@
  */
 
 // Default admission fee (in BDT)
-export const DEFAULT_ADMISSION_FEE = 300;
+export { STANDARD_ADMISSION_FEE as DEFAULT_ADMISSION_FEE } from "@/lib/admissionCollection";
 
 // Status options for admissions
 export const ADMISSION_STATUS = {

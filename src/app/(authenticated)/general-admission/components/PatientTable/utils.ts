@@ -12,11 +12,11 @@ export function getTableHeaders(): TableHeader[] {
     { key: "actions", label: "Actions" },
     { key: "patientFullName", label: "Patient Name" },
     { key: "admissionNumber", label: "Admission #" },
-    { key: "departmentName", label: "Department" },
     { key: "doctorName", label: "Doctor" },
     { key: "status", label: "Status" },
     { key: "grandTotal", label: "Total" },
     { key: "paidAmount", label: "Paid" },
+    { key: "discharge", label: "Discharge" },
     { key: "dueAmount", label: "Due" },
     { key: "dateAdmitted", label: "Admitted" },
   ];

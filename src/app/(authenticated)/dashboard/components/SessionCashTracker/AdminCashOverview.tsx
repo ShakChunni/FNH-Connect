@@ -1,4 +1,4 @@
-import { ArrowUpRight, Banknote, ClipboardList, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Banknote, BedDouble, ClipboardList, TrendingDown, TrendingUp } from "lucide-react";
 import type { ReceptionistCashRow, SessionCashData } from "./types";
 
 const currency = new Intl.NumberFormat("en-BD", {
@@ -8,30 +8,32 @@ const currency = new Intl.NumberFormat("en-BD", {
   minimumFractionDigits: 0,
 });
 
-export function AdminCashTotals({ data }: { data: SessionCashData }) {
+export function AdminCashTotals({ data, showAdmitted }: { data: SessionCashData; showAdmitted: boolean }) {
   const metrics = [
     { label: "Net collection", value: currency.format(data.netCash), icon: Banknote, colour: "bg-slate-900 text-white" },
     { label: "Collected", value: currency.format(data.totalCollected), icon: TrendingUp, colour: "border-emerald-100 bg-emerald-50/60 text-emerald-900" },
     { label: "Refunded", value: currency.format(data.totalRefunded), icon: TrendingDown, colour: "border-rose-100 bg-rose-50/60 text-rose-900" },
     { label: "Collection entries", value: data.transactionCount.toLocaleString("en-BD"), icon: ClipboardList, colour: "border-slate-200 bg-slate-50 text-slate-800" },
+    ...(showAdmitted ? [{ label: "Patients admitted", value: data.admittedPatientCount.toLocaleString("en-BD"), icon: BedDouble, colour: "border-clinic-line bg-clinic-soft text-clinic-ink" }] : []),
   ];
 
   return (
-    <dl className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+    <dl className={`mb-3 grid grid-cols-2 gap-2 sm:gap-3 ${showAdmitted ? "xl:grid-cols-5 max-xl:[&>:first-child]:col-span-2" : "sm:grid-cols-4"}`}>
       {metrics.map(({ label, value, icon: Icon, colour }) => (
         <div key={label} className={`min-w-0 rounded-2xl border border-transparent px-3 py-3 sm:px-4 ${colour}`}>
           <dt className="flex items-center gap-1.5 text-xs font-medium">
             <Icon aria-hidden className="size-3.5 shrink-0 opacity-75" /> {label}
           </dt>
-          <dd className="mt-1.5 break-words text-lg font-semibold tracking-tight tabular-nums sm:text-xl">{value}</dd>
+          <dd className="mt-1.5 whitespace-nowrap text-base min-[390px]:text-lg font-semibold tracking-tight tabular-nums sm:text-xl">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export function ReceptionistCashBreakdown({ rows, onSelect }: {
+export function ReceptionistCashBreakdown({ rows, showAdmitted, onSelect }: {
   rows: ReceptionistCashRow[];
+  showAdmitted: boolean;
   onSelect: (staffId: number) => void;
 }) {
   const hasActivity = (row: ReceptionistCashRow) => row.transactionCount > 0 || row.totalRefunded !== 0;
@@ -60,6 +62,7 @@ export function ReceptionistCashBreakdown({ rows, onSelect }: {
             <thead className="sticky top-0 z-10 bg-slate-100 text-xs font-semibold text-slate-700">
               <tr>
                 <th scope="col" className="px-3 py-2 sm:px-4">Receptionist</th>
+                {showAdmitted && <th scope="col" className="px-2 py-2 text-right">Patients</th>}
                 <th scope="col" className="hidden px-2 py-2 text-right sm:table-cell">Collected</th>
                 <th scope="col" className="hidden px-2 py-2 text-right sm:table-cell">Refunded</th>
                 <th scope="col" className="px-3 py-2 text-right sm:px-4">Net</th>
@@ -83,6 +86,7 @@ export function ReceptionistCashBreakdown({ rows, onSelect }: {
                       {!!row.totalRefunded && <span className="inline-block">{currency.format(row.totalRefunded)} refunded</span>}
                     </div>}
                   </th>
+                  {showAdmitted && <td className="px-2 py-2 text-right font-semibold tabular-nums text-clinic-ink">{(row.admittedPatientCount ?? 0).toLocaleString("en-BD")}</td>}
                   <td className="hidden whitespace-nowrap px-2 py-2 text-right tabular-nums text-slate-700 sm:table-cell">{currency.format(row.totalCollected)}</td>
                   <td className="hidden whitespace-nowrap px-2 py-2 text-right tabular-nums text-slate-700 sm:table-cell">{currency.format(row.totalRefunded)}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-slate-900 sm:px-4">{currency.format(row.netCash)}</td>

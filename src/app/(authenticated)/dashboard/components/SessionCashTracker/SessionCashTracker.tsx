@@ -23,7 +23,6 @@ import { CashTrackerShifts } from "./CashTrackerShifts";
 import { AdminCashTotals, ReceptionistCashBreakdown } from "./AdminCashOverview";
 import { generateSessionCashReport } from "./generateCashReport";
 import { generateDetailedCashReport } from "./generateDetailedCashReport";
-import { HSI_CASH_REPORT_BRANDING } from "./branding";
 import type { CashLedger, DetailedCashReportData, SessionCashReportData } from "./types";
 
 interface SessionCashTrackerProps {
@@ -77,7 +76,7 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
         : data.departments.find(department => department.id === filters.departmentId)?.name || "General";
       const report: SessionCashReportData = {
         reportTitle: isHsi ? (detailed ? "DETAILED HSI CASH COLLECTION REPORT" : "HSI CASH COLLECTION REPORT") : undefined,
-        branding: isHsi ? HSI_CASH_REPORT_BRANDING : undefined,
+        brand: isHsi ? "hsi" : "fnh",
         staffName: snapshot.staffName,
         generatedAt: formatBDT(new Date(), "MMM dd, yyyy hh:mm a"),
         periodLabel: snapshot.periodLabel,
@@ -172,13 +171,20 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
             isPlaceholderData && isFetching ? "opacity-65" : "opacity-100"
           }`}
         >
-          {canSelectStaff ? <AdminCashTotals data={data} /> : <CashTrackerSummary
+          {canSelectStaff ? <AdminCashTotals data={data} showAdmitted={!isHsi} /> : <CashTrackerSummary
             ledger={ledger}
             netCash={data.netCash}
             totalCollected={data.totalCollected}
             totalRefunded={data.totalRefunded}
             transactionCount={data.transactionCount}
+            admittedPatientCount={isHsi ? undefined : data.admittedPatientCount}
           />}
+          {!isHsi && (
+            <CashTrackerBreakdown
+              departmentBreakdown={data.departmentBreakdown}
+              admittedPatientCount={data.admittedPatientCount}
+            />
+          )}
           {!!data.transferNet && isHsi && (
             <div className="mb-3 flex items-start gap-2 rounded-xl border border-clinic-hsi-line bg-clinic-hsi-soft px-3 py-2.5 text-xs text-clinic-hsi-ink">
               <ArrowRightLeft aria-hidden size={15} className="mt-0.5 shrink-0" />
@@ -189,11 +195,10 @@ export function SessionCashTracker({ isLoading: dashboardLoading = false }: Sess
             <p className="mb-3 text-xs text-slate-600">No {ledgerLabel} collections or refunds for this staff member and period.</p>
           )}
           {isReceptionOverview ? (
-            <ReceptionistCashBreakdown rows={data.receptionistBreakdown} onSelect={filters.setStaffId} />
+            <ReceptionistCashBreakdown rows={data.receptionistBreakdown} showAdmitted={!isHsi} onSelect={filters.setStaffId} />
           ) : (
             <CashTrackerShifts key={`${ledger}-${data.selectedStaffId}`} shifts={data.shifts} />
           )}
-          {!isHsi && <CashTrackerBreakdown departmentBreakdown={data.departmentBreakdown} />}
         </div>
       )}
 

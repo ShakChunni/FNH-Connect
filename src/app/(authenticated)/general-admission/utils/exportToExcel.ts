@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { AdmissionPatientData } from "../types";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
+import { splitAdmissionPayment } from "@/lib/admissionCollection";
 import { sortOldestFirst } from "@/lib/clinicalSpreadsheet";
 
 // Bangladesh timezone
@@ -96,20 +97,25 @@ export const exportAdmissionsToExcel = (
     (item) => item.id ?? item.admissionNumber,
   );
 
-  const worksheetData = orderedData.map((item, index) => ({
-    SL: index + 1,
-    "Reg:No": item.admissionNumber || "",
-    "Admit Date": formatToBangladeshDate(item.dateAdmitted),
-    "Patient Name": item.patientFullName || "",
-    Age: item.patientAge ?? "",
-    Mobile: item.patientPhone || "",
-    "Chief Complaint": item.chiefComplaint?.trim() || "",
-    "Name of Operation": item.otType || "",
-    "Ward/Cabin": item.ward || "",
-    "Release Date": formatToBangladeshDate(item.dateDischarged),
-    Anaesthesia: formatFee(item.anesthesiaFee),
-    Taka: formatFee(item.grandTotal),
-  }));
+  const worksheetData = orderedData.map((item, index) => {
+    const collected = splitAdmissionPayment(item);
+    return {
+      SL: index + 1,
+      "Reg:No": item.admissionNumber || "",
+      "Admit Date": formatToBangladeshDate(item.dateAdmitted),
+      "Patient Name": item.patientFullName || "",
+      Age: item.patientAge ?? "",
+      Mobile: item.patientPhone || "",
+      "Chief Complaint": item.chiefComplaint?.trim() || "",
+      "Name of Operation": item.otType || "",
+      "Ward/Cabin": item.ward || "",
+      "Release Date": formatToBangladeshDate(item.dateDischarged),
+      Anaesthesia: formatFee(item.anesthesiaFee),
+      Taka: formatFee(item.grandTotal),
+      "Admission Fee Paid": formatFee(collected.admissionFee),
+      Discharge: formatFee(collected.discharge),
+    };
+  });
 
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Admissions");
@@ -127,6 +133,8 @@ export const exportAdmissionsToExcel = (
     "Release Date",
     "Anaesthesia",
     "Taka",
+    "Admission Fee Paid",
+    "Discharge",
   ];
 
   worksheet.addRow(headers);
@@ -146,6 +154,8 @@ export const exportAdmissionsToExcel = (
     { width: 12 },
     { width: 12 },
     { width: 12 },
+    { width: 12 },
+    { width: 19 },
     { width: 12 },
   ];
 

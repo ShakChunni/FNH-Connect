@@ -16,6 +16,7 @@ import {
   TableHeader,
 } from "./utils";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { splitAdmissionPayment } from "@/lib/admissionCollection";
 
 interface AdmissionTableProps {
   tableData: AdmissionPatientData[];
@@ -113,6 +114,10 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
         const { key, direction } = sortConfig;
         const dir = direction === "ascending" ? 1 : -1;
 
+        if (key === "discharge") {
+          return (splitAdmissionPayment(a).discharge - splitAdmissionPayment(b).discharge) * dir;
+        }
+
         if (
           key.endsWith("Date") ||
           key === "createdAt" ||
@@ -197,13 +202,13 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
     setSortConfig({ key, direction });
   };
 
-  const FIRST_COL_WIDTH = "w-[60px] min-w-[60px]";
-  const SECOND_COL_WIDTH = "w-[196px] min-w-[196px]";
-  const THIRD_COL_WIDTH = "w-[200px] min-w-[200px]";
+  const FIRST_COL_WIDTH = "w-[48px] min-w-[48px]";
+  const SECOND_COL_WIDTH = "w-[186px] min-w-[186px]";
+  const THIRD_COL_WIDTH = "w-[184px] min-w-[184px]";
 
   const getHeaderClasses = (header: TableHeader, index: number) => {
     const baseClasses = `
-      px-2 py-2 sm:px-3 sm:py-3 md:px-3 md:py-4
+      px-2 py-2 sm:px-3 sm:py-3 md:px-2.5 md:py-4
       text-left text-xs
       font-semibold text-white uppercase tracking-wide
       bg-fnh-navy
@@ -219,10 +224,10 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
       return `${baseClasses} ${FIRST_COL_WIDTH} lg:sticky lg:z-30 lg:left-0 lg:bg-fnh-navy`;
     }
     if (index === 1) {
-      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[60px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${SECOND_COL_WIDTH} lg:sticky lg:z-30 lg:left-[48px] lg:bg-fnh-navy`;
     }
     if (index === 2) {
-      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[256px] lg:bg-fnh-navy`;
+      return `${baseClasses} ${THIRD_COL_WIDTH} lg:sticky lg:z-30 lg:left-[234px] lg:bg-fnh-navy`;
     }
     return baseClasses;
   };
@@ -293,7 +298,7 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
               </div>
             </dl>
 
-            <dl className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
               <div className="min-w-0">
                 <dt className="font-medium text-slate-500">Total (BDT)</dt>
                 <dd className="mt-0.5 truncate font-semibold tabular-nums text-emerald-700">
@@ -304,6 +309,12 @@ const AdmissionTable: React.FC<AdmissionTableProps> = ({
                 <dt className="font-medium text-slate-500">Paid (BDT)</dt>
                 <dd className="mt-0.5 truncate font-semibold tabular-nums text-blue-600">
                   {formatCurrency(row.paidAmount)}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="font-medium text-slate-500">Discharge (BDT)</dt>
+                <dd className="mt-0.5 truncate font-semibold tabular-nums text-clinic-ink">
+                  {formatCurrency(splitAdmissionPayment(row).discharge)}
                 </dd>
               </div>
               <div className="min-w-0">
