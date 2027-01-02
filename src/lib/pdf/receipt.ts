@@ -3,6 +3,7 @@ import { formatBDT } from "@/lib/timezone";
 import {
   drawFields,
   drawLetterhead,
+  FOOT,
   INK,
   loadLogo,
   measureFields,
@@ -60,7 +61,7 @@ const ITEM_ROW = 5.1;
 const ITEM_LINE = 3.8;
 const TOTAL_ROW = 5;
 const TOTALS_WIDTH = 78;
-const FOOTER = 8;
+const FOOTER = FOOT + 2.2;
 const FOOTER_LINE = 3;
 /** Longer details and remarks are continued at the end of the receipt. */
 const MOST_FIELD_LINES = 4;
@@ -396,7 +397,7 @@ export async function buildReceipt(content: ReceiptContent): Promise<jsPDF> {
   }
 
   const pageCount = doc.getNumberOfPages();
-  const foot = PAGE_HEIGHT - 5;
+  const foot = PAGE_HEIGHT - FOOT;
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page);
     doc.setFont("helvetica", "bold");

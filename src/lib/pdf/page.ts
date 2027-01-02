@@ -256,6 +256,9 @@ export function drawHeading(doc: jsPDF, text: string, y: number, margin = 10): n
   return y + 2;
 }
 
+/** Printers leave the edge of the paper blank, so the last line stays clear of it. */
+export const FOOT = 7;
+
 /** Page number and print details at the foot of every page. */
 export function drawPageFooters(doc: jsPDF, note: string, margin = 10) {
   const pages = doc.getNumberOfPages();
@@ -265,7 +268,7 @@ export function drawPageFooters(doc: jsPDF, note: string, margin = 10) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(INK);
-    doc.text(note, margin, height - 6);
-    doc.text(`Page ${page} of ${pages}`, width - margin, height - 6, { align: "right" });
+    doc.text(note, margin, height - FOOT);
+    doc.text(`Page ${page} of ${pages}`, width - margin, height - FOOT, { align: "right" });
   }
 }
