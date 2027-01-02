@@ -84,7 +84,6 @@ export async function PUT(
       );
     }
     
-    const ipAddress = request.headers.get("x-forwarded-for") || "Unknown IP";
 
     const updatedTest = await infertilityService.updateInfertilityTest(
       testId,
@@ -94,7 +93,7 @@ export async function PUT(
       {
         sessionId: user.sessionId,
         deviceInfo: {
-          ipAddress,
+          ipAddress: user.sessionDeviceInfo.ipAddress,
           deviceFingerprint: user.sessionDeviceInfo.deviceFingerprint,
           readableFingerprint: user.sessionDeviceInfo.readableFingerprint,
           deviceType: user.sessionDeviceInfo.deviceType,

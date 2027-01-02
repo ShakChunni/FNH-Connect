@@ -71,6 +71,9 @@ export async function getActivityLogs(filters: ActivityLogFilters) {
       {
         action: { contains: filters.search, mode: "insensitive" },
       },
+      {
+        ipAddress: { contains: filters.search },
+      },
     ];
   }
 
@@ -305,7 +308,7 @@ export async function getActivityLogSummary(filters?: ActivityLogFilters) {
       prisma.activityLog.count({
         where: {
           ...where,
-          action: { contains: "LOGIN", mode: "insensitive" },
+          AND: { action: "LOGIN" },
         },
       }),
 

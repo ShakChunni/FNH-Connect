@@ -1,3 +1,4 @@
+import { staffChanges, textChange, withChanges } from "@/lib/activityChanges";
 import { PublicError, publicErrorMessage } from "@/lib/publicError";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 /**
@@ -176,7 +177,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       // Verify user exists
       const existingUser = await tx.user.findUnique({
         where: { id: userId },
-        select: { id: true, staffId: true, username: true },
+        select: { id: true, staffId: true, username: true, role: true, staff: true },
       });
 
       if (!existingUser) {
@@ -259,7 +260,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         data: {
           userId: authUser.id,
           action: "USER_UPDATED",
-          description: `Updated user account "${existingUser.username}"`,
+          description: withChanges(`Updated user account "${existingUser.username}"`, [
+            textChange("Access role", existingUser.role, updatedUser?.role),
+            ...staffChanges(existingUser.staff, updatedUser?.staff ?? existingUser.staff),
+          ]),
           entityType: "User",
           entityId: userId,
           ipAddress: authUser.sessionDeviceInfo.ipAddress,

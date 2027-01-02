@@ -24,6 +24,18 @@ export async function trackLoginAttempt(params: {
   success: boolean;
   userAgent?: string;
   metadata?: Record<string, any>;
+  /** Given for a failed login on a real account, which also goes in the activity log. */
+  account?: {
+    userId: number;
+    device: {
+      deviceFingerprint: string;
+      readableFingerprint: string;
+      deviceType: string;
+      browserName: string;
+      browserVersion: string;
+      osType: string;
+    };
+  };
 }): Promise<void> {
   try {
     await prisma.loginAttempt.create({
@@ -36,6 +48,26 @@ export async function trackLoginAttempt(params: {
         timestamp: new Date(),
       },
     });
+    if (params.account) {
+      const { deviceFingerprint, readableFingerprint, deviceType, browserName, browserVersion, osType } =
+        params.account.device;
+      await prisma.activityLog.create({
+        data: {
+          userId: params.account.userId,
+          action: "LOGIN_FAILED",
+          description: `Failed login on account ${params.username}. Reason: ${params.metadata?.reason ?? "Unknown"}`,
+          entityType: "User",
+          entityId: params.account.userId,
+          ipAddress: params.ipAddress,
+          deviceFingerprint,
+          readableFingerprint,
+          deviceType,
+          browserName,
+          browserVersion,
+          osType,
+        },
+      });
+    }
   } catch (error) {
     console.error("[Security] Failed to track login attempt:", error);
     // Don't throw - logging failure shouldn't break login flow

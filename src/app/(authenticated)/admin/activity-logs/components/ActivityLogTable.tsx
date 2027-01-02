@@ -5,7 +5,10 @@ import {
   ActivityLogEntry,
   formatActionLabel,
   getActionTone,
+  ipLabel,
+  recordLabel,
 } from "../types";
+import { LogText } from "./LogText";
 import ActivityLogTableSkeleton from "./ActivityLogTableSkeleton";
 import {
   Clock,
@@ -109,7 +112,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
         onMouseMove={dragScroll.onMouseMove}
         onMouseLeave={dragScroll.onMouseLeave}
       >
-        <table className="clinic-table w-full text-left border-collapse min-w-[900px] lg:min-w-full">
+        <table className="clinic-table w-full text-left border-collapse min-w-[1080px] lg:min-w-full">
           <thead>
             <tr className="bg-fnh-navy text-white">
               <th
@@ -127,7 +130,10 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                 Description
               </th>
               <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[120px]">
-                Entity
+                Record
+              </th>
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[170px]">
+                Device and IP
               </th>
               <th className="px-3 py-3 sm:px-4 sm:py-3.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap w-[190px]">
                 Timestamp
@@ -187,19 +193,8 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
 
                 {/* Description Column */}
                 <td className="px-3 py-3 sm:px-4 sm:py-3.5">
-                  <div className="max-w-[320px]">
-                    <p className="text-xs text-slate-700 font-medium">
-                      {log.description || "No description"}
-                    </p>
-                    {log.deviceType && (
-                      <div className="flex items-center gap-1 mt-1 text-xs text-slate-500">
-                        {getDeviceIcon(log.deviceType)}
-                        <span>
-                          {log.browserName || log.deviceType}
-                          {log.osType && ` • ${log.osType}`}
-                        </span>
-                      </div>
-                    )}
+                  <div className="min-w-[280px] max-w-[460px] text-xs">
+                    <LogText description={log.description} most={3} />
                   </div>
                 </td>
 
@@ -208,7 +203,7 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                   {log.entityType ? (
                     <div className="space-y-0.5">
                       <p className="text-xs font-semibold text-slate-700">
-                        {log.entityType}
+                        {recordLabel(log.entityType)}
                       </p>
                       {log.entityId && (
                         <p className="text-xs text-slate-500 font-medium">
@@ -221,6 +216,27 @@ const ActivityLogTable: React.FC<ActivityLogTableProps> = ({
                       —
                     </span>
                   )}
+                </td>
+
+                {/* Device and IP Column */}
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-700">
+                    {getDeviceIcon(log.deviceType)}
+                    {[log.browserName || log.deviceType || "Unknown", log.osType]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-0.5 max-w-[170px] truncate text-xs",
+                      ipLabel(log.ipAddress) === log.ipAddress
+                        ? "font-mono text-slate-700"
+                        : "text-slate-500",
+                    )}
+                    title={ipLabel(log.ipAddress)}
+                  >
+                    {ipLabel(log.ipAddress)}
+                  </p>
                 </td>
 
                 {/* Timestamp Column */}

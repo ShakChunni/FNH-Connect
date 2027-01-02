@@ -1,5 +1,6 @@
 import { PaymentConflictError, PublicError } from "@/lib/publicError";
 import { roundMoney } from "@/lib/paymentCollection";
+import { editedChange, listChange, moneyChange, patientChanges, textChange, withChanges } from "@/lib/activityChanges";
 import { calculateInfertilityBill } from "@/lib/infertilityBilling";
 /**
  * Infertility Patient Service Layer
@@ -30,6 +31,28 @@ import {
 // ═══════════════════════════════════════════════════════════════
 
 // Context for activity logging with device info
+/** Parts of an HSI case whose edits are logged without copying the medical text. */
+const LOGGED_CASE_NOTES = [
+  ["Years married", "yearsMarried"],
+  ["Years trying", "yearsTrying"],
+  ["Infertility type", "infertilityType"],
+  ["Para", "para"],
+  ["Gravida", "gravida"],
+  ["Weight", "weight"],
+  ["Height", "height"],
+  ["BMI", "bmi"],
+  ["Blood pressure", "bloodPressure"],
+  ["Medical history", "medicalHistory"],
+  ["Surgical history", "surgicalHistory"],
+  ["Menstrual history", "menstrualHistory"],
+  ["Contraceptive history", "contraceptiveHistory"],
+  ["Referral source", "referralSource"],
+  ["Chief complaint", "chiefComplaint"],
+  ["Treatment plan", "treatmentPlan"],
+  ["Medications", "medications"],
+  ["Notes", "notes"],
+] as const;
+
 export interface ActivityLogContext {
   sessionId?: string;
   deviceInfo?: SessionDeviceInfo;
@@ -813,7 +836,22 @@ export async function updateInfertilityPatient(
       data: {
         userId,
         action: "UPDATE",
-        description: `Updated HSI Center patient record for ${updatedPatient.fullName} at ${hospital.name}`,
+        description: withChanges(
+          `Updated HSI Center patient record for ${updatedPatient.fullName} at ${hospital.name}`,
+          [
+            textChange("Status", existingRecord.status, updatedRecord.status),
+            textChange("Hospital", existingRecord.hospital.name, hospital.name),
+            ...patientChanges(existingRecord.patient, updatedPatient),
+            ...LOGGED_CASE_NOTES.map(([label, key]) =>
+              editedChange(label, existingRecord[key], updatedRecord[key]),
+            ),
+            editedChange(
+              "Next appointment",
+              existingRecord.nextAppointment?.toISOString(),
+              updatedRecord.nextAppointment?.toISOString(),
+            ),
+          ],
+        ),
         entityType: "InfertilityPatient",
         entityId: updatedRecord.id,
         timestamp: new Date(),
@@ -1635,7 +1673,7 @@ export async function createInfertilityTest(
       data: {
         userId,
         action: "CREATE",
-        description: `Created infertility test ${testNumber} for ${infertilityPatient.patient.fullName}`,
+        description: `Created infertility test ${testNumber} for ${infertilityPatient.patient.fullName}. Total: BDT ${Number(infertilityTest.grandTotal)}, Paid: BDT ${Number(infertilityTest.paidAmount)}, Due: BDT ${Number(infertilityTest.dueAmount)}`,
         entityType: "InfertilityTest",
         entityId: infertilityTest.id,
         timestamp: new Date(),
@@ -1899,7 +1937,28 @@ export async function updateInfertilityTest(
       data: {
         userId,
         action: "UPDATE",
-        description: `Updated infertility test ${existingTest.testNumber}`,
+        description: withChanges(
+          `Updated infertility test ${existingTest.testNumber} for ${existingTest.infertilityPatient.patient.fullName}`,
+          [
+            textChange(
+              "Status",
+              existingTest.isCompleted ? "Completed" : "Pending",
+              updatedTest.isCompleted ? "Completed" : "Pending",
+            ),
+            moneyChange("Paid", existingTest.paidAmount, updatedTest.paidAmount),
+            moneyChange("Due", existingTest.dueAmount, updatedTest.dueAmount),
+            moneyChange("Grand total", existingTest.grandTotal, updatedTest.grandTotal),
+            moneyChange("Discount", existingTest.discountAmount, updatedTest.discountAmount),
+            moneyChange("Test charge", existingTest.testCharge, updatedTest.testCharge),
+            listChange("Tests", currentSelectedTests, nextSelectedTests),
+            textChange("Test for", existingTest.subjectType, updatedTest.subjectType),
+            editedChange("Name on test", existingTest.subjectNameSnapshot, updatedTest.subjectNameSnapshot),
+            editedChange("Test date", existingTest.testDate.toISOString(), updatedTest.testDate.toISOString()),
+            editedChange("Ordered by", existingTest.orderedById, updatedTest.orderedById),
+            editedChange("Done by", existingTest.doneById, updatedTest.doneById),
+            editedChange("Remarks", existingTest.remarks, updatedTest.remarks),
+          ],
+        ),
         entityType: "InfertilityTest",
         entityId: id,
         timestamp: new Date(),

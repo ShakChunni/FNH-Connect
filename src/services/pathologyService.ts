@@ -4,6 +4,7 @@ import {
   PublicError,
 } from "@/lib/publicError";
 import { roundMoney } from "@/lib/paymentCollection";
+import { editedChange, listChange, moneyChange, patientChanges, textChange, withChanges } from "@/lib/activityChanges";
 /**
  * Pathology Service Layer
  * Business logic for pathology patient management with payment tracking
@@ -578,6 +579,14 @@ export async function createPathologyPatient(
   });
 }
 
+function loggedTests(testResults: Prisma.JsonValue): string[] {
+  const tests =
+    testResults && typeof testResults === "object" && !Array.isArray(testResults)
+      ? testResults.tests
+      : null;
+  return Array.isArray(tests) ? tests.map(String) : [];
+}
+
 export async function updatePathologyPatient(
   id: number,
   patientData: PatientData,
@@ -824,7 +833,26 @@ export async function updatePathologyPatient(
       data: {
         userId,
         action: "UPDATE",
-        description: `Updated pathology test ${existingRecord.testNumber} for ${updatedPatient.fullName}`,
+        description: withChanges(
+          `Updated pathology test ${existingRecord.testNumber} for ${updatedPatient.fullName}`,
+          [
+            textChange(
+              "Status",
+              existingRecord.isCompleted ? "Completed" : "Pending",
+              updatedRecord.isCompleted ? "Completed" : "Pending",
+            ),
+            moneyChange("Paid", existingRecord.paidAmount, updatedRecord.paidAmount),
+            moneyChange("Due", existingRecord.dueAmount, updatedRecord.dueAmount),
+            moneyChange("Grand total", existingRecord.grandTotal, updatedRecord.grandTotal),
+            moneyChange("Discount", existingRecord.discountAmount, updatedRecord.discountAmount),
+            moneyChange("Test charge", existingRecord.testCharge, updatedRecord.testCharge),
+            listChange("Tests", loggedTests(existingRecord.testResults), loggedTests(updatedRecord.testResults)),
+            editedChange("Ordered by", existingRecord.orderedById, updatedRecord.orderedById),
+            editedChange("Done by", existingRecord.doneById, updatedRecord.doneById),
+            editedChange("Remarks", existingRecord.remarks, updatedRecord.remarks),
+            ...patientChanges(existingRecord.patient, updatedPatient),
+          ],
+        ),
         entityType: "PathologyTest",
         entityId: updatedRecord.id,
         timestamp: new Date(),
@@ -956,7 +984,7 @@ export async function deletePathologyPatient(
       data: {
         userId,
         action: "DELETE",
-        description: `Deleted pathology test ${existingRecord.testNumber} for ${existingRecord.patient.fullName} (financials reversed)`,
+        description: `Deleted pathology test ${existingRecord.testNumber} for ${existingRecord.patient.fullName} (financials reversed). Total: BDT ${Number(existingRecord.grandTotal)}, Paid: BDT ${Number(existingRecord.paidAmount)}`,
         entityType: "PathologyTest",
         entityId: id,
         timestamp: new Date(),

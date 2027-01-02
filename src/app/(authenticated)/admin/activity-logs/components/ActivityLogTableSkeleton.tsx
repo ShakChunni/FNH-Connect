@@ -6,7 +6,7 @@ const ActivityLogTableSkeleton: React.FC = () => {
   return (
     <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className="overflow-x-auto w-full">
-        <table className="w-full text-left border-collapse min-w-[900px] lg:min-w-full">
+        <table className="w-full text-left border-collapse min-w-[1080px] lg:min-w-full">
           <thead>
             <tr className="bg-fnh-navy">
               <th className="px-3 py-3 sm:px-4 sm:py-3.5 w-[230px]">
@@ -20,6 +20,9 @@ const ActivityLogTableSkeleton: React.FC = () => {
               </th>
               <th className="px-3 py-3 sm:px-4 sm:py-3.5 w-[140px]">
                 <div className="h-3 w-12 bg-white/20 rounded animate-pulse" />
+              </th>
+              <th className="px-3 py-3 sm:px-4 sm:py-3.5 w-[170px]">
+                <div className="h-3 w-20 bg-white/20 rounded animate-pulse" />
               </th>
               <th className="px-3 py-3 sm:px-4 sm:py-3.5 w-[190px]">
                 <div className="h-3 w-18 bg-white/20 rounded animate-pulse" />
@@ -54,6 +57,13 @@ const ActivityLogTableSkeleton: React.FC = () => {
                 {/* Entity Column */}
                 <td className="px-3 py-3 sm:px-4 sm:py-3.5">
                   <div className="h-5 w-16 bg-slate-100 rounded" />
+                </td>
+                {/* Device and IP Column */}
+                <td className="px-3 py-3 sm:px-4 sm:py-3.5">
+                  <div className="space-y-1.5">
+                    <div className="h-3 w-28 bg-slate-100 rounded" />
+                    <div className="h-2 w-20 bg-slate-50 rounded" />
+                  </div>
                 </td>
                 {/* Timestamp Column */}
                 <td className="px-3 py-3 sm:px-4 sm:py-3.5">

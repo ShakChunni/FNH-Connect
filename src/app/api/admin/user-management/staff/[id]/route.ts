@@ -1,3 +1,4 @@
+import { staffChanges, withChanges } from "@/lib/activityChanges";
 import { PublicError, publicErrorMessage } from "@/lib/publicError";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 /**
@@ -11,7 +12,7 @@ import {
   addCSRFTokenToResponse,
 } from "@/lib/csrfProtection";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
-import { isSystemAdminRole } from "@/lib/roles";
+import { canManageStaffRecords, isAdminRole, isSystemAdminRole } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -52,9 +53,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    if (!isSystemAdminRole(authUser.role)) {
+    if (!canManageStaffRecords(authUser.role)) {
       return NextResponse.json(
-        { success: false, error: "Forbidden: System admin access required" },
+        { success: false, error: "Forbidden: Admin access required" },
         { status: 403 },
       );
     }
@@ -93,6 +94,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
           firstName: true,
           lastName: true,
           fullName: true,
+          role: true,
+          specialization: true,
+          phoneNumber: true,
+          email: true,
+          isActive: true,
           user: { select: { id: true } },
         },
       });
@@ -104,6 +110,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       // This endpoint is meant for standalone staff records only
       if (existingStaff.user) {
         throw new PublicError("Staff has a linked user account");
+      }
+
+      if (!isSystemAdminRole(authUser.role)) {
+        if (isAdminRole(existingStaff.role)) {
+          throw new PublicError("Only the system admin can edit staff with an admin job.");
+        }
+        if (data.role !== undefined && data.role !== existingStaff.role) {
+          throw new PublicError("Only the system admin can change a staff member's job.");
+        }
       }
 
       const staffUpdate: Record<string, unknown> = {};
@@ -159,7 +174,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         data: {
           userId: authUser.id,
           action: "STAFF_UPDATED",
-          description: `Updated staff member "${updatedStaff.fullName}"`,
+          description: withChanges(
+            `Updated staff member "${updatedStaff.fullName}"`,
+            staffChanges(existingStaff, updatedStaff),
+          ),
           entityType: "Staff",
           entityId: staffId,
           ipAddress: authUser.sessionDeviceInfo.ipAddress,
@@ -188,6 +206,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     return addCSRFTokenToResponse(request, response);
   } catch (error) {
     console.error("PATCH /api/admin/user-management/staff/[id] error:", error);
+
+    if (error instanceof PublicError && error.message.startsWith("Only the system admin")) {
+      return NextResponse.json(
+        { success: false, error: publicErrorMessage(error) },
+        { status: 403 },
+      );
+    }
 
     if (error instanceof Error && error.message.includes("not found")) {
       return NextResponse.json(

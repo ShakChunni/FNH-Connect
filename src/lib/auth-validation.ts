@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requestIP } from "@/lib/clientIp";
 import { verifySessionToken, isSessionExpired, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { SessionUser, AuthenticatedUser } from "@/types/auth";
 import {
@@ -217,8 +218,9 @@ export async function getAuthenticatedUserForAPI(): Promise<AuthenticatedUser | 
     }
 
     // Map to SessionUser type
+    const requestHeaders = await headers();
     const portal = resolvePortalContext(
-      session.user.role, normalizePortal(session.portal), (await headers()).get(PORTAL_CONTEXT_HEADER),
+      session.user.role, normalizePortal(session.portal), requestHeaders.get(PORTAL_CONTEXT_HEADER),
     );
     const user: SessionUser = {
       id: session.user.id,
@@ -243,7 +245,7 @@ export async function getAuthenticatedUserForAPI(): Promise<AuthenticatedUser | 
       // Session info for activity logging with device fingerprint
       sessionId: session.id,
       sessionDeviceInfo: {
-        ipAddress: session.ipAddress,
+        ipAddress: requestIP(requestHeaders, session.ipAddress),
         deviceFingerprint: session.deviceFingerprint,
         readableFingerprint: session.readableFingerprint,
         deviceType: session.deviceType,

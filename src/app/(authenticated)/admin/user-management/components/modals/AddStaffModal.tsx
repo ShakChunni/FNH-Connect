@@ -33,14 +33,17 @@ import {
 } from "@/lib/doctorRank";
 import { useAddStaffData } from "../../hooks";
 import { STAFF_ROLES } from "../../types";
+import { isAdminRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 interface AddStaffModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** System admin: may also pick an admin job. */
+  fullAccess: boolean;
 }
 
-const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
+const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose, fullAccess }) => {
   const popupRef = useRef<HTMLDivElement>(null);
 
   const [firstName, setFirstName] = useState("");
@@ -244,7 +247,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ isOpen, onClose }) => {
                         buttonRef={staffRoleBtnRef}
                       >
                         <div className="overflow-y-auto p-2 max-h-64">
-                          {STAFF_ROLES.map((sr) => (
+                          {STAFF_ROLES.filter((sr) => fullAccess || !isAdminRole(sr)).map((sr) => (
                             <div
                               key={sr}
                               onClick={() => {

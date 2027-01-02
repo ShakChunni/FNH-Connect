@@ -22,14 +22,21 @@ import { useUIStore } from "../../stores";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { StaffRecord } from "../../types";
 import { cn } from "@/lib/utils";
+import { isAdminRole } from "@/lib/roles";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TONE_BADGE } from "@/lib/statusStyles";
 import { getDoctorRankBadge, isDoctorStaffRole } from "@/lib/doctorRank";
 
-const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
+const ActionMenu: React.FC<{ staff: StaffRecord; fullAccess: boolean }> = ({
+  staff,
+  fullAccess,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const { openModal } = useUIStore();
+
+  // Only the system admin may touch staff with an admin job.
+  if (!fullAccess && isAdminRole(staff.role)) return null;
 
   return (
     <div className="relative flex shrink-0 justify-end">
@@ -78,7 +85,7 @@ const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
             )}
             {staff.isActive ? "Archive" : "Unarchive"}
           </button>
-          <button
+          {fullAccess && <button
             onClick={() => {
               openModal("deleteStaff", { staff });
               setIsOpen(false);
@@ -86,7 +93,7 @@ const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
             className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete Staff
-          </button>
+          </button>}
         </div>
       </DropdownPortal>
     </div>
@@ -95,9 +102,11 @@ const ActionMenu: React.FC<{ staff: StaffRecord }> = ({ staff }) => {
 
 interface StaffTableProps {
   onAddStaff: () => void;
+  /** System admin: may also delete staff and edit admin jobs. */
+  fullAccess: boolean;
 }
 
-export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
+export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff, fullAccess }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 500);
 
@@ -252,7 +261,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
                     <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <ActionMenu staff={s} />
+                    <ActionMenu staff={s} fullAccess={fullAccess} />
                   </td>
                 </tr>
               ))}
@@ -285,7 +294,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({ onAddStaff }) => {
                   )}
                 </div>
               </div>
-              <ActionMenu staff={s} />
+              <ActionMenu staff={s} fullAccess={fullAccess} />
             </div>
           ))}
         </div>

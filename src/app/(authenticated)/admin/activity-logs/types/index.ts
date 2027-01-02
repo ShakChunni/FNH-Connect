@@ -226,3 +226,22 @@ export function formatActionLabel(action: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+const RECORD_LABELS: Record<string, string> = {
+  PathologyTest: "Pathology test",
+  InfertilityTest: "HSI test",
+  InfertilityPatient: "HSI patient",
+  DoctorChamberVisit: "Chamber visit",
+  InfertilityShift: "HSI shift",
+  MedicinePurchase: "Medicine purchase",
+  MedicineSale: "Medicine sale",
+  User: "Login account",
+};
+
+/** "PathologyTest" -> "Pathology test". */
+export const recordLabel = (entityType: string): string =>
+  RECORD_LABELS[entityType] ?? entityType.replace(/([a-z])([A-Z])/g, "$1 $2");
+
+/** Older logs were saved without a real address. */
+export const ipLabel = (ip: string | null): string =>
+  ip && !/^unknown/i.test(ip) ? ip : "Not recorded";

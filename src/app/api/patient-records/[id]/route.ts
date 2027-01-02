@@ -1,3 +1,4 @@
+import { patientChanges, withChanges } from "@/lib/activityChanges";
 import { authorizeAPIRequest, parsePositiveIntegerId } from "@/lib/apiAuthorization";
 /**
  * Patient Update API Route
@@ -187,7 +188,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         data: {
           userId: user.id,
           action: "UPDATE",
-          description: `Updated patient details for ${updated.fullName}`,
+          description: withChanges(
+            `Updated patient details for ${updated.fullName}`,
+            patientChanges(existingPatient, updated),
+          ),
           entityType: "Patient",
           entityId: updated.id,
           timestamp: new Date(),

@@ -250,6 +250,14 @@ export function canManageUsers(userRole: string): boolean {
 }
 
 /**
+ * Check if user can add and edit staff who have no login account.
+ * Normal admins can do this, but never for admin jobs, and they cannot change a job.
+ */
+export function canManageStaffRecords(userRole: string): boolean {
+  return isAdminRole(userRole);
+}
+
+/**
  * Check if user can access system settings
  */
 export function canAccessSystemSettings(userRole: string): boolean {
@@ -257,10 +265,10 @@ export function canAccessSystemSettings(userRole: string): boolean {
 }
 
 /**
- * Check if user can view activity logs
+ * Check if user can view activity logs. Restricted to system-admin only.
  */
 export function canViewActivityLogs(userRole: string): boolean {
-  return isAdminRole(userRole);
+  return isSystemAdminRole(userRole);
 }
 
 /**
@@ -333,8 +341,15 @@ export function canAccessApplicationPath(
   const general = ["/dashboard", "/general-admission", "/pathology", "/doctor-chamber", "/medicine-inventory", "/patient-records", "/admin/cash-tracking", "/api/dashboard", "/api/general-admission", "/api/pathology", "/api/pathology-patients", "/api/admissions", "/api/doctor-chamber", "/api/medicine-inventory", "/api/admin/cash-tracking"];
   if (portal === "general" && infertility.some(matches)) return false;
   if (portal === "infertility" && general.some(matches)) return false;
+  if (matches("/admin/activity-logs") || matches("/api/admin/activity-logs")) {
+    return canViewActivityLogs(normalized);
+  }
+  if (path === "/admin/user-management") return canManageStaffRecords(normalized);
+  if (matches("/api/admin/user-management/staff") && method.toUpperCase() !== "DELETE") {
+    return canManageStaffRecords(normalized);
+  }
   if (matches("/admin/user-management") || matches("/api/admin/user-management")) {
-    return isSystemAdminRole(normalized);
+    return canManageUsers(normalized);
   }
   if (matches("/admin") || matches("/api/admin") || matches("/infertility/cash-tracking") || matches("/api/dashboard/admin-shifts")) {
     return isAdminRole(normalized);

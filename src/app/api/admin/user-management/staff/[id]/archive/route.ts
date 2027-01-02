@@ -11,7 +11,7 @@ import {
   addCSRFTokenToResponse,
 } from "@/lib/csrfProtection";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
-import { isSystemAdminRole } from "@/lib/roles";
+import { canManageStaffRecords, isAdminRole, isSystemAdminRole } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { closeActiveStaffCashShifts } from "@/services/staffShiftClosureService";
@@ -43,9 +43,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    if (!isSystemAdminRole(authUser.role)) {
+    if (!canManageStaffRecords(authUser.role)) {
       return NextResponse.json(
-        { success: false, error: "Forbidden: System admin access required" },
+        { success: false, error: "Forbidden: Admin access required" },
         { status: 403 },
       );
     }
@@ -82,6 +82,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         select: {
           id: true,
           fullName: true,
+          role: true,
           isActive: true,
           user: { select: { id: true } },
         },
@@ -95,6 +96,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         throw new PublicError(
           "Staff member has a linked user account. Please manage their archive status in the Users tab.",
         );
+      }
+
+      if (isAdminRole(existingStaff.role) && !isSystemAdminRole(authUser.role)) {
+        throw new PublicError("Only the system admin can archive staff with an admin job.");
       }
 
       const updatedStaff = await tx.staff.update({
@@ -182,6 +187,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json(
         { success: false, error: publicErrorMessage(error) },
         { status: 409 },
+      );
+    }
+
+    if (error instanceof Error && error.message.startsWith("Only the system admin")) {
+      return NextResponse.json(
+        { success: false, error: publicErrorMessage(error) },
+        { status: 403 },
       );
     }
 

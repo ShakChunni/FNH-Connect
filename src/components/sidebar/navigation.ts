@@ -20,6 +20,10 @@ import {
 } from "@/lib/roles";
 import type { PortalType } from "@/types/auth";
 
+/** Only the system admin manages login accounts; other admins see staff records. */
+const staffPageLabel = (role: string) =>
+  isSystemAdminRole(role) ? "User Management" : "Staff Management";
+
 // Receptionist allowed routes for sidebar filtering
 const RECEPTIONIST_SIDEBAR_ROUTES = [
   "/dashboard",
@@ -90,13 +94,13 @@ export const navigationItems: NavigationItem[] = [
     href: "/admin/user-management",
     icon: Users,
     adminOnly: true,
-    systemAdminOnly: true,
   },
   {
     label: "Activity Logs",
     href: "/admin/activity-logs",
     icon: FileText,
     adminOnly: true,
+    systemAdminOnly: true,
   },
 ];
 
@@ -137,20 +141,20 @@ export function getNavigationItems(
           href: "/admin/infertility-cash-tracking",
           icon: Wallet,
         },
-        {
+      ];
+
+      if (isSystemAdminRole(userRole)) {
+        items.push({
           label: "Activity Logs",
           href: "/admin/activity-logs?portal=infertility",
           icon: FileText,
-        },
-      ];
-
-      if (userRole && isSystemAdminRole(userRole)) {
-        items.push({
-          label: "User Management",
-          href: "/admin/user-management?portal=infertility",
-          icon: Users,
         });
       }
+      items.push({
+        label: staffPageLabel(userRole),
+        href: "/admin/user-management?portal=infertility",
+        icon: Users,
+      });
 
       return items;
     }
@@ -204,16 +208,21 @@ export function getNavigationItems(
   }
 
   // Admin in general portal: all items except infertility-specific ones
-  // User Management is further restricted to system-admin only
+  // Activity Logs are for the system admin. Other admins only manage staff records.
   if (isAdminRole(userRole)) {
     return navigationItems.filter(
       (item) =>
         item.href !== "/infertility" &&
         item.href !== "/admin/infertility-cash-tracking" &&
         !(item.systemAdminOnly && !isSystemAdminRole(userRole))
-    ).map((item) => item.href === "/admin/activity-logs" || item.href === "/admin/user-management"
-      ? { ...item, href: `${item.href}?portal=general` }
-      : item);
+    ).map((item) => {
+      if (item.href === "/admin/user-management") {
+        return { ...item, label: staffPageLabel(userRole), href: `${item.href}?portal=general` };
+      }
+      return item.href === "/admin/activity-logs"
+        ? { ...item, href: `${item.href}?portal=general` }
+        : item;
+    });
   }
 
   // Pharmacist: strictly medicine inventory

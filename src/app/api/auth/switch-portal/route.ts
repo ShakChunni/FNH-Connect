@@ -1,3 +1,4 @@
+import { requestIP } from "@/lib/clientIp";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { Prisma } from "@prisma/client";
@@ -202,7 +203,7 @@ export async function POST(request: NextRequest) {
           description: `Staff member ${updated.user.username} switched portal from ${currentSession.portal} to ${body.portal}`,
           entityType: "Session",
           entityId: null,
-          ipAddress: updated.ipAddress,
+          ipAddress: requestIP(request.headers, updated.ipAddress),
           sessionId: updated.id,
           deviceFingerprint: updated.deviceFingerprint,
           readableFingerprint: updated.readableFingerprint,

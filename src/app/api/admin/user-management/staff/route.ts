@@ -11,7 +11,7 @@ import {
   addCSRFTokenToResponse,
 } from "@/lib/csrfProtection";
 import { getAuthenticatedUserForAPI } from "@/lib/auth-validation";
-import { isSystemAdminRole } from "@/lib/roles";
+import { canManageStaffRecords, isAdminRole, isSystemAdminRole } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -40,15 +40,17 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (!isSystemAdminRole(user.role)) {
+    if (!canManageStaffRecords(user.role)) {
       return NextResponse.json(
-        { success: false, error: "Forbidden: System admin access required" },
+        { success: false, error: "Forbidden: Admin access required" },
         { status: 403 },
       );
     }
 
     const { searchParams } = new URL(request.url);
-    const showAll = searchParams.get("all") === "true";
+    // Staff with a login account are only listed for the system admin.
+    const showAll =
+      searchParams.get("all") === "true" && isSystemAdminRole(user.role);
     const includeInactive = searchParams.get("includeInactive") === "true";
     const search = searchParams.get("search") || undefined;
 
@@ -144,9 +146,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!isSystemAdminRole(authUser.role)) {
+    if (!canManageStaffRecords(authUser.role)) {
       return NextResponse.json(
-        { success: false, error: "Forbidden: System admin access required" },
+        { success: false, error: "Forbidden: Admin access required" },
         { status: 403 },
       );
     }
@@ -166,6 +168,12 @@ export async function POST(request: NextRequest) {
     }
 
     const data = validation.data;
+    if (isAdminRole(data.role) && !isSystemAdminRole(authUser.role)) {
+      return NextResponse.json(
+        { success: false, error: "Only the system admin can add staff with an admin job." },
+        { status: 403 },
+      );
+    }
     const firstName = data.firstName.trim();
     const lastName = (data.lastName || "").trim();
     const fullName = lastName ? `${firstName} ${lastName}` : firstName;

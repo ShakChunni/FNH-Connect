@@ -4,7 +4,8 @@ import React from "react";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { useActivityLogDetails } from "../hooks";
-import { formatActionLabel, getActionTone } from "../types";
+import { formatActionLabel, getActionTone, ipLabel, recordLabel } from "../types";
+import { LogText } from "./LogText";
 import { TONE_BADGE } from "@/lib/statusStyles";
 import {
   Activity,
@@ -144,10 +145,8 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
 
               {/* Description */}
               {log.description && (
-                <div className="mt-4 p-4 bg-slate-50 rounded-xl">
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    {log.description}
-                  </p>
+                <div className="mt-4 p-4 bg-slate-50 rounded-xl text-sm leading-relaxed">
+                  <LogText description={log.description} />
                 </div>
               )}
             </div>
@@ -192,14 +191,14 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
               {/* Entity Card */}
               <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 mb-3">
-                  Affected Entity
+                  Affected record
                 </p>
                 {log.entityType ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-clinic" />
                       <p className="font-bold text-slate-900 text-sm">
-                        {log.entityType}
+                        {recordLabel(log.entityType)}
                       </p>
                     </div>
                     {log.entityId && (
@@ -213,7 +212,7 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                   </div>
                 ) : (
                   <p className="text-sm text-slate-500 italic">
-                    No entity associated
+                    No record linked
                   </p>
                 )}
               </div>
@@ -272,8 +271,8 @@ const ActivityLogDetailModal: React.FC<ActivityLogDetailModalProps> = ({
                   <p className="text-xs font-medium text-slate-500 mb-1">
                     IP Address
                   </p>
-                  <p className="text-xs sm:text-sm font-mono font-bold text-slate-700">
-                    {log.ipAddress || "N/A"}
+                  <p className="text-xs sm:text-sm font-mono font-bold break-all text-slate-700">
+                    {ipLabel(log.ipAddress)}
                   </p>
                 </div>
               </div>

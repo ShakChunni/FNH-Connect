@@ -35,16 +35,17 @@ import {
 } from "./components/modals";
 import { UserTable, StaffTable } from "./components/shared";
 import { useAuth } from "@/app/AuthContext";
-import { isSystemAdminRole } from "@/lib/roles";
+import { canManageStaffRecords, isSystemAdminRole } from "@/lib/roles";
 import type { UserWithStaff, StaffRecord } from "./types";
 
 const UserManagementPage = () => {
   const { user } = useAuth();
   const router = useRouter();
 
-  // Client-side guard: User Management is restricted to system-admin only
+  // Normal admins only see staff without a login account.
+  const managesUsers = !!user && isSystemAdminRole(user.role);
   useEffect(() => {
-    if (user && !isSystemAdminRole(user.role)) {
+    if (user && !canManageStaffRecords(user.role)) {
       router.replace("/dashboard");
     }
   }, [user, router]);
@@ -64,9 +65,10 @@ const UserManagementPage = () => {
   const statusFilterRef = useRef<HTMLButtonElement>(null);
 
   // Section tabs: users vs standalone staff
-  const [activeSection, setActiveSection] = useState<"users" | "staff">(
+  const [chosenSection, setActiveSection] = useState<"users" | "staff">(
     "users",
   );
+  const activeSection = managesUsers ? chosenSection : "staff";
 
   // Sync debounced search
   useEffect(() => {
@@ -74,7 +76,7 @@ const UserManagementPage = () => {
     setFilter("page", 1);
   }, [debouncedSearch, setFilter]);
 
-  const { data: stats, isLoading: statsLoading } = useFetchUserStats();
+  const { data: stats, isLoading: statsLoading } = useFetchUserStats(managesUsers);
 
   const selectedRoleLabel =
     SYSTEM_ROLES.find((r) => r.value === filters.role)?.label || "All Roles";
@@ -97,9 +99,13 @@ const UserManagementPage = () => {
           {/* Page Header */}
           <div className="px-1 sm:px-2 lg:px-4 pb-4 lg:pb-8">
             <PageHeader
-              title="User Management"
-              subtitle="Manage system users, roles, and staff members."
-              actions={
+              title={managesUsers ? "User Management" : "Staff Management"}
+              subtitle={
+                managesUsers
+                  ? "Manage system users, roles, and staff members."
+                  : "Add and edit staff who do not log in, such as doctors and nurses."
+              }
+              actions={managesUsers && (
                 <div className="w-full flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center sm:w-auto">
                   <button
                     onClick={() => openModal("addUser")}
@@ -116,10 +122,12 @@ const UserManagementPage = () => {
                     <span>Add Staff</span>
                   </button>
                 </div>
-              }
+              )}
             />
           </div>
 
+          {managesUsers && (
+            <>
           {/* Stats Grid */}
           <div className="px-1 sm:px-2 lg:px-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
@@ -221,6 +229,8 @@ const UserManagementPage = () => {
               </button>
             </div>
           </div>
+            </>
+          )}
 
           {/* Filters */}
           {activeSection === "users" && (
@@ -364,15 +374,22 @@ const UserManagementPage = () => {
             {activeSection === "users" ? (
               <UserTable />
             ) : (
-              <StaffTable onAddStaff={() => openModal("addStaff")} />
+              <StaffTable
+                onAddStaff={() => openModal("addStaff")}
+                fullAccess={managesUsers}
+              />
             )}
           </div>
         </div>
       </div>
 
       {/* Modals */}
-      <AddUserModal isOpen={activeModal === "addUser"} onClose={closeModal} />
-      <AddStaffModal isOpen={activeModal === "addStaff"} onClose={closeModal} />
+      <AddUserModal isOpen={managesUsers && activeModal === "addUser"} onClose={closeModal} />
+      <AddStaffModal
+        isOpen={activeModal === "addStaff"}
+        onClose={closeModal}
+        fullAccess={managesUsers}
+      />
       <EditUserModal
         isOpen={activeModal === "editUser"}
         onClose={closeModal}
@@ -382,6 +399,7 @@ const UserManagementPage = () => {
         isOpen={activeModal === "editStaff"}
         onClose={closeModal}
         staff={(modalData?.staff as StaffRecord) || null}
+        fullAccess={managesUsers}
       />
       <ArchiveStaffModal
         isOpen={activeModal === "archiveStaff"}

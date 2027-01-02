@@ -107,14 +107,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Capture device info
-    const ipAddress = request.headers.get("x-forwarded-for") || "Unknown IP";
 
     // 4. Create via service
     const context = {
         sessionId: user.sessionId,
         deviceInfo: {
-          ipAddress,
+          ipAddress: user.sessionDeviceInfo.ipAddress,
           deviceFingerprint: user.sessionDeviceInfo.deviceFingerprint,
           readableFingerprint: user.sessionDeviceInfo.readableFingerprint,
           deviceType: user.sessionDeviceInfo.deviceType,

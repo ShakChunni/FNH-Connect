@@ -13,7 +13,20 @@ function check(actual: unknown, expected: unknown, message: string) {
 const roles = ["system-admin", "admin", "receptionist", "receptionist-infertility", "medicine-pharmacist", "staff", "unrecognized"];
 for (const role of roles) {
   check(allow(role, "general", "/api/admin/user-management"), role === "system-admin", `${role}: user management`);
-  check(allow(role, "general", "/api/admin/activity-logs"), ["system-admin", "admin"].includes(role), `${role}: admin logs`);
+  const systemAdmin = role === "system-admin";
+  const anyAdmin = systemAdmin || role === "admin";
+  for (const portal of ["general", "infertility"] as const) {
+    for (const path of ["/admin/activity-logs", "/api/admin/activity-logs", "/api/admin/activity-logs/5"]) {
+      check(allow(role, portal, path), systemAdmin, `${role}: ${portal} ${path} is for the system admin`);
+    }
+    for (const [path, method] of [["", "GET"], ["", "POST"], ["/stats", "GET"], ["/5", "GET"], ["/5", "PATCH"], ["/5/archive", "PATCH"], ["/5/reset-password", "POST"], ["/staff/5", "DELETE"]]) {
+      check(allow(role, portal, `/api/admin/user-management${path}`, method), systemAdmin, `${role}: login accounts are for the system admin: ${method} ${path}`);
+    }
+    for (const [path, method] of [["", "GET"], ["", "POST"], ["/5", "PATCH"], ["/5/archive", "PATCH"]]) {
+      check(allow(role, portal, `/api/admin/user-management/staff${path}`, method), anyAdmin, `${role}: staff records: ${method} ${path}`);
+    }
+    check(allow(role, portal, "/admin/user-management"), anyAdmin, `${role}: staff page`);
+  }
   check(allow(role, "general", "/api/infertility-patients/123.json"), false, `${role}: general portal cannot cross infertility boundary`);
   check(allow(role, "infertility", "/api/admissions/123.json"), false, `${role}: infertility portal cannot cross admission boundary`);
 }

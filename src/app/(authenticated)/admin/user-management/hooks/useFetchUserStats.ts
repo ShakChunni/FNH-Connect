@@ -13,8 +13,9 @@ interface StatsResponse {
   error?: string;
 }
 
-export function useFetchUserStats() {
+export function useFetchUserStats(enabled: boolean) {
   return useQuery({
+    enabled,
     queryKey: ["user-management", "stats"],
     queryFn: async (): Promise<UserManagementStats> => {
       const response = await api.get<StatsResponse>(

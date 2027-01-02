@@ -1,3 +1,4 @@
+import { requestIP } from "@/lib/clientIp";
 import { sessionCookieOptions, sessionTokenLookup } from "@/lib/sessionSecurity";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
               description: `Shift #${closedShifts.generalShiftId} auto-closed on logout for ${session.user.username}`,
               entityType: "Shift",
               entityId: closedShifts.generalShiftId,
-              ipAddress: session.ipAddress,
+              ipAddress: requestIP(request.headers, session.ipAddress),
               sessionId: session.id,
               deviceFingerprint: session.deviceFingerprint,
               readableFingerprint: session.readableFingerprint,
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
               description: `Infertility shift #${closedShifts.infertilityShiftId} auto-closed on logout for ${session.user.username}`,
               entityType: "InfertilityShift",
               entityId: closedShifts.infertilityShiftId,
-              ipAddress: session.ipAddress,
+              ipAddress: requestIP(request.headers, session.ipAddress),
               sessionId: session.id,
               deviceFingerprint: session.deviceFingerprint,
               readableFingerprint: session.readableFingerprint,
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
           description: `Staff member ${session.user.username} logged out from ${deviceString}`,
           entityType: "User",
           entityId: session.userId,
-          ipAddress: session.ipAddress,
+          ipAddress: requestIP(request.headers, session.ipAddress),
           sessionId: session.id,
           deviceFingerprint: session.deviceFingerprint,
           readableFingerprint: session.readableFingerprint,

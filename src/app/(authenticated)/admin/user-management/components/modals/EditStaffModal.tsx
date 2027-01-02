@@ -50,6 +50,8 @@ interface EditStaffModalProps {
   isOpen: boolean;
   onClose: () => void;
   staff: StaffRecord | null;
+  /** System admin: may also change the job. */
+  fullAccess: boolean;
 }
 
 interface FormErrors {
@@ -67,6 +69,7 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
   isOpen,
   onClose,
   staff,
+  fullAccess,
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
 
@@ -351,9 +354,10 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                       ref={staffRoleBtnRef}
                       type="button"
                       onClick={() => setStaffRoleOpen(!staffRoleOpen)}
+                      disabled={!fullAccess}
                       className={cn(
                         inputCls(!!staffRole),
-                        "flex justify-between items-center",
+                        "flex justify-between items-center disabled:cursor-not-allowed disabled:opacity-60",
                       )}
                     >
                       <span
@@ -372,6 +376,11 @@ const EditStaffModal: React.FC<EditStaffModalProps> = ({
                         )}
                       />
                     </button>
+                    {!fullAccess && (
+                      <p className="mt-1.5 text-xs text-slate-600">
+                        Only the system admin can change this.
+                      </p>
+                    )}
                     <DropdownPortal
                       isOpen={staffRoleOpen}
                       onClose={() => setStaffRoleOpen(false)}

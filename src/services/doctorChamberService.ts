@@ -1,4 +1,5 @@
 import { PublicError } from "@/lib/publicError";
+import { editedChange, listChange, moneyChange, patientChanges, withChanges } from "@/lib/activityChanges";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
@@ -258,6 +259,9 @@ function getChargeDescription(
   return chargeLines.join("; ");
 }
 
+const loggedFee = (fee: { feeName: string; amount: number | Prisma.Decimal }) =>
+  `${fee.feeName} BDT ${Number(fee.amount)}`;
+
 function getPersistedFees(
   input: DoctorChamberVisitSchema,
   billing: ReturnType<typeof getBillingAmounts>,
@@ -311,10 +315,6 @@ async function upsertPatient(
     return tx.patient.update({
       where: { id: existingPatientId },
       data,
-      select: {
-        id: true,
-        fullName: true,
-      },
     });
   }
 
@@ -322,10 +322,6 @@ async function upsertPatient(
     data: {
       ...data,
       createdBy: staffId,
-    },
-    select: {
-      id: true,
-      fullName: true,
     },
   });
 }
@@ -665,6 +661,10 @@ export async function updateDoctorChamberVisit(
         totalAmount: true,
         visitNumber: true,
         doctorId: true,
+        discountAmount: true,
+        notes: true,
+        patient: true,
+        fees: { select: { feeName: true, amount: true } },
       },
     });
 
@@ -682,7 +682,7 @@ export async function updateDoctorChamberVisit(
     }
 
     const department = await getOrCreateDepartment(tx);
-    await upsertPatient(tx, input.patient, staffId, existing.patientId);
+    const savedPatient = await upsertPatient(tx, input.patient, staffId, existing.patientId);
     const billing = getBillingAmounts(input);
     const totalDifference = billing.totalAmount - Number(existing.totalAmount);
 
@@ -756,7 +756,20 @@ export async function updateDoctorChamberVisit(
       data: {
         userId,
         action: "UPDATE",
-        description: `Updated Dr Sufia Khatun chamber visit ${existing.visitNumber}. Total: BDT ${billing.totalAmount.toFixed(2)}`,
+        description: withChanges(
+          `Updated Dr Sufia Khatun chamber visit ${existing.visitNumber} for ${savedPatient.fullName}`,
+          [
+            moneyChange("Total", existing.totalAmount, billing.totalAmount),
+            moneyChange("Discount", existing.discountAmount, billing.discountAmount),
+            listChange(
+              "Charges",
+              existing.fees.map(loggedFee),
+              getPersistedFees(input, billing, staffId).map(loggedFee),
+            ),
+            editedChange("Notes", existing.notes, input.notes),
+            ...patientChanges(existing.patient, savedPatient),
+          ],
+        ),
         entityType: "DoctorChamberVisit",
         entityId: updatedVisit.id,
         sessionId: activityLogContext?.sessionId,

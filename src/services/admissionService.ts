@@ -4,6 +4,7 @@ import {
   PublicError,
 } from "@/lib/publicError";
 import { roundMoney } from "@/lib/paymentCollection";
+import { editedChange, listChange, moneyChange, patientChanges, textChange, withChanges } from "@/lib/activityChanges";
 /**
  * Admission Service Layer
  * Business logic for patient admission management with payment tracking
@@ -992,7 +993,7 @@ export async function updateAdmission(
     await tx.$queryRaw`SELECT "id" FROM "Admission" WHERE "id" = ${id} FOR UPDATE`;
     const existingAdmission = await tx.admission.findUnique({
       where: { id },
-      include: { patient: true },
+      include: { patient: true, doctor: true, medicineChargeItems: true },
     });
 
     if (!existingAdmission) {
@@ -1019,7 +1020,7 @@ export async function updateAdmission(
     }
 
     if (updateData.patient) {
-      await tx.patient.update({
+      const savedPatient = await tx.patient.update({
         where: { id: existingAdmission.patientId },
         data: {
           firstName: updateData.patient.firstName,
@@ -1036,11 +1037,16 @@ export async function updateAdmission(
         },
       });
 
-      await tx.activityLog.create({
+      // The form sends the patient with every save, so only real edits are logged.
+      const edits = patientChanges(existingAdmission.patient, savedPatient);
+      if (edits.some(Boolean)) await tx.activityLog.create({
         data: {
           userId,
           action: "UPDATE",
-          description: `Updated patient details for admission ${existingAdmission.admissionNumber}`,
+          description: withChanges(
+            `Updated patient details for admission ${existingAdmission.admissionNumber}`,
+            edits,
+          ),
           entityType: "Patient",
           entityId: existingAdmission.patientId,
           timestamp: new Date(),
@@ -1500,11 +1506,52 @@ export async function updateAdmission(
       });
     }
 
+    const before = existingAdmission;
+    const after = updatedAdmission;
+    const medicines = (items: { medicineName: string; quantity: number }[]) =>
+      items.map((item) => `${item.medicineName} x ${item.quantity}`);
     await tx.activityLog.create({
       data: {
         userId,
         action: "UPDATE",
-        description: `Updated admission ${existingAdmission.admissionNumber} for ${existingAdmission.patient.fullName}`,
+        description: withChanges(
+          `Updated admission ${before.admissionNumber} for ${after.patient.fullName}`,
+          [
+            textChange("Status", before.status, after.status),
+            moneyChange("Paid", before.paidAmount, after.paidAmount),
+            moneyChange("Due", before.dueAmount, after.dueAmount),
+            moneyChange("Grand total", before.grandTotal, after.grandTotal),
+            moneyChange("Discount", before.discountAmount, after.discountAmount),
+            moneyChange("Admission fee", before.admissionFee, after.admissionFee),
+            moneyChange("Service charge", before.serviceCharge, after.serviceCharge),
+            moneyChange("Seat rent", before.seatRent, after.seatRent),
+            moneyChange("OT charge", before.otCharge, after.otCharge),
+            moneyChange("Doctor charge", before.doctorCharge, after.doctorCharge),
+            moneyChange("Surgeon charge", before.surgeonCharge, after.surgeonCharge),
+            moneyChange("Anesthesia fee", before.anesthesiaFee, after.anesthesiaFee),
+            moneyChange("Assistant doctor fee", before.assistantDoctorFee, after.assistantDoctorFee),
+            moneyChange("Medicine charge", before.medicineCharge, after.medicineCharge),
+            moneyChange("Other charges", before.otherCharges, after.otherCharges),
+            listChange(
+              "Medicines",
+              medicines(before.medicineChargeItems),
+              medicines(after.medicineChargeItems),
+            ),
+            textChange("Doctor", before.doctor?.fullName, after.doctor?.fullName),
+            textChange("Ward", before.ward, after.ward),
+            textChange("Seat", before.seatNumber, after.seatNumber),
+            textChange("OT type", before.otType, after.otType),
+            editedChange(
+              "Discharge date",
+              before.dateDischarged?.toISOString(),
+              after.dateDischarged?.toISOString(),
+            ),
+            editedChange("Chief complaint", before.chiefComplaint, after.chiefComplaint),
+            editedChange("Diagnosis", before.diagnosis, after.diagnosis),
+            editedChange("Treatment", before.treatment, after.treatment),
+            editedChange("Remarks", before.remarks, after.remarks),
+          ],
+        ),
         entityType: "Admission",
         entityId: updatedAdmission.id,
         timestamp: new Date(),
@@ -1637,7 +1684,7 @@ export async function deleteAdmission(
       data: {
         userId,
         action: "DELETE",
-        description: `Deleted admission ${existingAdmission.admissionNumber} for ${existingAdmission.patient.fullName} (financials reversed)`,
+        description: `Deleted admission ${existingAdmission.admissionNumber} for ${existingAdmission.patient.fullName} (financials reversed). Grand Total: BDT ${Number(existingAdmission.grandTotal)}, Paid: BDT ${Number(existingAdmission.paidAmount)}`,
         entityType: "Admission",
         entityId: id,
         timestamp: new Date(),

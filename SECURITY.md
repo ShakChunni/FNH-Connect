@@ -21,7 +21,7 @@ Use `.env.example` for names only; put actual values in private environment conf
 
 Session digest storage uses the existing token column. The first rollout reads both token formats and writes legacy tokens by default so older instances can still serve requests. After all serving instances run the digest-aware release, set `SESSION_TOKEN_STORAGE=digest` in the app environment. Keep a digest-aware release as the rollback target once digest writes are enabled.
 
-Forwarded IP headers are ignored by default. Set `TRUST_PROXY_HOPS` only after confirming that ingress removes user-supplied forwarding headers and appends a trusted proxy chain. The value selects the client address from the right of `X-Forwarded-For`; it must match the actual deployment. Unidentified clients never share a blocking bucket. Shared username/user limits still apply without forwarded IP trust.
+On Vercel the visitor address is trusted automatically, because Vercel replaces `X-Forwarded-For`. An explicit `TRUST_PROXY_HOPS` still wins, and `0` turns recording off. On any other host, forwarded IP headers are ignored by default. Set `TRUST_PROXY_HOPS` only after confirming that ingress removes user-supplied forwarding headers and appends a trusted proxy chain. The value selects the client address from the right of `X-Forwarded-For`; it must match the actual deployment. Unidentified clients never share a blocking bucket. Shared username/user limits still apply without forwarded IP trust.
 
 No schema migration is required for these mitigations. Deploy all code together, run Prisma client generation, and retain the existing internal cleanup schedule. Test the proxy configuration and operational account workflows in staging before production deployment.
 

@@ -44,15 +44,15 @@ const loginSchema = z.object({
 });
 
 function generateDeviceFingerprint(
-  ip: string,
   userAgent: string,
   device: any,
   os: any,
   client: any,
   userId?: number,
 ): string {
+  // The internet address is left out: it changes, and the device must stay the same.
   const components = [
-    ip,
+    "unknown",
     client.name || "unknown",
     os.name || "unknown",
     device.type || "unknown",
@@ -113,7 +113,6 @@ function getDeviceInfo(
   }
 
   const deviceFingerprint = generateDeviceFingerprint(
-    clientIp,
     userAgent,
     result.device,
     result.os,
@@ -235,7 +234,7 @@ export async function POST(request: NextRequest) {
     try {
       const usernameKey = crypto.createHash("sha256").update(username.toLowerCase()).digest("hex");
       const buckets = [{ key: `username:${usernameKey}`, bucket: "login-user", limit: 10, windowMs: 15 * 60_000 }];
-      if (clientIp !== "unknown") buckets.push({ key: `ip:${clientIp}`, bucket: "login-ip", limit: 30, windowMs: 15 * 60_000 });
+      if (clientIp !== "unknown") buckets.push({ key: `ip:${clientIp}`, bucket: "login-ip", limit: 60, windowMs: 15 * 60_000 });
       for (const bucket of buckets) {
         const limit = await consumeRateLimit(bucket);
         if (!limit.allowed) return NextResponse.json<LoginResponse>(
@@ -258,8 +257,9 @@ export async function POST(request: NextRequest) {
       15,
     );
 
-    // Block IP after 10 failed attempts in 15 minutes
-    if (failedIPAttempts >= 10) {
+    // The whole clinic shares one address, so a few mistyped passwords must not
+    // lock everyone out. Each account has its own, lower limit above.
+    if (failedIPAttempts >= 30) {
       await blockIP({
         ipAddress: clientIp,
         reason: "Excessive failed login attempts",
@@ -348,6 +348,7 @@ export async function POST(request: NextRequest) {
           success: false,
           userAgent,
           metadata: { reason: "Invalid password" },
+          account: { userId: user.id, device: getDeviceInfo(userAgent, clientIp, user.id) },
         });
         throw new LoginRejection();
       }
@@ -360,6 +361,7 @@ export async function POST(request: NextRequest) {
           success: false,
           userAgent,
           metadata: { reason: "User account deactivated" },
+          account: { userId: user.id, device: getDeviceInfo(userAgent, clientIp, user.id) },
         });
         throw new LoginRejection();
       }
@@ -372,6 +374,7 @@ export async function POST(request: NextRequest) {
           success: false,
           userAgent,
           metadata: { reason: "Staff account inactive" },
+          account: { userId: user.id, device: getDeviceInfo(userAgent, clientIp, user.id) },
         });
         throw new LoginRejection();
       }
@@ -617,7 +620,8 @@ export async function POST(request: NextRequest) {
     });
 
     // ✅ Track failed login in catch block (for unexpected errors)
-    if (attemptedUsername && clientIp !== "unknown") {
+    // A rejected login is already counted where it was rejected.
+    if (attemptedUsername && clientIp !== "unknown" && !(error instanceof LoginRejection)) {
       try {
         await trackLoginAttempt({
           ipAddress: clientIp,
