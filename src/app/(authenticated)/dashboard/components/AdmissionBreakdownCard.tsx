@@ -145,8 +145,8 @@ export function AdmissionBreakdownCard({
       aria-busy={isLoading}
       className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-[999_1_11rem] items-center gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-clinic-soft text-clinic-ink">
             <HeaderIcon aria-hidden size={18} />
           </span>
@@ -163,11 +163,12 @@ export function AdmissionBreakdownCard({
           </div>
         </div>
 
-        {/* Pure-CSS sliding segmented control — zero layoutId warp or flicker */}
+        {/* Both halves take the width of the longer label, so the white pill always
+            covers its text. On narrow cards the switch gets its own full row. */}
         <div
           role="tablist"
           aria-label="Group admissions by"
-          className="relative isolate grid w-full shrink-0 grid-cols-2 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 sm:w-[228px]"
+          className="relative isolate grid flex-[1_0_auto] grid-cols-2 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1"
         >
           <span
             aria-hidden="true"
@@ -188,13 +189,13 @@ export function AdmissionBreakdownCard({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setGroupBy(value)}
-                className={`relative z-10 inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
+                className={`relative z-10 inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-clinic sm:text-[13px] ${
                   active
                     ? "text-clinic-ink"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Icon aria-hidden size={13} className="shrink-0" />
+                <Icon aria-hidden size={14} className="shrink-0" />
                 <span>{label}</span>
               </button>
             );
